@@ -1,291 +1,123 @@
-   Compiling rustratify v0.1.0 (C:\phd-systems\rustratify)
-warning: unused imports: `BoxedMiddleware`, `FnMiddleware`, `Next`, and `PassthroughMiddleware`
-  --> src\core\middleware\mod.rs:13:5
-   |
-13 |     BoxedMiddleware, FnMiddleware, Middleware, MiddlewareError, MiddlewareResult, Next,
-   |     ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^                                                 ^^^^
-14 |     PassthroughMiddleware,
-   |     ^^^^^^^^^^^^^^^^^^^^^
-   |
-   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+warning: field `fields` is never read
+   --> crates\rustratify-observability\src\logging.rs:141:5
+    |
+138 | struct LogEntry {
+    |        -------- field in this struct
+...
+141 |     fields: HashMap<String, String>,
+    |     ^^^^^^
+    |
+    = note: `LogEntry` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
-warning: unused imports: `InMemoryLogger` and `Value`
-  --> src\core\observability\mod.rs:10:19
-   |
-10 | pub use logging::{InMemoryLogger, Level, Logger, TracingLogger, Value};
-   |                   ^^^^^^^^^^^^^^                                ^^^^^
-
-warning: unused imports: `InMemoryCounter` and `InMemoryGauge`
-  --> src\core\observability\mod.rs:11:35
-   |
-11 | pub use metrics::{Counter, Gauge, InMemoryCounter, InMemoryGauge, InMemoryMetrics, Metrics};
-   |                                   ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^
-
-warning: unused import: `ValidationResult`
- --> src\core\validation\builder.rs:6:61
-  |
-6 | use super::traits::{CompositeValidator, PredicateValidator, ValidationResult, Validator};
-  |                                                             ^^^^^^^^^^^^^^^^
-
+warning: `rustratify-observability` (lib) generated 1 warning
+   Compiling rustratify-testing v2.1.0 (C:\phd-systems\rustratify\crates\rustratify-testing)
 warning: unexpected `cfg` condition value: `regex`
-   --> src\core\validation\rules.rs:207:7
+   --> crates\rustratify-validation\src\rules.rs:207:7
     |
 207 | #[cfg(feature = "regex")]
-    |       ^^^^^^^^^^^^^^^^^
+    |       ^^^^^^^^^^^^^^^^^ help: remove the condition
     |
-    = note: expected values for `feature` are: `default` and `full`
+    = note: no expected values for `feature`
     = help: consider adding `regex` as a feature in `Cargo.toml`
     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
     = note: `#[warn(unexpected_cfgs)]` on by default
 
 warning: unexpected `cfg` condition value: `regex`
-   --> src\core\validation\rules.rs:214:7
+   --> crates\rustratify-validation\src\rules.rs:214:7
     |
 214 | #[cfg(feature = "regex")]
-    |       ^^^^^^^^^^^^^^^^^
+    |       ^^^^^^^^^^^^^^^^^ help: remove the condition
     |
-    = note: expected values for `feature` are: `default` and `full`
+    = note: no expected values for `feature`
     = help: consider adding `regex` as a feature in `Cargo.toml`
     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
 
 warning: unexpected `cfg` condition value: `regex`
-   --> src\core\validation\rules.rs:226:7
+   --> crates\rustratify-validation\src\rules.rs:226:7
     |
 226 | #[cfg(feature = "regex")]
-    |       ^^^^^^^^^^^^^^^^^
+    |       ^^^^^^^^^^^^^^^^^ help: remove the condition
     |
-    = note: expected values for `feature` are: `default` and `full`
+    = note: no expected values for `feature`
     = help: consider adding `regex` as a feature in `Cargo.toml`
     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
 
-warning: unused imports: `AlwaysValid`, `CompositeValidator`, and `PredicateValidator`
-  --> src\core\validation\mod.rs:13:5
+   Compiling rustratify-cache v2.1.0 (C:\phd-systems\rustratify\crates\rustratify-cache)
+warning: `rustratify-validation` (lib) generated 3 warnings
+error[E0433]: failed to resolve: use of unresolved module or unlinked crate `thiserror`
+ --> crates\rustratify-cache\src\cache.rs:9:17
+  |
+9 | #[derive(Debug, thiserror::Error)]
+  |                 ^^^^^^^^^ use of unresolved module or unlinked crate `thiserror`
+
+error[E0433]: failed to resolve: you might be missing crate `core`
+ --> crates\rustratify-testing\src\mock_provider.rs:5:12
+  |
+5 | use crate::core::error::{ProviderError, ProviderResult};
+  |            ^^^^
+  |            |
+  |            you might be missing crate `core`
+  |            help: try using `std` instead of `core`: `std`
+
+error[E0432]: unresolved import `crate::spi`
+ --> crates\rustratify-testing\src\mock_provider.rs:6:12
+  |
+6 | use crate::spi::Provider;
+  |            ^^^ could not find `spi` in the crate root
+
+error[E0432]: unresolved import `crate::core`
+ --> crates\rustratify-testing\src\test_registry.rs:5:12
+  |
+5 | use crate::core::Registry;
+  |            ^^^^
+  |            |
+  |            you might be missing crate `core`
+  |            help: try using `std` instead of `core`: `std`
+
+error[E0432]: unresolved import `crate::spi`
+ --> crates\rustratify-testing\src\test_registry.rs:6:12
+  |
+6 | use crate::spi::Provider;
+  |            ^^^ could not find `spi` in the crate root
+
+error: cannot find attribute `error` in this scope
+  --> crates\rustratify-cache\src\cache.rs:12:7
    |
-13 |     AlwaysValid, CompositeValidator, PredicateValidator, Validate, ValidationError,
-   |     ^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^
+12 |     #[error("Key not found")]
+   |       ^^^^^
 
-error[E0277]: `T` cannot be sent between threads safely
-   --> src\core\validation\builder.rs:33:19
-    |
- 33 |             .push(Box::new(PredicateValidator::new(field, predicate, message)));
-    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `T` cannot be sent between threads safely
-    |
-note: required for `PredicateValidator<T, F>` to implement `Validator<T>`
-   --> src\core\validation\traits.rs:146:12
-    |
-146 | impl<T, F> Validator<T> for PredicateValidator<T, F>
-    |            ^^^^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^
-147 | where
-148 |     T: Send + Sync,
-    |        ---- unsatisfied trait bound introduced here
-    = note: required for the cast from `Box<PredicateValidator<T, F>>` to `Box<(dyn Validator<T> + 'static)>`
-help: consider further restricting type parameter `T` with trait `Send`
-    |
- 13 | impl<T: 'static + std::marker::Send> ValidationBuilder<T> {
-    |                 +++++++++++++++++++
+error: cannot find attribute `error` in this scope
+  --> crates\rustratify-cache\src\cache.rs:16:7
+   |
+16 |     #[error("Serialization error: {0}")]
+   |       ^^^^^
 
-error[E0277]: `T` cannot be shared between threads safely
-   --> src\core\validation\builder.rs:33:19
-    |
- 33 |             .push(Box::new(PredicateValidator::new(field, predicate, message)));
-    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `T` cannot be shared between threads safely
-    |
-note: required for `PredicateValidator<T, F>` to implement `Validator<T>`
-   --> src\core\validation\traits.rs:146:12
-    |
-146 | impl<T, F> Validator<T> for PredicateValidator<T, F>
-    |            ^^^^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^
-147 | where
-148 |     T: Send + Sync,
-    |               ---- unsatisfied trait bound introduced here
-    = note: required for the cast from `Box<PredicateValidator<T, F>>` to `Box<(dyn Validator<T> + 'static)>`
-help: consider further restricting type parameter `T` with trait `Sync`
-    |
- 13 | impl<T: 'static + std::marker::Sync> ValidationBuilder<T> {
-    |                 +++++++++++++++++++
+error: cannot find attribute `error` in this scope
+  --> crates\rustratify-cache\src\cache.rs:20:7
+   |
+20 |     #[error("Backend error: {0}")]
+   |       ^^^^^
 
-error[E0277]: `T` cannot be sent between threads safely
-   --> src\core\validation\builder.rs:146:19
-    |
-146 |             .push(Box::new(RangeValidator::min(&self.field, min)));
-    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `T` cannot be sent between threads safely
-    |
-note: required for `rules::RangeValidator<T>` to implement `Validator<T>`
-   --> src\core\validation\rules.rs:145:62
-    |
-145 | impl<T: PartialOrd + std::fmt::Display + Copy + Send + Sync> Validator<T> for RangeValidator<T> {
-    |                                                 ----         ^^^^^^^^^^^^     ^^^^^^^^^^^^^^^^^
-    |                                                 |
-    |                                                 unsatisfied trait bound introduced here
-    = note: required for the cast from `Box<rules::RangeValidator<T>>` to `Box<(dyn Validator<T> + 'static)>`
-help: consider further restricting type parameter `T` with trait `Send`
-    |
-134 | impl<T: PartialOrd + std::fmt::Display + Copy + 'static + std::marker::Send> NumericValidationBuilder<T> {
-    |                                                         +++++++++++++++++++
+error[E0433]: failed to resolve: use of unresolved module or unlinked crate `tracing`
+  --> crates\rustratify-testing\src\fixtures.rs:16:29
+   |
+16 |             .with_max_level(tracing::Level::DEBUG)
+   |                             ^^^^^^^ use of unresolved module or unlinked crate `tracing`
+   |
+   = help: if you wanted to use a crate named `tracing`, use `cargo add tracing` to add it to your `Cargo.toml`
 
-error[E0277]: `T` cannot be shared between threads safely
-   --> src\core\validation\builder.rs:146:19
-    |
-146 |             .push(Box::new(RangeValidator::min(&self.field, min)));
-    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `T` cannot be shared between threads safely
-    |
-note: required for `rules::RangeValidator<T>` to implement `Validator<T>`
-   --> src\core\validation\rules.rs:145:62
-    |
-145 | impl<T: PartialOrd + std::fmt::Display + Copy + Send + Sync> Validator<T> for RangeValidator<T> {
-    |                                                        ----  ^^^^^^^^^^^^     ^^^^^^^^^^^^^^^^^
-    |                                                        |
-    |                                                        unsatisfied trait bound introduced here
-    = note: required for the cast from `Box<rules::RangeValidator<T>>` to `Box<(dyn Validator<T> + 'static)>`
-help: consider further restricting type parameter `T` with trait `Sync`
-    |
-134 | impl<T: PartialOrd + std::fmt::Display + Copy + 'static + std::marker::Sync> NumericValidationBuilder<T> {
-    |                                                         +++++++++++++++++++
+error[E0433]: failed to resolve: use of unresolved module or unlinked crate `uuid`
+  --> crates\rustratify-testing\src\fixtures.rs:23:71
+   |
+23 |     let dir = std::env::temp_dir().join(format!("rustratify_test_{}", uuid::Uuid::new_v4()));
+   |                                                                       ^^^^ use of unresolved module or unlinked crate `uuid`
+   |
+   = help: if you wanted to use a crate named `uuid`, use `cargo add uuid` to add it to your `Cargo.toml`
 
-error[E0277]: `T` cannot be sent between threads safely
-   --> src\core\validation\builder.rs:153:19
-    |
-153 |             .push(Box::new(RangeValidator::max(&self.field, max)));
-    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `T` cannot be sent between threads safely
-    |
-note: required for `rules::RangeValidator<T>` to implement `Validator<T>`
-   --> src\core\validation\rules.rs:145:62
-    |
-145 | impl<T: PartialOrd + std::fmt::Display + Copy + Send + Sync> Validator<T> for RangeValidator<T> {
-    |                                                 ----         ^^^^^^^^^^^^     ^^^^^^^^^^^^^^^^^
-    |                                                 |
-    |                                                 unsatisfied trait bound introduced here
-    = note: required for the cast from `Box<rules::RangeValidator<T>>` to `Box<(dyn Validator<T> + 'static)>`
-help: consider further restricting type parameter `T` with trait `Send`
-    |
-134 | impl<T: PartialOrd + std::fmt::Display + Copy + 'static + std::marker::Send> NumericValidationBuilder<T> {
-    |                                                         +++++++++++++++++++
-
-error[E0277]: `T` cannot be shared between threads safely
-   --> src\core\validation\builder.rs:153:19
-    |
-153 |             .push(Box::new(RangeValidator::max(&self.field, max)));
-    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `T` cannot be shared between threads safely
-    |
-note: required for `rules::RangeValidator<T>` to implement `Validator<T>`
-   --> src\core\validation\rules.rs:145:62
-    |
-145 | impl<T: PartialOrd + std::fmt::Display + Copy + Send + Sync> Validator<T> for RangeValidator<T> {
-    |                                                        ----  ^^^^^^^^^^^^     ^^^^^^^^^^^^^^^^^
-    |                                                        |
-    |                                                        unsatisfied trait bound introduced here
-    = note: required for the cast from `Box<rules::RangeValidator<T>>` to `Box<(dyn Validator<T> + 'static)>`
-help: consider further restricting type parameter `T` with trait `Sync`
-    |
-134 | impl<T: PartialOrd + std::fmt::Display + Copy + 'static + std::marker::Sync> NumericValidationBuilder<T> {
-    |                                                         +++++++++++++++++++
-
-error[E0277]: `T` cannot be sent between threads safely
-   --> src\core\validation\builder.rs:160:19
-    |
-160 |             .push(Box::new(RangeValidator::range(&self.field, min, max)));
-    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `T` cannot be sent between threads safely
-    |
-note: required for `rules::RangeValidator<T>` to implement `Validator<T>`
-   --> src\core\validation\rules.rs:145:62
-    |
-145 | impl<T: PartialOrd + std::fmt::Display + Copy + Send + Sync> Validator<T> for RangeValidator<T> {
-    |                                                 ----         ^^^^^^^^^^^^     ^^^^^^^^^^^^^^^^^
-    |                                                 |
-    |                                                 unsatisfied trait bound introduced here
-    = note: required for the cast from `Box<rules::RangeValidator<T>>` to `Box<(dyn Validator<T> + 'static)>`
-help: consider further restricting type parameter `T` with trait `Send`
-    |
-134 | impl<T: PartialOrd + std::fmt::Display + Copy + 'static + std::marker::Send> NumericValidationBuilder<T> {
-    |                                                         +++++++++++++++++++
-
-error[E0277]: `T` cannot be shared between threads safely
-   --> src\core\validation\builder.rs:160:19
-    |
-160 |             .push(Box::new(RangeValidator::range(&self.field, min, max)));
-    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `T` cannot be shared between threads safely
-    |
-note: required for `rules::RangeValidator<T>` to implement `Validator<T>`
-   --> src\core\validation\rules.rs:145:62
-    |
-145 | impl<T: PartialOrd + std::fmt::Display + Copy + Send + Sync> Validator<T> for RangeValidator<T> {
-    |                                                        ----  ^^^^^^^^^^^^     ^^^^^^^^^^^^^^^^^
-    |                                                        |
-    |                                                        unsatisfied trait bound introduced here
-    = note: required for the cast from `Box<rules::RangeValidator<T>>` to `Box<(dyn Validator<T> + 'static)>`
-help: consider further restricting type parameter `T` with trait `Sync`
-    |
-134 | impl<T: PartialOrd + std::fmt::Display + Copy + 'static + std::marker::Sync> NumericValidationBuilder<T> {
-    |                                                         +++++++++++++++++++
-
-error[E0277]: `T` cannot be sent between threads safely
-   --> src\core\validation\builder.rs:169:30
-    |
-169 |           self.validators.push(Box::new(PredicateValidator::new(
-    |  ______________________________^
-170 | |             &self.field,
-171 | |             predicate,
-172 | |             message,
-173 | |         )));
-    | |__________^ `T` cannot be sent between threads safely
-    |
-note: required for `PredicateValidator<T, F>` to implement `Validator<T>`
-   --> src\core\validation\traits.rs:146:12
-    |
-146 | impl<T, F> Validator<T> for PredicateValidator<T, F>
-    |            ^^^^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^
-147 | where
-148 |     T: Send + Sync,
-    |        ---- unsatisfied trait bound introduced here
-    = note: required for the cast from `Box<PredicateValidator<T, F>>` to `Box<(dyn Validator<T> + 'static)>`
-help: consider further restricting type parameter `T` with trait `Send`
-    |
-134 | impl<T: PartialOrd + std::fmt::Display + Copy + 'static + std::marker::Send> NumericValidationBuilder<T> {
-    |                                                         +++++++++++++++++++
-
-error[E0277]: `T` cannot be shared between threads safely
-   --> src\core\validation\builder.rs:169:30
-    |
-169 |           self.validators.push(Box::new(PredicateValidator::new(
-    |  ______________________________^
-170 | |             &self.field,
-171 | |             predicate,
-172 | |             message,
-173 | |         )));
-    | |__________^ `T` cannot be shared between threads safely
-    |
-note: required for `PredicateValidator<T, F>` to implement `Validator<T>`
-   --> src\core\validation\traits.rs:146:12
-    |
-146 | impl<T, F> Validator<T> for PredicateValidator<T, F>
-    |            ^^^^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^
-147 | where
-148 |     T: Send + Sync,
-    |               ---- unsatisfied trait bound introduced here
-    = note: required for the cast from `Box<PredicateValidator<T, F>>` to `Box<(dyn Validator<T> + 'static)>`
-help: consider further restricting type parameter `T` with trait `Sync`
-    |
-134 | impl<T: PartialOrd + std::fmt::Display + Copy + 'static + std::marker::Sync> NumericValidationBuilder<T> {
-    |                                                         +++++++++++++++++++
-
-error: lifetime may not live long enough
-   --> src\core\middleware\built_in.rs:141:9
-    |
-137 |           &self,
-    |           - let's call the lifetime of this reference `'1`
-...
-141 | /         Box::pin(async move {
-142 | |             if let Err(e) = (self.validator)(&ctx) {
-143 | |                 return Err(super::traits::MiddlewareError::Rejected(e));
-...   |
-146 | |         })
-    | |__________^ returning this value requires that `'1` must outlive `'static`
-    |
-help: to declare that the trait object captures data from argument `self`, you can add an explicit `'_` lifetime bound
-    |
-140 |     ) -> Pin<Box<dyn std::future::Future<Output = MiddlewareResult<Ctx>> + Send + '_>> {
-    |                                                                                 ++++
-
-For more information about this error, try `rustc --explain E0277`.
-warning: `rustratify` (lib) generated 8 warnings
-error: could not compile `rustratify` (lib) due to 11 previous errors; 8 warnings emitted
+Some errors have detailed explanations: E0432, E0433.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `rustratify-testing` (lib) due to 6 previous errors
+warning: build failed, waiting for other jobs to finish...
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `rustratify-cache` (lib) due to 4 previous errors

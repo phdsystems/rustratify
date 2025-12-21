@@ -54,12 +54,14 @@ if let Some(provider) = registry.find("document.txt") {
 
 ## Documentation
 
-📚 **[Overview](./doc/overview.md)** - Start here for detailed information
+- [Architecture Guide](./docs/architecture.md)
+- [Provider Pattern](./docs/provider.md)
+- [SEA Layers](./docs/layers.md)
+- [Examples](./examples/)
 
-- [Architecture Guide](./doc/architecture.md) - SEA layer structure and semantics
-- [Examples](./examples) - Complete working examples
-- [API Reference](https://docs.rs/rustratify) - Full API documentation
-- [Contributing](./CONTRIBUTING.md) - Development guidelines
+## License
+
+MIT License - see [LICENSE](./LICENSE) for details.
 
 ## Examples
 

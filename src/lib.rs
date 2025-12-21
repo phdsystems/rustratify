@@ -85,77 +85,10 @@ pub use core::{
     EventStreamExt,
     StreamBuilder,
     create_stream,
-    // Validation (Phase 1)
-    EmailValidator,
-    LengthValidator,
-    NotEmptyValidator,
-    NumericValidationBuilder,
-    RangeValidator,
-    RequiredValidator,
-    StringValidationBuilder,
-    Validate,
-    ValidationBuilder,
-    ValidationError,
-    ValidationErrors,
-    ValidationResult,
-    Validator,
-    // Middleware (Phase 1)
-    LoggingMiddleware,
-    MetricsMiddleware,
-    Middleware,
-    MiddlewareError,
-    MiddlewareResult,
-    Pipeline,
-    TimingMiddleware,
-    // Observability (Phase 1)
-    Counter,
-    Gauge,
-    InMemoryMetrics,
-    Level,
-    Logger,
-    Metrics,
-    Span,
-    TraceContext,
-    TracingLogger,
-    // Testing Utilities (Phase 3)
+    // Testing Utilities
     MockProvider,
     MockProviderBuilder,
     TestRegistryBuilder,
-    // Caching (Phase 4)
-    Cache,
-    CacheError,
-    CacheResult,
-    InMemoryCache,
-    // Dependency Injection (Phase 4)
-    Container,
-    Injectable,
-    // State Machine (Phase 4)
-    StateMachine,
-    StateMachineError,
-    StateMachineResult,
-    // Database (Phase 5)
-    Database,
-    DatabaseError,
-    DatabaseResult,
-    Repository,
-    Row,
-    Transaction,
-    Value,
-    // HTTP Client (Phase 5)
-    HttpClient,
-    HttpError,
-    HttpResult,
-    Method,
-    Request,
-    Response,
-    // Messaging (Phase 5)
-    InMemoryBus,
-    Message,
-    MessageStream,
-    MessagingError,
-    MessagingResult,
-    Publisher,
-    Subscriber,
 };
 pub use spi::{
     // Phase 2 - Provider Extensions
