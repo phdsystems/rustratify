@@ -1,13 +1,17 @@
 //! Registry for managing providers.
 //!
-//! The `Registry` is a type-safe container for providers that supports
-//! registration, lookup by name, and automatic selection based on capabilities.
+//! Provider registry for managing and selecting providers.
+//!
+//! The `Registry` provides type-safe provider management with automatic selection
+//! based on capabilities and priorities.
 
 use std::collections::HashMap;
 use std::path::Path;
 
-use crate::error::{RegistryError, RegistryResult};
-use crate::provider::Provider;
+use tracing::{debug, instrument, warn};
+
+use crate::core::error::{RegistryError, RegistryResult};
+use crate::spi::Provider;
 
 /// A registry for managing providers.
 ///
@@ -55,8 +59,16 @@ impl<P: Provider + ?Sized> Registry<P> {
     ///
     /// The provider is registered under its name. If a provider with the same
     /// name already exists, it will be replaced.
+    #[instrument(skip(self, provider), fields(provider_name = provider.name()))]
     pub fn register(&mut self, provider: Box<P>) {
         let name = provider.name().to_string();
+
+        if self.providers.contains_key(&name) {
+            warn!(provider_name = %name, "Replacing existing provider");
+        } else {
+            debug!(provider_name = %name, "Registering new provider");
+        }
+
         if !self.providers.contains_key(&name) {
             self.ordered.push(name.clone());
         }
@@ -64,6 +76,7 @@ impl<P: Provider + ?Sized> Registry<P> {
     }
 
     /// Register a provider, returning an error if already registered.
+    #[must_use = "registration may fail if provider already exists"]
     pub fn register_unique(&mut self, provider: Box<P>) -> RegistryResult<()> {
         let name = provider.name().to_string();
         if self.providers.contains_key(&name) {
@@ -88,17 +101,28 @@ impl<P: Provider + ?Sized> Registry<P> {
     ///
     /// Returns the first provider that returns `true` for `supports(key)`.
     /// Providers are checked in registration order.
+    #[must_use = "provider lookup may return None"]
+    #[instrument(skip(self))]
     pub fn find(&self, key: &str) -> Option<&P> {
-        self.ordered
+        let result = self
+            .ordered
             .iter()
             .filter_map(|name| self.providers.get(name))
             .find(|p| p.supports(key))
-            .map(|p| p.as_ref())
+            .map(|p| p.as_ref());
+
+        match &result {
+            Some(p) => debug!(provider_name = %p.name(), key = %key, "Found matching provider"),
+            None => debug!(key = %key, "No matching provider found"),
+        }
+
+        result
     }
 
     /// Find a provider that supports the given path.
     ///
     /// Returns the first provider that returns `true` for `supports_path(path)`.
+    #[must_use = "provider lookup may return None"]
     pub fn find_by_path(&self, path: &Path) -> Option<&P> {
         self.ordered
             .iter()
@@ -110,6 +134,7 @@ impl<P: Provider + ?Sized> Registry<P> {
     /// Find the best provider for the given key, considering priority.
     ///
     /// Returns the provider with the highest priority among those that support the key.
+    #[must_use = "provider lookup may return None"]
     pub fn find_best(&self, key: &str) -> Option<&P> {
         self.ordered
             .iter()
@@ -120,6 +145,7 @@ impl<P: Provider + ?Sized> Registry<P> {
     }
 
     /// Find all providers that support the given key.
+    #[must_use = "provider lookup result should be used"]
     pub fn find_all(&self, key: &str) -> Vec<&P> {
         self.ordered
             .iter()
@@ -176,6 +202,55 @@ impl<P: Provider + ?Sized> Registry<P> {
             .iter()
             .filter_map(move |name| self.providers.get(name))
             .map(|p| p.as_ref())
+    }
+
+    /// Create a registry from an iterator of providers.
+    ///
+    /// # Example
+    ///
+    /// ```rust
+    /// use rustratify::{Registry, Provider};
+    /// use std::any::Any;
+    ///
+    /// # #[derive(Debug)]
+    /// # struct TestProvider;
+    /// # impl Provider for TestProvider {
+    /// #     fn name(&self) -> &str { "test" }
+    /// #     fn as_any(&self) -> &dyn Any { self }
+    /// # }
+    /// let providers: Vec<Box<dyn Provider>> = vec![Box::new(TestProvider)];
+    /// let registry = Registry::from_providers(providers);
+    /// assert_eq!(registry.len(), 1);
+    /// ```
+    pub fn from_providers(providers: impl IntoIterator<Item = Box<P>>) -> Self {
+        let mut registry = Self::new();
+        for provider in providers {
+            registry.register(provider);
+        }
+        registry
+    }
+
+    /// Create a registry with a single provider.
+    ///
+    /// # Example
+    ///
+    /// ```rust
+    /// use rustratify::{Registry, Provider};
+    /// use std::any::Any;
+    ///
+    /// # #[derive(Debug)]
+    /// # struct TestProvider;
+    /// # impl Provider for TestProvider {
+    /// #     fn name(&self) -> &str { "test" }
+    /// #     fn as_any(&self) -> &dyn Any { self }
+    /// # }
+    /// let registry = Registry::with_provider(Box::new(TestProvider));
+    /// assert_eq!(registry.len(), 1);
+    /// ```
+    pub fn with_provider(provider: Box<P>) -> Self {
+        let mut registry = Self::new();
+        registry.register(provider);
+        registry
     }
 }
 

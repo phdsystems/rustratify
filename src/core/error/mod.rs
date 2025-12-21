@@ -1,9 +1,10 @@
-//! Error types for Rustratify framework.
+//! Error types for Rustratify framework (L4: Core).
 
 use thiserror::Error;
 
 /// Root error type for Rustratify operations.
 #[derive(Error, Debug)]
+#[non_exhaustive]
 pub enum RustratifyError {
     /// Provider-related errors
     #[error("Provider error: {0}")]
@@ -24,10 +25,16 @@ pub enum RustratifyError {
 
 /// Errors that can occur in provider operations.
 #[derive(Error, Debug, Clone)]
+#[non_exhaustive]
 pub enum ProviderError {
     /// Provider not found for the given key
-    #[error("Provider not found: {0}")]
-    NotFound(String),
+    #[error("Provider not found for key '{key}' (checked {checked_count} provider(s))")]
+    NotFound {
+        /// The key that was searched for
+        key: String,
+        /// Number of providers that were checked
+        checked_count: usize,
+    },
 
     /// Provider does not support the given input
     #[error("Provider does not support: {0}")]
@@ -60,6 +67,7 @@ pub enum ProviderError {
 
 /// Errors that can occur in registry operations.
 #[derive(Error, Debug, Clone)]
+#[non_exhaustive]
 pub enum RegistryError {
     /// Provider already registered with this name
     #[error("Provider already registered: {0}")]

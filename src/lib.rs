@@ -47,22 +47,129 @@
 //! - Async stream utilities for event-driven APIs
 //! - Error types following SEA conventions
 
-mod config;
-mod error;
-mod provider;
-mod registry;
-pub mod stream;
+#![warn(missing_docs)]
+#![warn(clippy::missing_errors_doc)]
+#![warn(clippy::missing_panics_doc)]
+#![deny(unsafe_code)]
 
-pub mod prelude;
+// L2: SPI (Service Provider Interface)
+mod spi;
 
-// Re-export core types
-pub use config::{Config, ConfigBuilder, DefaultConfig, FileConfig, MergeableConfig};
-pub use error::{
-    ProviderError, ProviderResult, RegistryError, RegistryResult, RustratifyError, RustratifyResult,
+// L3: API (Consumer contracts)
+mod api;
+
+// L4: Core (Implementation - NOT directly exposed)
+mod core;
+
+// L5: Facade - Re-export public API from core
+pub use core::{
+    // Configuration
+    Config,
+    ConfigBuilder,
+    DefaultConfig,
+    FileConfig,
+    MergeableConfig,
+    // Errors
+    ProviderError,
+    ProviderResult,
+    RegistryError,
+    RegistryResult,
+    RustratifyError,
+    RustratifyResult,
+    // Registry
+    Registry,
+    RegistryBuilder,
+    // Stream utilities
+    EventSender,
+    EventStream,
+    EventStreamExt,
+    StreamBuilder,
+    create_stream,
+    // Validation (Phase 1)
+    EmailValidator,
+    LengthValidator,
+    NotEmptyValidator,
+    NumericValidationBuilder,
+    RangeValidator,
+    RequiredValidator,
+    StringValidationBuilder,
+    Validate,
+    ValidationBuilder,
+    ValidationError,
+    ValidationErrors,
+    ValidationResult,
+    Validator,
+    // Middleware (Phase 1)
+    LoggingMiddleware,
+    MetricsMiddleware,
+    Middleware,
+    MiddlewareError,
+    MiddlewareResult,
+    Pipeline,
+    TimingMiddleware,
+    // Observability (Phase 1)
+    Counter,
+    Gauge,
+    InMemoryMetrics,
+    Level,
+    Logger,
+    Metrics,
+    Span,
+    TraceContext,
+    TracingLogger,
+    // Testing Utilities (Phase 3)
+    MockProvider,
+    MockProviderBuilder,
+    TestRegistryBuilder,
+    // Caching (Phase 4)
+    Cache,
+    CacheError,
+    CacheResult,
+    InMemoryCache,
+    // Dependency Injection (Phase 4)
+    Container,
+    Injectable,
+    // State Machine (Phase 4)
+    StateMachine,
+    StateMachineError,
+    StateMachineResult,
+    // Database (Phase 5)
+    Database,
+    DatabaseError,
+    DatabaseResult,
+    Repository,
+    Row,
+    Transaction,
+    Value,
+    // HTTP Client (Phase 5)
+    HttpClient,
+    HttpError,
+    HttpResult,
+    Method,
+    Request,
+    Response,
+    // Messaging (Phase 5)
+    InMemoryBus,
+    Message,
+    MessageStream,
+    MessagingError,
+    MessagingResult,
+    Publisher,
+    Subscriber,
 };
-pub use provider::{Provider, ProviderExt};
-pub use registry::{Registry, RegistryBuilder};
-pub use stream::{create_stream, EventSender, EventStream, StreamBuilder};
+pub use spi::{
+    // Phase 2 - Provider Extensions
+    AsyncProvider,
+    AsyncProviderExt,
+    CloneableAsyncProvider,
+    HealthStatus,
+    LifecycleEvent,
+    ProviderLifecycle,
+    // Original SPI types
+    CloneableProvider,
+    Provider,
+    ProviderExt,
+};
 
-// Re-export async-trait for convenience
-pub use async_trait::async_trait;
+/// Prelude module for convenient imports.
+pub mod prelude;

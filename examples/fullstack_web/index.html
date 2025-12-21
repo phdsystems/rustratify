@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rustratify File Processor - Fullstack Demo</title>
+    <meta name="description" content="Interactive demonstration of Rustratify's provider/registry pattern with file processing">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">🦀</div>
+                    <div class="logo-text">
+                        <h1>Rustratify</h1>
+                        <p>Fullstack File Processor Demo</p>
+                    </div>
+                </div>
+                <div class="header-badge">
+                    <span class="status-dot"></span>
+                    <span id="server-status">Server Active</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Left Panel - Processors -->
+            <section class="panel processors-panel">
+                <div class="panel-header">
+                    <h2>📦 Registered Processors</h2>
+                    <button class="btn-refresh" id="refresh-processors" title="Refresh processors">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M14 8a6 6 0 11-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M14 2v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="panel-content">
+                    <div id="processors-list" class="processors-list">
+                        <div class="loading">Loading processors...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Center Panel - Upload -->
+            <section class="panel upload-panel">
+                <div class="panel-header">
+                    <h2>📤 Upload & Process</h2>
+                </div>
+                <div class="panel-content">
+                    <div class="upload-zone" id="upload-zone">
+                        <div class="upload-icon">📁</div>
+                        <h3>Drag & Drop Files Here</h3>
+                        <p>or click to browse</p>
+                        <p class="upload-hint">Supports: JSON, YAML, CSV, Markdown</p>
+                        <input type="file" id="file-input" accept=".json,.yaml,.yml,.csv,.md,.markdown" hidden>
+                    </div>
+                    
+                    <div id="file-info" class="file-info" style="display: none;">
+                        <div class="file-icon">📄</div>
+                        <div class="file-details">
+                            <div class="file-name" id="file-name"></div>
+                            <div class="file-size" id="file-size"></div>
+                        </div>
+                        <button class="btn-process" id="process-btn">
+                            Process File
+                            <span class="btn-arrow">→</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel - Results -->
+            <section class="panel results-panel">
+                <div class="panel-header">
+                    <h2>✨ Processing Results</h2>
+                    <button class="btn-clear" id="clear-results" style="display: none;">Clear</button>
+                </div>
+                <div class="panel-content">
+                    <div id="results-content" class="results-empty">
+                        <div class="empty-state">
+                            <div class="empty-icon">🎯</div>
+                            <p>Upload a file to see processing results</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>
+                Built with 
+                <span class="heart">❤️</span> 
+                using 
+                <strong>Rustratify</strong> 
+                - Demonstrating the SEA Pattern
+            </p>
+        </footer>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

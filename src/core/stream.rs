@@ -33,6 +33,7 @@ impl<T> EventSender<T> {
     ///
     /// Returns `Ok(())` if the event was sent, or `Err(event)` if the
     /// receiver was dropped.
+    #[must_use = "send operation may fail if receiver is dropped"]
     pub async fn send(&self, event: T) -> Result<(), T> {
         self.tx.send(event).await.map_err(|e| e.0)
     }
@@ -41,6 +42,7 @@ impl<T> EventSender<T> {
     ///
     /// Returns `Ok(())` if the event was sent, or `Err(event)` if the
     /// channel is full or closed.
+    #[must_use = "send operation may fail if channel is full or closed"]
     pub fn try_send(&self, event: T) -> Result<(), T> {
         self.tx.try_send(event).map_err(|e| match e {
             mpsc::error::TrySendError::Full(v) => v,
@@ -185,9 +187,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_stream_builder() {
-        let (sender, mut stream) = StreamBuilder::<TestEvent>::new()
-            .buffer_size(10)
-            .build();
+        let (sender, mut stream) = StreamBuilder::<TestEvent>::new().buffer_size(10).build();
 
         sender.send(TestEvent::Start).await.unwrap();
         sender.send(TestEvent::Progress(50)).await.unwrap();

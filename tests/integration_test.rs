@@ -62,7 +62,10 @@ fn test_registry_basic_operations() {
     // Register providers
     registry.register(Box::new(FileProcessor::new("rust", vec![".rs"])));
     registry.register(Box::new(FileProcessor::new("python", vec![".py"])));
-    registry.register(Box::new(FileProcessor::new("javascript", vec![".js", ".mjs"])));
+    registry.register(Box::new(FileProcessor::new(
+        "javascript",
+        vec![".js", ".mjs"],
+    )));
 
     // Test get by name
     assert!(registry.get("rust").is_some());
@@ -89,7 +92,10 @@ fn test_registry_find_by_extension() {
     let mut registry: Registry<dyn Provider> = Registry::new();
 
     registry.register(Box::new(FileProcessor::new("rust", vec![".rs"])));
-    registry.register(Box::new(FileProcessor::new("typescript", vec![".ts", ".tsx"])));
+    registry.register(Box::new(FileProcessor::new(
+        "typescript",
+        vec![".ts", ".tsx"],
+    )));
 
     // Find by file path
     let provider = registry.find("src/main.rs");
@@ -246,7 +252,10 @@ async fn test_event_stream_basic() {
     // Send events
     sender.send(TestEvent::Started).await.unwrap();
     sender.send(TestEvent::Progress(50)).await.unwrap();
-    sender.send(TestEvent::Completed("done".to_string())).await.unwrap();
+    sender
+        .send(TestEvent::Completed("done".to_string()))
+        .await
+        .unwrap();
     drop(sender); // Close the stream
 
     // Receive events
@@ -265,9 +274,7 @@ async fn test_event_stream_basic() {
 async fn test_event_stream_with_buffer() {
     use futures::StreamExt;
 
-    let (sender, stream) = StreamBuilder::<TestEvent>::new()
-        .buffer_size(10)
-        .build();
+    let (sender, stream) = StreamBuilder::<TestEvent>::new().buffer_size(10).build();
 
     // Send multiple events
     for i in 0..5 {
@@ -336,8 +343,14 @@ fn test_multi_language_processor_scenario() {
     // Register language processors
     registry.register(Box::new(FileProcessor::new("rust", vec![".rs"])));
     registry.register(Box::new(FileProcessor::new("python", vec![".py", ".pyw"])));
-    registry.register(Box::new(FileProcessor::new("javascript", vec![".js", ".jsx"])));
-    registry.register(Box::new(FileProcessor::new("typescript", vec![".ts", ".tsx"])));
+    registry.register(Box::new(FileProcessor::new(
+        "javascript",
+        vec![".js", ".jsx"],
+    )));
+    registry.register(Box::new(FileProcessor::new(
+        "typescript",
+        vec![".ts", ".tsx"],
+    )));
 
     // Process files
     let files = vec![

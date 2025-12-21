@@ -59,6 +59,23 @@ pub trait Provider: Send + Sync + Debug {
     ///
     /// The key can be a file path, language name, framework name, etc.
     /// depending on the domain.
+    ///
+    /// # Example
+    ///
+    /// ```rust
+    /// # use rustratify::Provider;
+    /// # use std::any::Any;
+    /// # #[derive(Debug)]
+    /// # struct MyProvider;
+    /// # impl Provider for MyProvider {
+    /// #     fn name(&self) -> &str { "test" }
+    /// #     fn extensions(&self) -> &[&str] { &[".rs"] }
+    /// #     fn as_any(&self) -> &dyn Any { self }
+    /// # }
+    /// let provider = MyProvider;
+    /// assert!(provider.supports("file.rs"));
+    /// assert!(!provider.supports("file.py"));
+    /// ```
     fn supports(&self, key: &str) -> bool {
         // Default: check if key ends with any supported extension
         let extensions = self.extensions();

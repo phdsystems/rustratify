@@ -1,0 +1,35 @@
+warning: trait `Example` is never used
+  --> src\api\mod.rs:37:11
+   |
+37 | ...it Example {
+   |       ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `create_stream_with_buffer` is never used
+   --> src\core\stream.rs:155:8
+    |
+155 | ...fn create_stream_with_buffer<T:...
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `rustratify` (lib) generated 2 warnings
+   Compiling rustratify v0.1.0 (C:\phd-systems\rustratify)
+error[E0433]: failed to resolve: use of unresolved module or unlinked crate `fullstack_server`
+  --> examples\fullstack_server\main.rs:29:5
+   |
+29 | use fullstack_server::{core::AppState, facade};
+   |     ^^^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `fullstack_server`
+   |
+   = help: if you wanted to use a crate named `fullstack_server`, use `cargo add fullstack_server` to add it to your `Cargo.toml`
+
+error[E0432]: unresolved import `fullstack_server`
+  --> examples\fullstack_server\main.rs:29:5
+   |
+29 | use fullstack_server::{core::AppState, facade};
+   |     ^^^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `fullstack_server`
+   |
+   = help: if you wanted to use a crate named `fullstack_server`, use `cargo add fullstack_server` to add it to your `Cargo.toml`
+
+Some errors have detailed explanations: E0432, E0433.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `rustratify` (example "fullstack_server") due to 2 previous errors

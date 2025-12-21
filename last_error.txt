@@ -1,0 +1,52 @@
+   Compiling rustratify v0.1.0 (C:\phd-systems\rustratify)
+warning: unexpected `cfg` condition value: `regex`
+   --> src\core\validation\rules.rs:207:7
+    |
+207 | #[cfg(feature = "regex")]
+    |       ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `default` and `full`
+    = help: consider adding `regex` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `regex`
+   --> src\core\validation\rules.rs:214:7
+    |
+214 | #[cfg(feature = "regex")]
+    |       ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `default` and `full`
+    = help: consider adding `regex` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `regex`
+   --> src\core\validation\rules.rs:226:7
+    |
+226 | #[cfg(feature = "regex")]
+    |       ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `default` and `full`
+    = help: consider adding `regex` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+error: lifetime may not live long enough
+   --> src\core\middleware\built_in.rs:141:9
+    |
+137 |           &self,
+    |           - let's call the lifetime of this reference `'1`
+...
+141 | /         Box::pin(async move {
+142 | |             if let Err(e) = (self.validator)(&ctx) {
+143 | |                 return Err(super::traits::MiddlewareError::Rejected(e));
+...   |
+146 | |         })
+    | |__________^ returning this value requires that `'1` must outlive `'static`
+    |
+help: to declare that the trait object captures data from argument `self`, you can add an explicit `'_` lifetime bound
+    |
+140 |     ) -> Pin<Box<dyn std::future::Future<Output = MiddlewareResult<Ctx>> + Send + '_>> {
+    |                                                                                 ++++
+
+warning: `rustratify` (lib) generated 3 warnings
+error: could not compile `rustratify` (lib) due to 1 previous error; 3 warnings emitted
