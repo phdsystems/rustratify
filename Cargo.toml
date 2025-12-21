@@ -1,6 +1,6 @@
 [package]
 name = "rustratify"
-version = "0.1.0"
+version = "2.0.0"
 edition = "2021"
 license = "MIT"
 description = "Rustratify - Stratified Encapsulation Architecture (SEA) framework for modular Rust applications"
