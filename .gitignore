@@ -15,3 +15,14 @@ Thumbs.db
 
 # Debug
 *.pdb
+
+# Backup files
+*.bak
+*.backup
+*.orig
+
+# Build/compile logs
+build_error*.txt
+compile_error*.txt
+*_errors.txt
+*_error.txt

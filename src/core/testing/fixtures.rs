@@ -1,6 +1,9 @@
-//! Test fixtures and helpers (L4: Core - Testing).
+//! Test fixtures and utilities (L4: Core - Testing).
 //!
+//! These utilities are provided for consumers writing tests against Rustratify.
 //! Common test fixtures and utilities.
+
+#![allow(dead_code)] // Test utilities - may not be used internally
 
 use std::path::PathBuf;
 use std::sync::Once;

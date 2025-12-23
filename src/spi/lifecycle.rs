@@ -73,11 +73,21 @@ pub enum LifecycleEvent {
     /// Provider shutdown.
     Shutdown(String),
     /// Health check performed.
-    HealthCheck { name: String, status: HealthStatus },
+    HealthCheck {
+        /// Name of the provider that was checked.
+        name: String,
+        /// Health status result.
+        status: HealthStatus,
+    },
     /// Processing started.
     ProcessingStarted(String),
     /// Processing completed.
-    ProcessingCompleted { name: String, success: bool },
+    ProcessingCompleted {
+        /// Name of the provider that completed processing.
+        name: String,
+        /// Whether processing was successful.
+        success: bool,
+    },
 }
 
 impl fmt::Display for LifecycleEvent {

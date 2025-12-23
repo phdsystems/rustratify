@@ -63,33 +63,43 @@ mod core;
 
 // L5: Facade - Re-export public API from core
 pub use core::{
-    // Configuration
-    Config,
-    ConfigBuilder,
-    DefaultConfig,
-    FileConfig,
-    MergeableConfig,
-    // Errors
+    // Errors (SEA-specific)
     ProviderError,
     ProviderResult,
     RegistryError,
     RegistryResult,
     RustratifyError,
     RustratifyResult,
-    // Registry
+    // Registry (SEA-specific)
     Registry,
     RegistryBuilder,
-    // Stream utilities
+    // Testing Utilities (TODO: evaluate moving to rustboot-testing)
+    MockProvider,
+    MockProviderBuilder,
+    TestRegistryBuilder,
+};
+
+// Configuration from Rustboot (Loader pattern)
+#[cfg(feature = "config")]
+pub use dev_engineeringlabs_rustboot_config::{
+    ConfigLoader,
+    ConfigError,
+    ConfigResult,
+    Mergeable,
+    EnvSource, 
+    FileSource,
+};
+
+// Stream utilities from Rustboot
+pub use dev_engineeringlabs_rustboot_streams::{
     EventSender,
     EventStream,
     EventStreamExt,
     StreamBuilder,
     create_stream,
-    // Testing Utilities
-    MockProvider,
-    MockProviderBuilder,
-    TestRegistryBuilder,
 };
+
+// SPI - SEA-specific provider traits
 pub use spi::{
     // Phase 2 - Provider Extensions
     AsyncProvider,

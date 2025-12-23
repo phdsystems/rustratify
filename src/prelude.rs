@@ -8,10 +8,16 @@
 //! use rustratify::prelude::*;
 //! ```
 
-// Re-export from crate root (which gets them from the layers)
-pub use crate::{
-    // Common (L1)
-    Config, ConfigBuilder, FileConfig, MergeableConfig,
+// Common (L1) - Config types
+    #[cfg(feature = "config")]
+    pub use crate::{
+        ConfigLoader, ConfigError, ConfigResult, Mergeable,
+        EnvSource, FileSource
+    };
+
+    // Re-export from crate root
+    pub use crate::{
+    // Common (L1) - Non-config
     ProviderError, ProviderResult, RegistryError, RegistryResult,
     RustratifyError, RustratifyResult,
     
@@ -22,7 +28,7 @@ pub use crate::{
     EventStream, EventSender, EventStreamExt, StreamBuilder, create_stream,
     
     // Core (L4 - through facade)
-    Registry, RegistryBuilder, DefaultConfig,
+    Registry, RegistryBuilder,
 };
 
 // Re-export async-trait for convenience

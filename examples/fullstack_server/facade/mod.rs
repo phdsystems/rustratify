@@ -10,6 +10,7 @@ mod handlers;
 pub use handlers::{get_processors, process_file, serve_css,serve_index, serve_js};
 
 /// Main entry point for the fullstack server example
+#[allow(dead_code)]
 pub fn main() {
     // Delegate to the actual main in main.rs
     // This is just for module structure

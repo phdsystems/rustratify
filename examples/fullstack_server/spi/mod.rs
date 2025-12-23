@@ -7,7 +7,6 @@
 
 use crate::common::ProcessingResult;
 use rustratify::Provider;
-use std::any::Any;
 
 /// Trait for file processors that extends the base Provider trait
 pub trait FileProcessor: Provider {

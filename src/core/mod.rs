@@ -8,16 +8,17 @@
 //! All access should go through lib.rs (L5: Facade).
 
 // SEA Core Modules
-pub mod config;
+// SEA Core Modules
+// pub mod config; // REMOVED: Using rustboot-config instead
 pub mod error;
 pub mod registry;
-pub mod stream;
+// pub mod stream; // REMOVED: Using rustboot-streams instead
 pub mod testing;
 
 // Public re-exports (for facade to re-export)
-pub use config::{Config, ConfigBuilder, DefaultConfig, FileConfig, MergeableConfig};
+// Config types now from rustboot-config (see lib.rs)
 pub use error::{ProviderError, ProviderResult, RegistryError, RegistryResult, RustratifyError, RustratifyResult};
 pub use registry::{Registry, RegistryBuilder};
-pub use stream::{create_stream, EventSender, EventStream, EventStreamExt, StreamBuilder};
+// Stream utilities now from rustboot-streams (see lib.rs)
 pub use testing::{MockProvider, MockProviderBuilder, TestRegistryBuilder};
 

@@ -1,16 +1,17 @@
-//! Custom Configuration Example
+//! Custom Configuration Example (using rustboot-config)
 //!
-//! Shows how to implement custom configuration types using the Config trait.
+//! Shows how to define and load configuration using the rustboot-config integration.
 
 use rustratify::prelude::*;
-use std::time::Duration;
+use serde::Deserialize;
 
 /// Custom configuration for a hypothetical task runner
-#[derive(Debug, Clone)]
+// Deriving Mergeable is automatic if we have Deserialize + Default
+#[derive(Debug, Deserialize, Clone)]
 struct TaskRunnerConfig {
     name: String,
     max_workers: u32,
-    timeout: Option<Duration>,
+    timeout_secs: u64,
     retry_count: u32,
     verbose: bool,
 }
@@ -20,115 +21,35 @@ impl Default for TaskRunnerConfig {
         Self {
             name: "default-runner".to_string(),
             max_workers: 4,
-            timeout: Some(Duration::from_secs(30)),
+            timeout_secs: 30,
             retry_count: 3,
             verbose: false,
         }
     }
 }
 
-impl Config for TaskRunnerConfig {
-    fn name(&self) -> &str {
-        &self.name
-    }
+// Since TaskRunnerConfig implies Deserialize + Default, it implements Mergeable automatically via blanket impl in rustboot-config
 
-    fn timeout(&self) -> Option<Duration> {
-        self.timeout
-    }
-
-    fn is_verbose(&self) -> bool {
-        self.verbose
-    }
-
-    fn validate(&self) -> Result<(), String> {
-        if self.max_workers == 0 {
-            return Err("max_workers must be greater than 0".to_string());
-        }
-        if self.retry_count > 10 {
-            return Err("retry_count should not exceed 10".to_string());
-        }
-        Ok(())
-    }
-}
-
-impl TaskRunnerConfig {
-    fn new(name: impl Into<String>) -> Self {
-        Self {
-            name: name.into(),
-            ..Default::default()
-        }
-    }
-
-    fn with_workers(mut self, workers: u32) -> Self {
-        self.max_workers = workers;
-        self
-    }
-
-    fn with_timeout(mut self, duration: Duration) -> Self {
-        self.timeout = Some(duration);
-        self
-    }
-
-    fn with_retries(mut self, count: u32) -> Self {
-        self.retry_count = count;
-        self
-    }
-
-    fn verbose(mut self) -> Self {
-        self.verbose = true;
-        self
-    }
-}
-
-fn main() {
+fn main() -> ConfigResult<()> {
     println!("=== Custom Configuration Example ===\n");
 
-    // Using default configuration
-    let default_config = TaskRunnerConfig::default();
-    println!("Default Configuration:");
-    println!("  Name: {}", default_config.name());
-    println!("  Workers: {}", default_config.max_workers);
-    println!("  Timeout: {:?}", default_config.timeout());
-    println!("  Retries: {}", default_config.retry_count);
-    println!("  Verbose: {}", default_config.is_verbose());
-    println!("  Valid: {}\n", default_config.validate().is_ok());
+    // 1. Manually created config
+    let default = TaskRunnerConfig::default();
+    println!("Default Config: {:?}", default);
 
-    // Using builder pattern
-    let custom_config = TaskRunnerConfig::new("my-runner")
-        .with_workers(8)
-        .with_timeout(Duration::from_secs(60))
-        .with_retries(5)
-        .verbose();
+    // 2. Load from sources using ConfigLoader
+    // Note: We need a TaskRunnerConfig instance to start with, usually default
+    println!("\nLoading Config...");
+    
+    // In a real app we might load files, here we simulate env vars or rely on defaults
+    // We demonstrate loading from Env (which will be empty but works)
+    
+    // We can use the ConfigLoader to load into our struct type
+    let loaded: TaskRunnerConfig = ConfigLoader::new()
+        .load(EnvSource::new(Some("RUSTBOOT_EXAMPLE_".to_string())))? 
+        .build();
 
-    println!("Custom Configuration:");
-    println!("  Name: {}", custom_config.name());
-    println!("  Workers: {}", custom_config.max_workers);
-    println!("  Timeout: {:?}", custom_config.timeout());
-    println!("  Retries: {}", custom_config.retry_count);
-    println!("  Verbose: {}", custom_config.is_verbose());
-    println!("  Valid: {}\n", custom_config.validate().is_ok());
+    println!("Loaded Config: {:?}", loaded);
 
-    // Validation example
-    println!("=== Validation Example ===\n");
-
-    let invalid_config = TaskRunnerConfig::new("invalid").with_workers(0); // Invalid!
-
-    match invalid_config.validate() {
-        Ok(()) => println!("✓ Configuration is valid"),
-        Err(msg) => println!("✗ Configuration is invalid: {}", msg),
-    }
-
-    // Using DefaultConfig from rustratify
-    println!("\n=== Using DefaultConfig ===\n");
-
-    let default = DefaultConfig::new()
-        .with_name("example")
-        .with_timeout(Duration::from_secs(10))
-        .verbose();
-
-    println!("DefaultConfig:");
-    println!("  Name: {}", default.name());
-    println!("  Timeout: {:?}", default.timeout());
-    println!("  Verbose: {}", default.is_verbose());
-    println!("  Debug: {}", default.is_debug());
+    Ok(())
 }

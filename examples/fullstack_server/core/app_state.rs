@@ -28,7 +28,7 @@ impl AppState {
     }
 
     /// Get a read lock on the registry
-    pub fn read_registry(&self) -> std::sync::RwLockReadGuard<Registry<dyn Provider>> {
+    pub fn read_registry(&self) -> std::sync::RwLockReadGuard<'_, Registry<dyn Provider>> {
         self.registry.read().unwrap()
     }
 }

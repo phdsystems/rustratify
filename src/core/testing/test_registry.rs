@@ -52,7 +52,7 @@ mod tests {
             .with_provider(Box::new(MockProvider::new("provider2").with_extensions(&[".md"])))
             .build();
 
-        assert_eq!(registry.count(), 2);
+        assert_eq!(registry.len(), 2);
         assert!(registry.find("file.txt").is_some());
         assert!(registry.find("file.md").is_some());
     }

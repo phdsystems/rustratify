@@ -34,6 +34,7 @@
 ///
 /// This demonstrates how to define API contracts that Core implements.
 /// Remove or replace this with your actual API traits.
+#[allow(dead_code)]
 pub trait Example {
     /// Example method showing trait contract.
     fn example_method(&self) -> String;

@@ -44,7 +44,7 @@ impl std::error::Error for ProcessorError {}
 /// Result type for processor operations
 pub type ProcessorResult<T> = Result<T, ProcessorError>;
 
-/// Configuration for file processing (implements rustratify::Config)
+/// Configuration for file processing
 #[derive(Debug, Clone)]
 pub struct ProcessorConfig {
     pub name: String,
@@ -64,19 +64,7 @@ impl Default for ProcessorConfig {
     }
 }
 
-impl Config for ProcessorConfig {
-    fn name(&self) -> &str {
-        &self.name
-    }
-
-    fn timeout(&self) -> Option<std::time::Duration> {
-        Some(std::time::Duration::from_millis(self.timeout_ms))
-    }
-
-    fn is_verbose(&self) -> bool {
-        self.verbose
-    }
-}
+// Config trait removed as it applies to the old internal config system
 
 /// Processed file output (DTO)
 #[derive(Debug, Clone)]
@@ -235,7 +223,7 @@ impl FileProcessor for DefaultFileProcessor {
         let (sender, stream) = create_stream::<ProcessorEvent>();
 
         // Clone what we need for the spawned task
-        let verbose = config.is_verbose();
+        let verbose = config.verbose; 
 
         // Spawn processing task
         for path_str in paths {
@@ -259,7 +247,7 @@ impl FileProcessor for DefaultFileProcessor {
                     Err(e) => {
                         let _ = sender
                             .send(ProcessorEvent::Error {
-                                path: path_str,
+                                path: path_str.clone(),
                                 message: e.to_string(),
                             })
                             .await;
@@ -317,8 +305,9 @@ async fn main() {
     // Configure
     let config = ProcessorConfig {
         name: "example".to_string(),
+        timeout_ms: 30000,
         verbose: true,
-        ..Default::default()
+        include_hidden: false,
     };
 
     // Process files (using this example file itself)

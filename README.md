@@ -12,7 +12,7 @@
 
 ```toml
 [dependencies]
-rustratify = "0.1"
+rustratify = "2.0"
 ```
 
 ```rust
@@ -75,7 +75,3 @@ cargo run --example fullstack_server  # Fullstack web application demo
 ```
 
 See the [examples directory](./examples) for more details.
-
-## License
-
-MIT License - see [LICENSE](./LICENSE) for details.
