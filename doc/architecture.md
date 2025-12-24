@@ -41,7 +41,7 @@ Foundational utilities usable across any Rust project:
 - `rustboot-validation/` - Data validation utilities
 - `rustboot-cache/` - Caching abstractions
 
-**For complete details**, see **[ADR-002: SEA vs Rustboot Separation](../docs/3-design/adr/002-sea-vs-rustboot-separation.md)**
+**For complete details**, see **[ADR-002: SEA vs Rustboot Separation](./3-design/adr/002-sea-vs-rustboot-separation.md)**
 
 ## Current Structure
 
