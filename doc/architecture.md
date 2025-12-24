@@ -6,6 +6,43 @@ This document describes the Stratified Encapsulation Architecture (SEA) as imple
 
 Rustratify is a **framework** that provides SEA primitives for building modular Rust applications. It demonstrates the 5-layer SEA pattern and provides reusable components (Registry, Provider trait, stream utilities) for building SEA-compliant modules.
 
+## SEA Specializations vs Rustboot Utilities
+
+**Critical Architectural Principle**: Not all code belongs in a SEA specialization.
+
+### Quick Decision Guide
+
+```
+Is it a domain-specific service?
+├─ YES → SEA Specialization (swe-*)
+│         Examples: LLM service, doc scanner, test generator
+│         Structure: Full 5-layer SEA pattern
+│
+└─ NO → Is it foundational utility code?
+         ├─ YES → Rustboot (rustboot-*)
+         │         Examples: JSON parsing, file I/O, caching
+         │         Structure: Simple library crate
+         │
+         └─ NO → ⚠️ Common/Utils Antipattern
+                   AVOID: Don't create catch-all utility crates
+```
+
+### SEA Specializations (swe-*)
+Domain-specific services that implement the full 5-layer SEA pattern:
+- `swe-llm/` - LLM operations and memory management
+- `swe-docscan/` - Document scanning and compliance checking
+- `swe-terminal/` - Terminal emulation and interaction
+- `swe-testgen/` - Test generation from code analysis
+
+### Rustboot Utilities (rustboot-*)
+Foundational utilities usable across any Rust project:
+- `rustboot-serialization/` - JSON, MessagePack, CSV, YAML serialization
+- `rustboot-parsing/` - Document parsing and analysis (Markdown, etc.)
+- `rustboot-validation/` - Data validation utilities
+- `rustboot-cache/` - Caching abstractions
+
+**For complete details**, see **[ADR-002: SEA vs Rustboot Separation](../docs/3-design/adr/002-sea-vs-rustboot-separation.md)**
+
 ## Current Structure
 
 ```

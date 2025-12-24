@@ -19,6 +19,7 @@ Each ADR follows this structure:
 | ADR | Title | Status | Date |
 |-----|-------|--------|------|
 | [001](./001-crate-organization-strategy.md) | Crate Organization Strategy Based on Coupling Levels | Proposed | 2025-12-21 |
+| [002](./002-sea-vs-rustboot-separation.md) | SEA Specializations vs Rustboot Utilities Separation | Accepted | 2025-12-24 |
 
 ## Contributing
 
