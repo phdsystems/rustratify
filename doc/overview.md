@@ -1,10 +1,14 @@
 # Rustratify Overview
 
-**Rustratify** (Rust + Stratify) is a framework for building modular Rust applications using the **Stratified Encapsulation Architecture (SEA)** pattern.
+| | |
+|------|------|
+| **WHAT** | Framework for building modular Rust applications |
+| **WHY** | Enforce layered architecture with compile-time dependency rules |
+| **HOW** | Stratified Encapsulation Architecture (SEA) pattern with SPI/API/Core/Facade layers |
 
 ## What is SEA?
 
-SEA is a 5-layer architectural pattern that provides:
+SEA is a 4-layer architectural pattern that provides:
 
 - 🔒 **Consumer isolation** - External consumers only see the facade
 - 🔌 **Provider extensibility** - New implementations via SPI traits
@@ -15,23 +19,19 @@ SEA is a 5-layer architectural pattern that provides:
 
 ```
 ┌──────────┐
-│  Facade  │  L5 - Consumer entry point (ONLY externally visible)
+│  Facade  │  Consumer entry point (re-exports, ONLY externally visible)
 └────┬─────┘
      │
 ┌────▼─────┐
-│   Core   │  L4 - Implementation (exports NOTHING directly)
+│   Core   │  Implementation (exports NOTHING directly)
 └────┬─────┘
      │
 ┌────▼─────┐
-│   API    │  L3 - Consumer contracts (trait definitions)
+│   API    │  Consumer contracts (service traits)
 └────┬─────┘
      │
 ┌────▼─────┐
-│   SPI    │  L2 - Extension points (provider interfaces)
-└────┬─────┘
-     │
-┌────▼─────┐
-│  Common  │  L1 - Foundation (DTOs, models, errors)
+│   SPI    │  Foundation (types, traits, errors, config)
 └──────────┘
 ```
 
@@ -42,7 +42,7 @@ SEA is a 5-layer architectural pattern that provides:
 - **`Provider` trait** (SPI) - Extension point for pluggable implementations
 - **`Registry<P>`** (Core) - Type-safe provider management with automatic selection
 - **Stream utilities** (Core) - `EventStream`, `EventSender`, `create_stream()`
-- **Configuration system** (Common) - `Config`, `DefaultConfig`, trait-based config
+- **Configuration system** (SPI) - `Config`, `DefaultConfig`, trait-based config
 
 ### Use Cases
 
@@ -139,27 +139,10 @@ For detailed information about the SEA pattern and Rustratify's implementation:
 📖 **[Architecture Guide](./3-design/architecture.md)** - Complete layer-by-layer breakdown
 
 Key topics covered:
-- Layer semantics (Common, SPI, API, Core, Facade)
+- Layer semantics (SPI, API, Core, Facade)
 - Dependency rules and enforcement
 - When to use SEA vs. simpler patterns
 - Example patterns for each layer
-
-## Examples
-
-Explore complete working examples in the [`examples/`](../examples) directory:
-
-| Example | Description |
-|---------|-------------|
-| [basic_registry](../examples/basic_registry.rs) | Provider registration and lookup |
-| [priority_selection](../examples/priority_selection.rs) | Priority-based provider selection |
-| [async_streams](../examples/async_streams.rs) | Event-driven async operations |
-| [custom_config](../examples/custom_config.rs) | Custom configuration implementation |
-| [sea_module](../examples/sea_module.rs) | Complete SEA module with all 5 layers |
-
-Run any example:
-```bash
-cargo run --example basic_registry
-```
 
 ## API Reference
 
