@@ -19,6 +19,7 @@ tracing = "0.1"
 # Rustboot infrastructure
 rustboot-error = { path = "../../../../rustboot/crates/rustboot-error" }
 rustboot-resilience = { package = "dev-engineeringlabs-rustboot-resilience", path = "../../../../rustboot/crates/rustboot-resilience" }
+rustboot-macros = { path = "../../../../rustboot/crates/rustboot-macros" }
 
 [features]
 default = ["openai", "voyage", "cohere"]

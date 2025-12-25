@@ -3,13 +3,11 @@
 use crate::api::{CompletionStream, LlmService};
 use crate::spi::{CompletionRequest, CompletionResponse, LlmError, LlmResult, ModelInfo};
 use crate::spi::AsyncLlmProvider;
-use rustboot_error::RetryableError;
-use rustboot_resilience::ExponentialBackoff;
+use rustboot_macros::retry;
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::time::Duration;
 use tokio::sync::RwLock;
-use tracing::{debug, info, warn};
+use tracing::{debug, warn};
 
 /// Default implementation of LlmService that routes requests to registered providers
 #[derive(Debug)]
@@ -18,24 +16,15 @@ pub struct DefaultLlmService {
     providers: RwLock<HashMap<String, Arc<dyn AsyncLlmProvider>>>,
     /// Map of model ID to provider name
     model_to_provider: RwLock<HashMap<String, String>>,
-    /// Maximum number of retries for retryable errors
-    max_retries: usize,
 }
 
 impl DefaultLlmService {
-    /// Create a new DefaultLlmService with default retry settings
+    /// Create a new DefaultLlmService
     pub fn new() -> Self {
         Self {
             providers: RwLock::new(HashMap::new()),
             model_to_provider: RwLock::new(HashMap::new()),
-            max_retries: 3,
         }
-    }
-
-    /// Set the maximum number of retries for retryable errors
-    pub fn with_max_retries(mut self, max_retries: usize) -> Self {
-        self.max_retries = max_retries;
-        self
     }
 
     /// Register a provider and map its models
@@ -108,45 +97,7 @@ impl LlmService for DefaultLlmService {
     async fn complete(&self, request: CompletionRequest) -> LlmResult<CompletionResponse> {
         debug!("Completing request for model: {}", request.model);
         let provider = self.find_provider(&request.model).await?;
-
-        // Use rustboot-resilience for retry with retryability check
-        let mut attempts = 0;
-        let backoff = ExponentialBackoff::new(
-            Duration::from_millis(100),
-            Duration::from_secs(10),
-            2.0,
-        );
-
-        loop {
-            match provider.complete(&request).await {
-                Ok(response) => return Ok(response),
-                Err(error) => {
-                    attempts += 1;
-
-                    // Check if error is retryable using rustboot-error trait
-                    if !error.is_retryable() {
-                        debug!("Non-retryable error: {}", error);
-                        return Err(error);
-                    }
-
-                    if attempts >= self.max_retries {
-                        warn!("Max retries ({}) exceeded for model {}", self.max_retries, request.model);
-                        return Err(error);
-                    }
-
-                    // Use error's retry_after_ms hint if available, else use backoff
-                    let delay = error.retry_after_ms()
-                        .map(Duration::from_millis)
-                        .unwrap_or_else(|| backoff.next_delay(attempts));
-
-                    info!(
-                        "Retrying request (attempt {}/{}) after {:?}: {}",
-                        attempts, self.max_retries, delay, error
-                    );
-                    tokio::time::sleep(delay).await;
-                }
-            }
-        }
+        Self::complete_with_retry(provider, request).await
     }
 
     async fn complete_stream(&self, request: CompletionRequest) -> LlmResult<CompletionStream> {
@@ -203,5 +154,15 @@ impl LlmService for DefaultLlmService {
                 providers.keys().cloned().collect()
             })
         })
+    }
+}
+
+impl DefaultLlmService {
+    #[retry(max_attempts = 3, delay = 100, max_delay = 10000, retryable = true, name = "llm.complete")]
+    async fn complete_with_retry(
+        provider: Arc<dyn AsyncLlmProvider>,
+        request: CompletionRequest,
+    ) -> LlmResult<CompletionResponse> {
+        provider.complete(&request).await
     }
 }
