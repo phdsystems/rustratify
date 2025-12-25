@@ -84,6 +84,113 @@ macro_rules! map_llm_error {
     };
 }
 
+/// Generates `from_env()` and `new()` methods for LLM providers.
+///
+/// This macro reduces ~40 lines of boilerplate per provider to a single invocation.
+///
+/// # Usage
+/// ```ignore
+/// // Single API key env var:
+/// llm_provider_init!("openai", "OPENAI_API_KEY", "OPENAI_BASE_URL", DEFAULT_BASE_URL);
+///
+/// // With fallback API key env var (for Gemini):
+/// llm_provider_init!("gemini", "GOOGLE_API_KEY", "GEMINI_API_KEY", "GEMINI_BASE_URL", DEFAULT_BASE_URL);
+/// ```
+#[macro_export]
+macro_rules! llm_provider_init {
+    // Single API key variant
+    ($provider_name:expr, $api_key_env:expr, $base_url_env:expr, $default_base_url:expr) => {
+        /// Create provider from environment variables
+        pub fn from_env() -> $crate::spi::LlmResult<Self> {
+            let api_key = std::env::var($api_key_env).map_err(|_| {
+                $crate::spi::LlmError::AuthenticationFailed(
+                    concat!($api_key_env, " not set").to_string()
+                )
+            })?;
+
+            let base_url = std::env::var($base_url_env)
+                .unwrap_or_else(|_| $default_base_url.to_string());
+
+            Ok(Self::new($crate::spi::ProviderConfig {
+                name: $provider_name.to_string(),
+                api_key: Some(api_key),
+                base_url: Some(base_url),
+                timeout_ms: 60_000,
+                max_retries: 3,
+                extra: Default::default(),
+            }))
+        }
+
+        /// Create provider with explicit configuration
+        pub fn new(config: $crate::spi::ProviderConfig) -> Self {
+            let api_key = config.api_key.clone().unwrap_or_default();
+            let base_url = config
+                .base_url
+                .clone()
+                .unwrap_or_else(|| $default_base_url.to_string());
+
+            let timeout = std::time::Duration::from_millis(config.timeout_ms);
+            let client = reqwest::Client::builder()
+                .timeout(timeout)
+                .build()
+                .expect("Failed to create HTTP client");
+
+            Self {
+                client,
+                api_key,
+                base_url,
+            }
+        }
+    };
+
+    // Fallback API key variant (primary, fallback)
+    ($provider_name:expr, $api_key_env:expr, $fallback_env:expr, $base_url_env:expr, $default_base_url:expr) => {
+        /// Create provider from environment variables
+        pub fn from_env() -> $crate::spi::LlmResult<Self> {
+            let api_key = std::env::var($api_key_env)
+                .or_else(|_| std::env::var($fallback_env))
+                .map_err(|_| {
+                    $crate::spi::LlmError::AuthenticationFailed(
+                        concat!($api_key_env, " or ", $fallback_env, " not set").to_string()
+                    )
+                })?;
+
+            let base_url = std::env::var($base_url_env)
+                .unwrap_or_else(|_| $default_base_url.to_string());
+
+            Ok(Self::new($crate::spi::ProviderConfig {
+                name: $provider_name.to_string(),
+                api_key: Some(api_key),
+                base_url: Some(base_url),
+                timeout_ms: 60_000,
+                max_retries: 3,
+                extra: Default::default(),
+            }))
+        }
+
+        /// Create provider with explicit configuration
+        pub fn new(config: $crate::spi::ProviderConfig) -> Self {
+            let api_key = config.api_key.clone().unwrap_or_default();
+            let base_url = config
+                .base_url
+                .clone()
+                .unwrap_or_else(|| $default_base_url.to_string());
+
+            let timeout = std::time::Duration::from_millis(config.timeout_ms);
+            let client = reqwest::Client::builder()
+                .timeout(timeout)
+                .build()
+                .expect("Failed to create HTTP client");
+
+            Self {
+                client,
+                api_key,
+                base_url,
+            }
+        }
+    };
+}
+
 /// Parses a JSON response, handling error status codes via `self.map_error`.
 ///
 /// Returns the deserialized response or an error. Use within async provider methods.

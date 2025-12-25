@@ -1,17 +1,16 @@
 //! OpenAI provider implementation
 
 use async_trait::async_trait;
-use futures::stream::{self, BoxStream};
-use crate::{map_llm_error, llm_json_response};
+use futures::stream::BoxStream;
+use crate::{map_llm_error, llm_json_response, llm_provider_init};
 use crate::spi::{
     CompletionRequest, CompletionResponse, FinishReason, LlmError, LlmResult, Message,
-    MessageContent, ModelInfo, ProviderConfig, Role, TokenUsage, ToolCall, StreamChunk, StreamDelta,
+    MessageContent, ModelInfo, Role, TokenUsage, ToolCall, StreamChunk, StreamDelta,
 };
 use crate::spi::AsyncLlmProvider;
 use reqwest::{header, Client};
 use serde::{Deserialize, Serialize};
 use std::any::Any;
-use std::time::Duration;
 use tracing::{debug, warn};
 
 const DEFAULT_BASE_URL: &str = "https://api.openai.com/v1";
@@ -25,47 +24,7 @@ pub struct OpenAiProvider {
 }
 
 impl OpenAiProvider {
-    /// Create a new OpenAI provider from environment
-    ///
-    /// Reads OPENAI_API_KEY from environment
-    pub fn from_env() -> LlmResult<Self> {
-        let api_key = std::env::var("OPENAI_API_KEY").map_err(|_| {
-            LlmError::AuthenticationFailed("OPENAI_API_KEY not set".to_string())
-        })?;
-
-        let base_url = std::env::var("OPENAI_BASE_URL")
-            .unwrap_or_else(|_| DEFAULT_BASE_URL.to_string());
-
-        Ok(Self::new(ProviderConfig {
-            name: "openai".to_string(),
-            api_key: Some(api_key),
-            base_url: Some(base_url),
-            timeout_ms: 60_000,
-            max_retries: 3,
-            extra: Default::default(),
-        }))
-    }
-
-    /// Create a new OpenAI provider with explicit configuration
-    pub fn new(config: ProviderConfig) -> Self {
-        let api_key = config.api_key.clone().unwrap_or_default();
-        let base_url = config
-            .base_url
-            .clone()
-            .unwrap_or_else(|| DEFAULT_BASE_URL.to_string());
-
-        let timeout = Duration::from_millis(config.timeout_ms);
-        let client = Client::builder()
-            .timeout(timeout)
-            .build()
-            .expect("Failed to create HTTP client");
-
-        Self {
-            client,
-            api_key,
-            base_url,
-        }
-    }
+    llm_provider_init!("openai", "OPENAI_API_KEY", "OPENAI_BASE_URL", DEFAULT_BASE_URL);
 
     /// Convert our Message format to OpenAI format
     fn convert_messages(&self, messages: &[Message]) -> Vec<OpenAiMessage> {

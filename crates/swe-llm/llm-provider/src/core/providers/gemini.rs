@@ -1,17 +1,16 @@
 //! Google Gemini provider implementation
 
 use async_trait::async_trait;
-use futures::stream::{self, BoxStream};
-use crate::{map_llm_error, llm_json_response};
+use futures::stream::BoxStream;
+use crate::{map_llm_error, llm_json_response, llm_provider_init};
 use crate::spi::{
     CompletionRequest, CompletionResponse, FinishReason, LlmError, LlmResult, Message,
-    MessageContent, ModelInfo, ProviderConfig, Role, TokenUsage, StreamChunk, StreamDelta,
+    MessageContent, ModelInfo, Role, TokenUsage, StreamChunk, StreamDelta,
 };
 use crate::spi::AsyncLlmProvider;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use std::any::Any;
-use std::time::Duration;
 use tracing::{debug, warn};
 
 const DEFAULT_BASE_URL: &str = "https://generativelanguage.googleapis.com/v1beta";
@@ -25,51 +24,7 @@ pub struct GeminiProvider {
 }
 
 impl GeminiProvider {
-    /// Create a new Gemini provider from environment
-    ///
-    /// Reads GOOGLE_API_KEY or GEMINI_API_KEY from environment
-    pub fn from_env() -> LlmResult<Self> {
-        let api_key = std::env::var("GOOGLE_API_KEY")
-            .or_else(|_| std::env::var("GEMINI_API_KEY"))
-            .map_err(|_| {
-                LlmError::AuthenticationFailed(
-                    "GOOGLE_API_KEY or GEMINI_API_KEY not set".to_string(),
-                )
-            })?;
-
-        let base_url = std::env::var("GEMINI_BASE_URL")
-            .unwrap_or_else(|_| DEFAULT_BASE_URL.to_string());
-
-        Ok(Self::new(ProviderConfig {
-            name: "gemini".to_string(),
-            api_key: Some(api_key),
-            base_url: Some(base_url),
-            timeout_ms: 60_000,
-            max_retries: 3,
-            extra: Default::default(),
-        }))
-    }
-
-    /// Create a new Gemini provider with explicit configuration
-    pub fn new(config: ProviderConfig) -> Self {
-        let api_key = config.api_key.clone().unwrap_or_default();
-        let base_url = config
-            .base_url
-            .clone()
-            .unwrap_or_else(|| DEFAULT_BASE_URL.to_string());
-
-        let timeout = Duration::from_millis(config.timeout_ms);
-        let client = Client::builder()
-            .timeout(timeout)
-            .build()
-            .expect("Failed to create HTTP client");
-
-        Self {
-            client,
-            api_key,
-            base_url,
-        }
-    }
+    llm_provider_init!("gemini", "GOOGLE_API_KEY", "GEMINI_API_KEY", "GEMINI_BASE_URL", DEFAULT_BASE_URL);
 
     /// Convert our Message format to Gemini format
     fn convert_messages(&self, messages: &[Message]) -> (Option<String>, Vec<GeminiContent>) {
