@@ -5,11 +5,14 @@
 //! - `temp_file()` - Create temporary file with content
 //! - `temp_project()` - Create project structure (rust, node, python)
 //! - `TestRepo` - Git repository wrapper for testing VCS operations
+//! - `test_provider!` - Generate standard provider tests
 
 use std::path::PathBuf;
 
 pub use tempfile;
 pub use git2;
+
+pub mod provider_testing;
 
 /// Create a temporary directory for tests
 pub fn temp_dir() -> tempfile::TempDir {

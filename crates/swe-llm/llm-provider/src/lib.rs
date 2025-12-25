@@ -163,59 +163,13 @@ pub async fn create_service_from_config(config: &AppLlmConfig) -> LlmResult<Defa
     // Register only the configured provider
     match provider_name.as_str() {
         #[cfg(feature = "openai")]
-        provider_id::OPENAI => {
-            if let Some(api_key) = config.resolve_api_key() {
-                let mut provider_config = ProviderConfig::default();
-                provider_config.api_key = Some(api_key);
-                if let Some(base_url) = config.resolve_base_url() {
-                    provider_config.base_url = Some(base_url);
-                }
-                tracing::info!("Registered OpenAI provider (config-driven)");
-                service.register_provider(Arc::new(OpenAiProvider::new(provider_config))).await;
-            } else {
-                return Err(LlmError::Configuration(format!(
-                    "OpenAI API key not found. Set {} environment variable",
-                    keys::OPENAI_API_KEY
-                )));
-            }
-        }
+        register_provider_arm!(config, provider_id::OPENAI, core::OpenAiProvider, OPENAI_API_KEY),
 
         #[cfg(feature = "anthropic")]
-        provider_id::ANTHROPIC => {
-            if let Some(api_key) = config.resolve_api_key() {
-                let mut provider_config = ProviderConfig::default();
-                provider_config.api_key = Some(api_key);
-                if let Some(base_url) = config.resolve_base_url() {
-                    provider_config.base_url = Some(base_url);
-                }
-                tracing::info!("Registered Anthropic provider (config-driven)");
-                service.register_provider(Arc::new(AnthropicProvider::new(provider_config))).await;
-            } else {
-                return Err(LlmError::Configuration(format!(
-                    "Anthropic API key not found. Set {} environment variable",
-                    keys::ANTHROPIC_API_KEY
-                )));
-            }
-        }
+        register_provider_arm!(config, provider_id::ANTHROPIC, core::AnthropicProvider, ANTHROPIC_API_KEY),
 
         #[cfg(feature = "gemini")]
-        provider_id::GEMINI => {
-            if let Some(api_key) = config.resolve_api_key() {
-                let mut provider_config = ProviderConfig::default();
-                provider_config.api_key = Some(api_key);
-                if let Some(base_url) = config.resolve_base_url() {
-                    provider_config.base_url = Some(base_url);
-                }
-                tracing::info!("Registered Gemini provider (config-driven)");
-                service.register_provider(Arc::new(GeminiProvider::new(provider_config))).await;
-            } else {
-                return Err(LlmError::Configuration(format!(
-                    "Gemini API key not found. Set {} or {} environment variable",
-                    keys::GEMINI_API_KEY,
-                    keys::GOOGLE_API_KEY
-                )));
-            }
-        }
+        register_provider_arm!(config, provider_id::GEMINI, core::GeminiProvider, GEMINI_API_KEY, GOOGLE_API_KEY),
 
         other => {
             return Err(LlmError::Configuration(format!(
@@ -236,26 +190,14 @@ pub async fn create_service_from_config(config: &AppLlmConfig) -> LlmResult<Defa
 pub async fn create_service_all_providers() -> LlmResult<DefaultLlmService> {
     let service = DefaultLlmService::new();
 
-    // Register OpenAI if configured
     #[cfg(feature = "openai")]
-    if let Ok(provider) = OpenAiProvider::from_env() {
-        tracing::info!("Registered OpenAI provider");
-        service.register_provider(Arc::new(provider)).await;
-    }
+    register_provider_arm!(all, openai, core::OpenAiProvider);
 
-    // Register Anthropic if configured
     #[cfg(feature = "anthropic")]
-    if let Ok(provider) = AnthropicProvider::from_env() {
-        tracing::info!("Registered Anthropic provider");
-        service.register_provider(Arc::new(provider)).await;
-    }
+    register_provider_arm!(all, anthropic, core::AnthropicProvider);
 
-    // Register Gemini if configured
     #[cfg(feature = "gemini")]
-    if let Ok(provider) = GeminiProvider::from_env() {
-        tracing::info!("Registered Gemini provider");
-        service.register_provider(Arc::new(provider)).await;
-    }
+    register_provider_arm!(all, gemini, core::GeminiProvider);
 
     Ok(service)
 }
@@ -397,65 +339,13 @@ mod secrets_integration {
 
         match provider_name.as_str() {
             #[cfg(feature = "openai")]
-            provider_id::OPENAI => {
-                if let Some(key) = api_key {
-                    let mut provider_config = ProviderConfig::default();
-                    provider_config.api_key = Some(key);
-                    if let Some(url) = base_url {
-                        provider_config.base_url = Some(url);
-                    }
-                    tracing::info!("Registered OpenAI provider (secrets-driven)");
-                    service
-                        .register_provider(Arc::new(OpenAiProvider::new(provider_config)))
-                        .await;
-                } else {
-                    return Err(LlmError::Configuration(format!(
-                        "OpenAI API key not found. Set {} in your secrets",
-                        keys::OPENAI_API_KEY
-                    )));
-                }
-            }
+            register_provider_arm!(secrets, provider_id::OPENAI, core::OpenAiProvider, OPENAI_API_KEY),
 
             #[cfg(feature = "anthropic")]
-            provider_id::ANTHROPIC => {
-                if let Some(key) = api_key {
-                    let mut provider_config = ProviderConfig::default();
-                    provider_config.api_key = Some(key);
-                    if let Some(url) = base_url {
-                        provider_config.base_url = Some(url);
-                    }
-                    tracing::info!("Registered Anthropic provider (secrets-driven)");
-                    service
-                        .register_provider(Arc::new(AnthropicProvider::new(provider_config)))
-                        .await;
-                } else {
-                    return Err(LlmError::Configuration(format!(
-                        "Anthropic API key not found. Set {} in your secrets",
-                        keys::ANTHROPIC_API_KEY
-                    )));
-                }
-            }
+            register_provider_arm!(secrets, provider_id::ANTHROPIC, core::AnthropicProvider, ANTHROPIC_API_KEY),
 
             #[cfg(feature = "gemini")]
-            provider_id::GEMINI => {
-                if let Some(key) = api_key {
-                    let mut provider_config = ProviderConfig::default();
-                    provider_config.api_key = Some(key);
-                    if let Some(url) = base_url {
-                        provider_config.base_url = Some(url);
-                    }
-                    tracing::info!("Registered Gemini provider (secrets-driven)");
-                    service
-                        .register_provider(Arc::new(GeminiProvider::new(provider_config)))
-                        .await;
-                } else {
-                    return Err(LlmError::Configuration(format!(
-                        "Gemini API key not found. Set {} or {} in your secrets",
-                        keys::GEMINI_API_KEY,
-                        keys::GOOGLE_API_KEY
-                    )));
-                }
-            }
+            register_provider_arm!(secrets, provider_id::GEMINI, core::GeminiProvider, GEMINI_API_KEY, GOOGLE_API_KEY),
 
             other => {
                 return Err(LlmError::Configuration(format!(

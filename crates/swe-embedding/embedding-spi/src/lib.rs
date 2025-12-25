@@ -142,3 +142,59 @@ macro_rules! embedding_provider_error {
         }
     };
 }
+
+/// Generates standard trait method implementations for EmbeddingProvider.
+///
+/// This macro reduces 15-20 lines of boilerplate per provider to a single invocation.
+///
+/// # Generated Methods
+/// - `fn name(&self) -> &str`
+/// - `fn models(&self) -> &[&str]`
+/// - `fn is_configured(&self) -> bool`
+/// - `fn as_any(&self) -> &dyn Any`
+///
+/// # Usage
+/// ```ignore
+/// // Basic usage with api_key field
+/// impl_embedding_provider_trait!(
+///     for OpenAiEmbeddingProvider;
+///     name: "openai",
+///     models: OPENAI_MODELS
+/// );
+///
+/// // With custom config field
+/// impl_embedding_provider_trait!(
+///     for CustomProvider;
+///     name: "custom",
+///     models: CUSTOM_MODELS,
+///     config_field: token
+/// );
+/// ```
+#[macro_export]
+macro_rules! impl_embedding_provider_trait {
+    // Full form with custom config field
+    (for $provider_type:ty; name: $name:expr, models: $models:expr, config_field: $field:ident) => {
+        impl $crate::EmbeddingProvider for $provider_type {
+            fn name(&self) -> &str {
+                $name
+            }
+
+            fn models(&self) -> &[&str] {
+                $models
+            }
+
+            fn is_configured(&self) -> bool {
+                !self.$field.is_empty()
+            }
+
+            fn as_any(&self) -> &dyn std::any::Any {
+                self
+            }
+        }
+    };
+
+    // Default form (uses api_key as config field)
+    (for $provider_type:ty; name: $name:expr, models: $models:expr) => {
+        impl_embedding_provider_trait!(for $provider_type; name: $name, models: $models, config_field: api_key);
+    };
+}

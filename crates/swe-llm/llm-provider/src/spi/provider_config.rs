@@ -124,73 +124,98 @@ pub struct ProvidersConfig {
     pub providers: HashMap<String, ProviderSpec>,
 }
 
+/// Generates a ProvidersConfig with provider specifications.
+///
+/// This macro reduces ~70 lines of repetitive HashMap initialization to a
+/// declarative configuration format.
+///
+/// # Usage
+/// ```ignore
+/// provider_registry! {
+///     openai {
+///         api_key: "OPENAI_API_KEY",
+///         base_url: "OPENAI_BASE_URL" => "https://api.openai.com/v1",
+///     },
+///     gemini {
+///         api_key: "GEMINI_API_KEY",
+///         alt_api_key: "GOOGLE_API_KEY",
+///         base_url: "GEMINI_BASE_URL" => "https://generativelanguage.googleapis.com/v1beta",
+///     },
+///     azure_openai {
+///         api_key: "AZURE_OPENAI_API_KEY",
+///         base_url: "AZURE_OPENAI_ENDPOINT",
+///     },
+/// }
+/// ```
+#[macro_export]
+macro_rules! provider_registry {
+    // Entry point: process all providers
+    {
+        $($provider_id:ident { $($fields:tt)* }),+ $(,)?
+    } => {
+        {
+            let mut providers = ::std::collections::HashMap::new();
+            $(
+                provider_registry!(@insert providers, $provider_id, { $($fields)* });
+            )+
+            $crate::spi::ProvidersConfig { providers }
+        }
+    };
+
+    // Insert a single provider entry
+    (@insert $map:ident, $id:ident, { $($fields:tt)* }) => {
+        $map.insert(
+            stringify!($id).replace('_', "-").to_string(),
+            provider_registry!(@build_spec $($fields)*)
+        );
+    };
+
+    // Build ProviderSpec from fields
+    (@build_spec
+        api_key: $api_key:literal
+        $(, alt_api_key: $alt_key:literal)?
+        $(, base_url: $base_env:literal $(=> $default_url:literal)?)?
+        $(,)?
+    ) => {
+        $crate::spi::ProviderSpec {
+            api_key_env: $api_key.to_string(),
+            alt_api_key_env: provider_registry!(@opt_str $($alt_key)?),
+            base_url_env: provider_registry!(@opt_str $($base_env)?),
+            default_base_url: provider_registry!(@opt_str $($($default_url)?)?),
+            extra: ::std::collections::HashMap::new(),
+        }
+    };
+
+    // Helper: Convert optional literal to Option<String>
+    (@opt_str) => { None };
+    (@opt_str $val:literal) => { Some($val.to_string()) };
+}
+
 impl Default for ProvidersConfig {
     fn default() -> Self {
-        let mut providers = HashMap::new();
-
-        // OpenAI
-        providers.insert(
-            provider_id::OPENAI.to_string(),
-            ProviderSpec {
-                api_key_env: "OPENAI_API_KEY".to_string(),
-                alt_api_key_env: None,
-                base_url_env: Some("OPENAI_BASE_URL".to_string()),
-                default_base_url: Some("https://api.openai.com/v1".to_string()),
-                extra: HashMap::new(),
+        provider_registry! {
+            openai {
+                api_key: "OPENAI_API_KEY",
+                base_url: "OPENAI_BASE_URL" => "https://api.openai.com/v1",
             },
-        );
-
-        // Anthropic
-        providers.insert(
-            provider_id::ANTHROPIC.to_string(),
-            ProviderSpec {
-                api_key_env: "ANTHROPIC_API_KEY".to_string(),
-                alt_api_key_env: None,
-                base_url_env: Some("ANTHROPIC_BASE_URL".to_string()),
-                default_base_url: Some("https://api.anthropic.com/v1".to_string()),
-                extra: HashMap::new(),
+            anthropic {
+                api_key: "ANTHROPIC_API_KEY",
+                base_url: "ANTHROPIC_BASE_URL" => "https://api.anthropic.com/v1",
             },
-        );
-
-        // Gemini
-        providers.insert(
-            provider_id::GEMINI.to_string(),
-            ProviderSpec {
-                api_key_env: "GEMINI_API_KEY".to_string(),
-                alt_api_key_env: Some("GOOGLE_API_KEY".to_string()),
-                base_url_env: Some("GEMINI_BASE_URL".to_string()),
-                default_base_url: Some(
-                    "https://generativelanguage.googleapis.com/v1beta".to_string(),
-                ),
-                extra: HashMap::new(),
+            gemini {
+                api_key: "GEMINI_API_KEY",
+                alt_api_key: "GOOGLE_API_KEY",
+                base_url: "GEMINI_BASE_URL" => "https://generativelanguage.googleapis.com/v1beta",
             },
-        );
-
-        // Azure OpenAI
-        providers.insert(
-            provider_id::AZURE_OPENAI.to_string(),
-            ProviderSpec {
-                api_key_env: "AZURE_OPENAI_API_KEY".to_string(),
-                alt_api_key_env: None,
-                base_url_env: Some("AZURE_OPENAI_ENDPOINT".to_string()),
-                default_base_url: None, // Required - no default
-                extra: HashMap::new(),
+            azure_openai {
+                api_key: "AZURE_OPENAI_API_KEY",
+                base_url: "AZURE_OPENAI_ENDPOINT",
             },
-        );
-
-        // Ollama (local)
-        providers.insert(
-            provider_id::OLLAMA.to_string(),
-            ProviderSpec {
-                api_key_env: "OLLAMA_API_KEY".to_string(), // Usually not needed
-                alt_api_key_env: None,
-                base_url_env: Some("OLLAMA_BASE_URL".to_string()),
-                default_base_url: Some("http://localhost:11434".to_string()),
-                extra: HashMap::new(),
+            ollama {
+                api_key: "OLLAMA_API_KEY",
+                base_url: "OLLAMA_BASE_URL" => "http://localhost:11434",
             },
-        );
-
-        Self { providers }
+        }
     }
 }
 

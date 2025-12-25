@@ -51,5 +51,7 @@ validation = ["dep:dev-engineeringlabs-rustboot-validation"]
 full = ["config", "validation"]
 
 [workspace]
-members = []
+members = [
+    "crates/test-utils",
+]
 resolver = "2"

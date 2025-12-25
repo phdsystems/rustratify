@@ -214,3 +214,177 @@ macro_rules! llm_json_response {
             .map_err(|e| $crate::spi::LlmError::SerializationError(e.to_string()))?
     }};
 }
+
+/// Generates provider registration match arms for service factory functions.
+///
+/// This macro generates match arms for different provider registration patterns,
+/// reducing ~25 lines of boilerplate to 1 line per provider.
+///
+/// # Usage
+/// ```ignore
+/// // Config-driven registration (single API key)
+/// register_provider_arm!(config, openai, OpenAiProvider, OPENAI_API_KEY);
+///
+/// // Config-driven with dual API keys (Gemini)
+/// register_provider_arm!(config, gemini, GeminiProvider, GEMINI_API_KEY, GOOGLE_API_KEY);
+///
+/// // Secrets-driven registration
+/// register_provider_arm!(secrets, openai, OpenAiProvider, OPENAI_API_KEY);
+///
+/// // All-providers mode (from_env)
+/// register_provider_arm!(all, openai, OpenAiProvider);
+/// ```
+#[macro_export]
+macro_rules! register_provider_arm {
+    // Config-driven, single API key
+    (config, $provider_id:expr, $ProviderType:ty, $api_key_const:ident) => {
+        $provider_id => {
+            if let Some(api_key) = config.resolve_api_key() {
+                let mut provider_config = $crate::spi::ProviderConfig::default();
+                provider_config.api_key = Some(api_key);
+                if let Some(base_url) = config.resolve_base_url() {
+                    provider_config.base_url = Some(base_url);
+                }
+                tracing::info!(concat!("Registered ", stringify!($provider_id), " provider (config-driven)"));
+                service.register_provider(std::sync::Arc::new(<$ProviderType>::new(provider_config))).await;
+            } else {
+                return Err($crate::spi::LlmError::Configuration(format!(
+                    concat!(stringify!($ProviderType), " API key not found. Set {} environment variable"),
+                    $crate::spi::keys::$api_key_const
+                )));
+            }
+        }
+    };
+
+    // Config-driven, dual API keys (Gemini)
+    (config, $provider_id:expr, $ProviderType:ty, $api_key_const:ident, $alt_key_const:ident) => {
+        $provider_id => {
+            if let Some(api_key) = config.resolve_api_key() {
+                let mut provider_config = $crate::spi::ProviderConfig::default();
+                provider_config.api_key = Some(api_key);
+                if let Some(base_url) = config.resolve_base_url() {
+                    provider_config.base_url = Some(base_url);
+                }
+                tracing::info!(concat!("Registered ", stringify!($provider_id), " provider (config-driven)"));
+                service.register_provider(std::sync::Arc::new(<$ProviderType>::new(provider_config))).await;
+            } else {
+                return Err($crate::spi::LlmError::Configuration(format!(
+                    concat!(stringify!($ProviderType), " API key not found. Set {} or {} environment variable"),
+                    $crate::spi::keys::$api_key_const,
+                    $crate::spi::keys::$alt_key_const
+                )));
+            }
+        }
+    };
+
+    // Secrets-driven, single API key
+    (secrets, $provider_id:expr, $ProviderType:ty, $api_key_const:ident) => {
+        $provider_id => {
+            if let Some(key) = api_key {
+                let mut provider_config = $crate::spi::ProviderConfig::default();
+                provider_config.api_key = Some(key);
+                if let Some(url) = base_url {
+                    provider_config.base_url = Some(url);
+                }
+                tracing::info!(concat!("Registered ", stringify!($provider_id), " provider (secrets-driven)"));
+                service.register_provider(std::sync::Arc::new(<$ProviderType>::new(provider_config))).await;
+            } else {
+                return Err($crate::spi::LlmError::Configuration(format!(
+                    concat!(stringify!($ProviderType), " API key not found. Set {} in your secrets"),
+                    $crate::spi::keys::$api_key_const
+                )));
+            }
+        }
+    };
+
+    // Secrets-driven, dual API keys
+    (secrets, $provider_id:expr, $ProviderType:ty, $api_key_const:ident, $alt_key_const:ident) => {
+        $provider_id => {
+            if let Some(key) = api_key {
+                let mut provider_config = $crate::spi::ProviderConfig::default();
+                provider_config.api_key = Some(key);
+                if let Some(url) = base_url {
+                    provider_config.base_url = Some(url);
+                }
+                tracing::info!(concat!("Registered ", stringify!($provider_id), " provider (secrets-driven)"));
+                service.register_provider(std::sync::Arc::new(<$ProviderType>::new(provider_config))).await;
+            } else {
+                return Err($crate::spi::LlmError::Configuration(format!(
+                    concat!(stringify!($ProviderType), " API key not found. Set {} or {} in your secrets"),
+                    $crate::spi::keys::$api_key_const,
+                    $crate::spi::keys::$alt_key_const
+                )));
+            }
+        }
+    };
+
+    // All-providers mode
+    (all, $provider_id:ident, $ProviderType:ty) => {
+        if let Ok(provider) = <$ProviderType>::from_env() {
+            tracing::info!(concat!("Registered ", stringify!($provider_id), " provider"));
+            service.register_provider(std::sync::Arc::new(provider)).await;
+        }
+    };
+}
+
+/// Generates standard trait method implementations for AsyncLlmProvider.
+///
+/// This macro reduces 15-20 lines of boilerplate per provider to a single invocation.
+/// Note: `model_info()`, `complete()`, and `complete_stream()` must still be
+/// implemented manually as they are provider-specific.
+///
+/// # Generated Methods
+/// - `fn name(&self) -> &str`
+/// - `fn models(&self) -> &[&str]`
+/// - `fn is_configured(&self) -> bool`
+/// - `fn as_any(&self) -> &dyn Any`
+///
+/// # Usage
+/// ```ignore
+/// // Basic usage with api_key field
+/// impl_llm_provider_trait!(
+///     for OpenAiProvider;
+///     name: "openai",
+///     models: &["gpt-4o", "gpt-4o-mini"]
+/// );
+///
+/// // With custom config field
+/// impl_llm_provider_trait!(
+///     for CustomProvider;
+///     name: "custom",
+///     models: CUSTOM_MODELS,
+///     config_field: token
+/// );
+/// ```
+#[macro_export]
+macro_rules! impl_llm_provider_trait {
+    // Full form with custom config field (partial impl)
+    (for $provider_type:ty; name: $name:expr, models: $models:expr, config_field: $field:ident) => {
+        // Note: This generates a partial impl. The provider must still manually implement:
+        // - model_info()
+        // - complete()
+        // - complete_stream()
+        impl $provider_type {
+            pub fn provider_name(&self) -> &str {
+                $name
+            }
+
+            pub fn provider_models(&self) -> &[&str] {
+                $models
+            }
+
+            pub fn provider_is_configured(&self) -> bool {
+                !self.$field.is_empty()
+            }
+
+            pub fn provider_as_any(&self) -> &dyn std::any::Any {
+                self
+            }
+        }
+    };
+
+    // Default form (uses api_key as config field)
+    (for $provider_type:ty; name: $name:expr, models: $models:expr) => {
+        impl_llm_provider_trait!(for $provider_type; name: $name, models: $models, config_field: api_key);
+    };
+}
