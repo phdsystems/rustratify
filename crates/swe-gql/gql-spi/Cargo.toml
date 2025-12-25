@@ -10,4 +10,5 @@ license.workspace = true
 async-trait = { workspace = true }
 chrono = { workspace = true }
 thiserror = { workspace = true }
+rustboot-error = { path = "../../../../rustboot/crates/rustboot-error" }
 serde = { workspace = true }

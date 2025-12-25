@@ -14,6 +14,7 @@ parking_lot.workspace = true
 chrono.workspace = true
 tracing.workspace = true
 thiserror.workspace = true
+rustboot-error = { path = "../../../../rustboot/crates/rustboot-error" }
 async-trait.workspace = true
 regex = "1.12"
 

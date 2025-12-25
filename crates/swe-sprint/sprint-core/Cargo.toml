@@ -16,6 +16,7 @@ pulldown-cmark = "0.9"
 regex = "1.0"
 notify = "6.0"
 thiserror = "1.0"
+rustboot-error = { path = "../../../../rustboot/crates/rustboot-error" }
 chrono = { version = "0.4", features = ["serde"] }
 
 [dev-dependencies]

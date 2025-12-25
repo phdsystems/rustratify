@@ -10,3 +10,4 @@ license.workspace = true
 serde.workspace = true
 chrono.workspace = true
 thiserror.workspace = true
+rustboot-error = { path = "../../../../rustboot/crates/rustboot-error" }

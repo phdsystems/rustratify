@@ -11,3 +11,4 @@ docscan-spi.workspace = true
 async-trait.workspace = true
 serde.workspace = true
 thiserror.workspace = true
+rustboot-error = { path = "../../../../rustboot/crates/rustboot-error" }

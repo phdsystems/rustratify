@@ -1,5 +1,6 @@
 //! Error types for the secrets module
 
+use rustboot_error::RetryableError;
 use thiserror::Error;
 
 /// Result type for secrets operations
@@ -63,4 +64,17 @@ pub enum SecretsError {
     /// Provider-specific error
     #[error("Provider error: {0}")]
     ProviderError(String),
+}
+
+impl RetryableError for SecretsError {
+    fn is_retryable(&self) -> bool {
+        matches!(self, SecretsError::Network(_))
+    }
+
+    fn retry_after_ms(&self) -> Option<u64> {
+        match self {
+            SecretsError::Network(_) => Some(1000), // 1 second default
+            _ => None,
+        }
+    }
 }

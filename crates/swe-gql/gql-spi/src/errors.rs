@@ -3,6 +3,7 @@
 //! Following the SEA pattern, error types are defined in SPI layer
 //! as they are shared across all layers.
 
+use rustboot_error::RetryableError;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -136,6 +137,19 @@ impl GqlError {
     /// Create an execution error
     pub fn execution(message: impl Into<String>) -> Self {
         Self::Execution(message.into())
+    }
+}
+
+impl RetryableError for GqlError {
+    fn is_retryable(&self) -> bool {
+        matches!(self, GqlError::Timeout(_))
+    }
+
+    fn retry_after_ms(&self) -> Option<u64> {
+        match self {
+            GqlError::Timeout(ms) => Some(*ms),
+            _ => None,
+        }
     }
 }
 

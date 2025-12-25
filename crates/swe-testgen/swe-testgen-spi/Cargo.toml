@@ -9,4 +9,5 @@ internal = true
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
 thiserror = "2.0"
+rustboot-error = { path = "../../../../rustboot/crates/rustboot-error" }
 async-trait = "0.1"
