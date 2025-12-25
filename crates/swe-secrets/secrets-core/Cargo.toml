@@ -1,0 +1,43 @@
+[package]
+name = "secrets-core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+secrets-common = { path = "../secrets-common" }
+secrets-spi = { path = "../secrets-spi" }
+secrets-api = { path = "../secrets-api" }
+async-trait = "0.1"
+tokio = { version = "1.0", features = ["sync", "rt", "rt-multi-thread"] }
+tracing = "0.1"
+
+# OS keychain support - requires platform-specific features
+# See: https://docs.rs/keyring/3/keyring/
+keyring = { version = "3", optional = true }
+
+# HashiCorp Vault / OpenBao support
+# See: https://docs.rs/vaultrs/
+vaultrs = { version = "0.7", optional = true }
+
+[dev-dependencies]
+tokio = { version = "1.0", features = ["rt-multi-thread", "macros"] }
+tempfile = "3.8"
+
+[features]
+default = ["env", "dotenv", "keychain"]
+env = []
+dotenv = []
+
+# Keychain with all platform support
+keychain = ["keyring", "keychain-apple", "keychain-windows", "keychain-linux"]
+
+# Platform-specific keychain features
+keychain-apple = ["keyring/apple-native"]
+keychain-windows = ["keyring/windows-native"]
+keychain-linux = ["keyring/sync-secret-service"]
+
+# Individual platform features (for minimal builds)
+keychain-linux-native = ["keyring/linux-native"]
+
+# HashiCorp Vault / OpenBao support
+vault = ["vaultrs"]

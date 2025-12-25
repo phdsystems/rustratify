@@ -1,0 +1,7 @@
+[package]
+name = "vcs-spi"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+vcs-common = { path = "../vcs-common" }

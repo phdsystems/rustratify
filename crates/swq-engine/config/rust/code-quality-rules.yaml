@@ -1,0 +1,195 @@
+# Rust Code Quality Rules
+# Matches Java swq-engine YAML structure
+
+rules:
+  RS-001:
+    name: "No unwrap() in library code"
+    description: "Avoid using .unwrap() - prefer proper error handling with ? or match"
+    category: QUALITY
+    severity: WARNING
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      astBased: true
+      patterns:
+        - nodeType: "call_expression"
+          methodName: "unwrap"
+    reason: >
+      Using .unwrap() can cause panics at runtime. Library code should never panic
+      and instead return Result types for proper error handling by consumers.
+    fix: "Replace .unwrap() with ? operator, .expect() with context, or match/if let"
+    reference: "https://rust-lang.github.io/api-guidelines/dependability.html"
+
+  RS-002:
+    name: "Empty expect() message"
+    description: "Provide meaningful error context in expect() calls"
+    category: QUALITY
+    severity: WARNING
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      patterns:
+        - regex: '\\.expect\\(\\s*""\\s*\\)'
+    reason: >
+      Empty expect() messages provide no useful context when a panic occurs.
+      Always include a descriptive message explaining what was expected.
+    fix: "Add descriptive error message: .expect(\"Failed to X because Y\")"
+    reference: "https://rust-lang.github.io/api-guidelines/dependability.html"
+
+  RS-003:
+    name: "No println! in library code"
+    description: "Avoid println! in library code - use tracing or log crate"
+    category: QUALITY
+    severity: INFO
+    enabled: true
+    targetModules:
+      - "!**/main.rs"
+      - "!**/bin/**"
+    detection:
+      astBased: true
+      patterns:
+        - nodeType: "macro_invocation"
+          macroName: "println"
+    reason: >
+      Library code should not write directly to stdout. Use structured logging
+      with tracing or log crate so consumers can control output.
+    fix: "Replace println! with tracing::info! or log::info!"
+    reference: "https://docs.rs/tracing/latest/tracing/"
+
+  RS-004:
+    name: "No panic! in library code"
+    description: "Avoid panic! in library code - return Result instead"
+    category: QUALITY
+    severity: WARNING
+    enabled: true
+    targetModules:
+      - "!**/main.rs"
+      - "!**/bin/**"
+    detection:
+      astBased: true
+      patterns:
+        - nodeType: "macro_invocation"
+          macroName: "panic"
+    reason: >
+      Libraries should never panic. Return Result<T, E> to let consumers
+      decide how to handle errors.
+    fix: "Return Result type instead of panicking"
+    reference: "https://rust-lang.github.io/api-guidelines/dependability.html"
+
+  RS-005:
+    name: "No dbg! macro in committed code"
+    description: "Remove dbg! macros before committing"
+    category: QUALITY
+    severity: WARNING
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      astBased: true
+      patterns:
+        - nodeType: "macro_invocation"
+          macroName: "dbg"
+    reason: >
+      dbg! is for debugging only and should not be committed to version control.
+      It writes to stderr and includes file/line info not suitable for production.
+    fix: "Remove dbg! macro or replace with proper logging"
+    reference: "https://doc.rust-lang.org/std/macro.dbg.html"
+
+  RS-006:
+    name: "Unsafe block without SAFETY comment"
+    description: "Unsafe blocks should have SAFETY comments explaining invariants"
+    category: SECURITY
+    severity: WARNING
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      astBased: true
+      patterns:
+        - nodeType: "unsafe_block"
+          requiresPrecedingComment: "SAFETY:"
+    reason: >
+      Every unsafe block should document why it is safe. This helps reviewers
+      verify the safety invariants are maintained.
+    fix: "Add a // SAFETY: comment explaining why this unsafe code is sound"
+    reference: "https://rust-lang.github.io/api-guidelines/documentation.html#c-failure"
+
+  RS-007:
+    name: "TODO/FIXME comments"
+    description: "Track TODO and FIXME comments for resolution"
+    category: QUALITY
+    severity: INFO
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      patterns:
+        - regex: "(?i)(TODO|FIXME|HACK|XXX):"
+    reason: >
+      TODO comments indicate incomplete work. Track them to ensure they
+      get resolved before release.
+    fix: "Address the TODO or create a tracking issue"
+    reference: ""
+
+  RS-008:
+    name: "No std::mem::transmute"
+    description: "Avoid std::mem::transmute - use safer alternatives"
+    category: SECURITY
+    severity: ERROR
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      importPatterns:
+        mustNotContain:
+          - "std::mem::transmute"
+      astBased: true
+      patterns:
+        - nodeType: "call_expression"
+          functionPath: "std::mem::transmute"
+    reason: >
+      transmute is extremely unsafe and can easily cause undefined behavior.
+      Use safer alternatives like as casts, From/Into, or bytemuck.
+    fix: "Use as casts, From/Into traits, or bytemuck crate instead"
+    reference: "https://doc.rust-lang.org/std/mem/fn.transmute.html"
+
+  RS-009:
+    name: "Clone on Copy type"
+    description: "Unnecessary .clone() on a Copy type"
+    category: PERFORMANCE
+    severity: INFO
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      astBased: true
+      requiresTypeInfo: true
+      patterns:
+        - nodeType: "call_expression"
+          methodName: "clone"
+          receiverImplements: "Copy"
+    reason: >
+      Calling .clone() on a Copy type is redundant. Copy types are
+      automatically copied on assignment.
+    fix: "Remove unnecessary .clone() call"
+    reference: "https://doc.rust-lang.org/std/marker/trait.Copy.html"
+
+  RS-010:
+    name: "Hardcoded secrets"
+    description: "Detects potential hardcoded secrets, API keys, and passwords"
+    category: SECURITY
+    severity: ERROR
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      patterns:
+        - regex: '(?i)(api[_-]?key|secret[_-]?key|password|passwd|pwd)\s*[=:]\s*"[^"]{8,}"'
+        - regex: '(?i)(aws|azure|gcp)[_-]?(access|secret)[_-]?key\s*[=:]'
+    reason: >
+      Secrets should never be hardcoded in source code. Use environment
+      variables or secret management systems.
+    fix: "Move secrets to environment variables or use a secrets manager"
+    reference: "https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password"

@@ -1,0 +1,41 @@
+[package]
+name = "swe-testspy"
+version = "0.1.0"
+edition = "2021"
+authors = ["Software Engineering Lab Pty Ltd"]
+description = "Test enforcement tool - detects mock usage violations in integration tests"
+license = "Proprietary"
+keywords = ["testing", "linting", "mock-detection", "ci"]
+repository = "https://github.com/phdsystems/swe-studio"
+
+[[bin]]
+name = "swe-testspy"
+path = "src/main.rs"
+
+[lib]
+name = "swe_testspy"
+path = "src/lib.rs"
+
+[dependencies]
+# CLI
+clap = { version = "4.5", features = ["derive"] }
+
+# File system
+walkdir = "2.5"
+ignore = "0.4"
+
+# Pattern matching
+regex = "1.10"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Output formatting
+colored = "2.1"
+
+# Error handling
+thiserror = "2.0"
+
+[dev-dependencies]
+tempfile = "3.10"

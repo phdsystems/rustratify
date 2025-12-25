@@ -1,0 +1,15 @@
+[package]
+name = "gql-common"
+description = "GQL Common - Shared types, AST, tokens, and errors for Git Query Language"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+chrono = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = [
+    "vcs-common",
+    "vcs-spi",
+    "vcs-api",
+    "vcs-core",
+    "vcs",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Proprietary"

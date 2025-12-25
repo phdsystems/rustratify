@@ -1,0 +1,25 @@
+{
+  "name": "swe-terminal-playwright-tests",
+  "version": "0.1.0",
+  "description": "Playwright integration tests for swe-terminal",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:debug": "playwright test --debug",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:report": "playwright show-report",
+    "test:codegen": "playwright codegen http://localhost:3000",
+    "build:harness": "cargo build --manifest-path test-harness/Cargo.toml",
+    "start:harness": "cargo run --manifest-path test-harness/Cargo.toml",
+    "clean": "rm -rf test-results playwright-report .playwright"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.47.0",
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

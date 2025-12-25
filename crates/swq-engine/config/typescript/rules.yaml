@@ -1,0 +1,137 @@
+# TypeScript/JavaScript specific code quality rules
+
+TS-001:
+  id: "TS-001"
+  name: "No console.log"
+  description: "Avoid using console.log in production code"
+  severity: Warning
+  languages: [TypeScript, JavaScript]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "call_expression"
+        constraints:
+          - field: "function"
+            operator: StartsWith
+            value: "console.log"
+  fix:
+    description: "Use a proper logging library instead"
+    replacement: "logger.info"
+  enabled: true
+
+TS-002:
+  id: "TS-002"
+  name: "No any type"
+  description: "Avoid using 'any' type - use specific types or 'unknown'"
+  severity: Warning
+  languages: [TypeScript]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "predefined_type"
+        constraints:
+          - field: "text"
+            operator: Equals
+            value: "any"
+  fix:
+    description: "Replace 'any' with a specific type or 'unknown'"
+  enabled: true
+
+TS-003:
+  id: "TS-003"
+  name: "No var declarations"
+  description: "Use const or let instead of var"
+  severity: Warning
+  languages: [TypeScript, JavaScript]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "variable_declaration"
+        constraints:
+          - field: "kind"
+            operator: Equals
+            value: "var"
+  fix:
+    description: "Replace 'var' with 'const' or 'let'"
+    replacement: "const"
+  enabled: true
+
+TS-004:
+  id: "TS-004"
+  name: "Prefer async/await"
+  description: "Use async/await instead of .then() chains"
+  severity: Info
+  languages: [TypeScript, JavaScript]
+  category: Style
+  detection:
+    ast_patterns:
+      - node_type: "call_expression"
+        constraints:
+          - field: "function"
+            operator: EndsWith
+            value: ".then"
+  fix:
+    description: "Refactor to use async/await syntax"
+  enabled: true
+
+TS-005:
+  id: "TS-005"
+  name: "No explicit any in function parameters"
+  description: "Function parameters should have explicit types"
+  severity: Warning
+  languages: [TypeScript]
+  category: BestPractice
+  detection:
+    tree_sitter_query: |
+      (required_parameter
+        pattern: (identifier)
+        type: (type_annotation (predefined_type) @any_type)
+        (#eq? @any_type "any"))
+  fix:
+    description: "Add specific type annotations to function parameters"
+  enabled: true
+
+TS-006:
+  id: "TS-006"
+  name: "No non-null assertions"
+  description: "Avoid using the non-null assertion operator (!)"
+  severity: Warning
+  languages: [TypeScript]
+  category: Correctness
+  detection:
+    ast_patterns:
+      - node_type: "non_null_assertion"
+  fix:
+    description: "Use proper null checking or optional chaining"
+  enabled: true
+
+TS-007:
+  id: "TS-007"
+  name: "No empty functions"
+  description: "Functions should not be empty"
+  severity: Warning
+  languages: [TypeScript, JavaScript]
+  category: Correctness
+  detection:
+    tree_sitter_query: |
+      (function_declaration
+        body: (statement_block) @body
+        (#eq? @body "{}"))
+  fix:
+    description: "Implement the function or add a comment explaining why it's empty"
+  enabled: true
+
+TS-008:
+  id: "TS-008"
+  name: "No debugger statements"
+  description: "Remove debugger statements before committing"
+  severity: Error
+  languages: [TypeScript, JavaScript]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "debugger_statement"
+  fix:
+    description: "Remove the debugger statement"
+    replacement: ""
+  enabled: true

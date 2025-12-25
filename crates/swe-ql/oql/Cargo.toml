@@ -1,0 +1,19 @@
+[package]
+name = "oql"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Observability Query Language - SQL-like queries for observability data"
+
+[dependencies]
+ql-api.workspace = true
+ql-spi.workspace = true
+ql-core.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

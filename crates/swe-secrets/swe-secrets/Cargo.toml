@@ -1,0 +1,32 @@
+[package]
+name = "swe-secrets"
+version = "0.1.0"
+edition = "2021"
+description = "Unified secrets management for swe-studio"
+
+[dependencies]
+secrets-common = { path = "../secrets-common" }
+secrets-spi = { path = "../secrets-spi" }
+secrets-api = { path = "../secrets-api" }
+secrets-core = { path = "../secrets-core" }
+tokio = { version = "1.0", features = ["sync", "rt"] }
+
+[dev-dependencies]
+tokio = { version = "1.0", features = ["rt-multi-thread", "macros"] }
+
+[features]
+default = ["env", "dotenv", "keychain"]
+env = ["secrets-core/env"]
+dotenv = ["secrets-core/dotenv"]
+
+# Keychain with all platform support (macOS, Windows, Linux)
+keychain = ["secrets-core/keychain"]
+
+# Platform-specific keychain features (for minimal builds)
+keychain-apple = ["secrets-core/keychain-apple"]
+keychain-windows = ["secrets-core/keychain-windows"]
+keychain-linux = ["secrets-core/keychain-linux"]
+keychain-linux-native = ["secrets-core/keychain-linux-native"]
+
+# HashiCorp Vault / OpenBao support
+vault = ["secrets-core/vault"]

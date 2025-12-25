@@ -1,0 +1,11 @@
+[package]
+name = "docscan-common"
+description = "L1: Common types for documentation scanner"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+chrono.workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "llm-memory"
+version = "0.1.0"
+edition = "2021"
+description = "LLM conversation memory management with storage backends"
+license = "Proprietary"
+
+[dependencies]
+llm-memory-common = { path = "../common" }
+llm-memory-spi = { path = "../spi" }
+llm-memory-api = { path = "../api" }
+llm-memory-core = { path = "../core" }
+llm-provider = { path = "../../llm-provider" }
+
+[dev-dependencies]
+tokio = { version = "1.0", features = ["rt", "macros"] }

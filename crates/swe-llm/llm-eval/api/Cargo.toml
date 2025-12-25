@@ -1,0 +1,10 @@
+[package]
+name = "llm-eval-api"
+version = "0.1.0"
+edition = "2021"
+description = "Public API for LLM evaluation"
+license = "Proprietary"
+
+[dependencies]
+async-trait = "0.1"
+llm-eval-common = { path = "../common" }

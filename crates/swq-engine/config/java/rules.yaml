@@ -1,0 +1,144 @@
+# Java specific code quality rules
+
+JV-001:
+  id: "JV-001"
+  name: "No System.out.println"
+  description: "Avoid System.out.println - use a logging framework"
+  severity: Warning
+  languages: [Java]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "method_invocation"
+        constraints:
+          - field: "object"
+            operator: Equals
+            value: "System.out"
+          - field: "name"
+            operator: Equals
+            value: "println"
+  fix:
+    description: "Use SLF4J, Log4j, or java.util.logging instead"
+    replacement: "logger.info"
+  enabled: true
+
+JV-002:
+  id: "JV-002"
+  name: "Catch generic Exception"
+  description: "Avoid catching generic Exception - be specific"
+  severity: Warning
+  languages: [Java]
+  category: Correctness
+  detection:
+    ast_patterns:
+      - node_type: "catch_clause"
+        constraints:
+          - field: "type"
+            operator: Equals
+            value: "Exception"
+  fix:
+    description: "Catch specific exception types"
+  enabled: true
+
+JV-003:
+  id: "JV-003"
+  name: "Empty catch block"
+  description: "Catch blocks should not be empty"
+  severity: Warning
+  languages: [Java]
+  category: Correctness
+  detection:
+    tree_sitter_query: |
+      (catch_clause
+        body: (block) @body
+        (#eq? @body "{}"))
+  fix:
+    description: "Handle the exception or at least log it"
+  enabled: true
+
+JV-004:
+  id: "JV-004"
+  name: "Use diamond operator"
+  description: "Use diamond operator <> instead of repeating type parameters"
+  severity: Info
+  languages: [Java]
+  category: Style
+  detection:
+    regex_patterns:
+      - "new\\s+\\w+<\\w+>\\s*\\("
+  fix:
+    description: "Replace explicit type with diamond operator <>"
+  enabled: true
+
+JV-005:
+  id: "JV-005"
+  name: "No raw types"
+  description: "Avoid raw types - use parameterized types"
+  severity: Warning
+  languages: [Java]
+  category: BestPractice
+  detection:
+    tree_sitter_query: |
+      (generic_type
+        (type_identifier) @type
+        (!type_arguments))
+  fix:
+    description: "Add type parameters to the generic type"
+  enabled: true
+
+JV-006:
+  id: "JV-006"
+  name: "Use StringBuilder"
+  description: "Use StringBuilder instead of string concatenation in loops"
+  severity: Info
+  languages: [Java]
+  category: Performance
+  detection:
+    tree_sitter_query: |
+      (for_statement
+        body: (_
+          (assignment_expression
+            left: (identifier)
+            right: (binary_expression
+              operator: "+"))))
+  fix:
+    description: "Use StringBuilder for string concatenation in loops"
+  enabled: true
+
+JV-007:
+  id: "JV-007"
+  name: "No public fields"
+  description: "Fields should be private with getters/setters"
+  severity: Warning
+  languages: [Java]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "field_declaration"
+        constraints:
+          - field: "modifiers"
+            operator: Contains
+            value: "public"
+  fix:
+    description: "Make field private and add getter/setter methods"
+  enabled: true
+
+JV-008:
+  id: "JV-008"
+  name: "Override equals and hashCode together"
+  description: "If you override equals(), you must override hashCode()"
+  severity: Error
+  languages: [Java]
+  category: Correctness
+  detection:
+    tree_sitter_query: |
+      (class_body
+        (method_declaration
+          name: (identifier) @equals
+          (#eq? @equals "equals"))
+        (!method_declaration
+          name: (identifier) @hashcode
+          (#eq? @hashcode "hashCode")))
+  fix:
+    description: "Implement hashCode() to be consistent with equals()"
+  enabled: true

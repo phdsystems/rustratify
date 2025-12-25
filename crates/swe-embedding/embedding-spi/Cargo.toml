@@ -1,0 +1,10 @@
+[package]
+name = "embedding-spi"
+version = "0.1.0"
+edition = "2021"
+description = "Service Provider Interface for embedding backends"
+license = "Proprietary"
+
+[dependencies]
+embedding-common = { path = "../embedding-common" }
+async-trait = "0.1"

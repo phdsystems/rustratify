@@ -1,0 +1,160 @@
+domain: infrastructure
+prefix: iql
+aliases:
+  - infra
+
+tables:
+  instances:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: type, type: string }
+      - { name: status, type: string }
+      - { name: public_ip, type: string, nullable: true }
+      - { name: private_ip, type: string }
+      - { name: region, type: string }
+      - { name: zone, type: string }
+      - { name: created_at, type: string }
+
+  vpcs:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: cidr, type: string }
+      - { name: status, type: string }
+      - { name: region, type: string }
+      - { name: is_default, type: boolean }
+
+  subnets:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: vpc_id, type: string }
+      - { name: cidr, type: string }
+      - { name: zone, type: string }
+      - { name: available_ips, type: integer }
+
+  security_groups:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: vpc_id, type: string }
+      - { name: description, type: string }
+      - { name: inbound_rules, type: integer }
+      - { name: outbound_rules, type: integer }
+
+  load_balancers:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: type, type: string }
+      - { name: scheme, type: string }
+      - { name: dns_name, type: string }
+      - { name: status, type: string }
+      - { name: listeners, type: integer }
+
+  storage:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: type, type: string }
+      - { name: size_gb, type: integer }
+      - { name: status, type: string }
+      - { name: iops, type: integer }
+      - { name: encrypted, type: boolean }
+      - { name: attached_to, type: string, nullable: true }
+
+  dns_records:
+    columns:
+      - { name: name, type: string }
+      - { name: type, type: string }
+      - { name: value, type: string }
+      - { name: ttl, type: integer }
+      - { name: zone, type: string }
+
+  certificates:
+    columns:
+      - { name: id, type: string }
+      - { name: domain, type: string }
+      - { name: status, type: string }
+      - { name: issuer, type: string }
+      - { name: expires_at, type: string }
+      - { name: auto_renew, type: boolean }
+
+  databases:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: engine, type: string }
+      - { name: version, type: string }
+      - { name: status, type: string }
+      - { name: endpoint, type: string }
+      - { name: size, type: string }
+      - { name: multi_az, type: boolean }
+
+  caches:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: engine, type: string }
+      - { name: node_type, type: string }
+      - { name: status, type: string }
+      - { name: endpoint, type: string }
+      - { name: nodes, type: integer }
+
+operations:
+  start_instance:
+    keyword: START
+    syntax: "START INSTANCE <id>"
+    statement: StartInstanceStatement
+    parameters:
+      - { name: id, type: identifier, required: true }
+
+  stop_instance:
+    keyword: STOP
+    syntax: "STOP INSTANCE <id>"
+    statement: StopInstanceStatement
+    parameters:
+      - { name: id, type: identifier, required: true }
+
+  terminate_instance:
+    keyword: TERMINATE
+    syntax: "TERMINATE INSTANCE <id>"
+    statement: TerminateInstanceStatement
+    parameters:
+      - { name: id, type: identifier, required: true }
+
+  snapshot_volume:
+    keyword: SNAPSHOT
+    syntax: "SNAPSHOT VOLUME <id>"
+    statement: CreateSnapshotStatement
+    parameters:
+      - { name: id, type: identifier, required: true }
+
+  scale_database:
+    keyword: SCALE
+    syntax: "SCALE DATABASE <id> TO <size>"
+    statement: ScaleDatabaseStatement
+    parameters:
+      - { name: id, type: identifier, required: true }
+      - { name: size, type: identifier, required: true }
+
+  invalidate_cache:
+    keyword: INVALIDATE
+    syntax: "INVALIDATE CACHE <id> [PATTERN <pattern>]"
+    statement: InvalidateCacheStatement
+    parameters:
+      - { name: id, type: identifier, required: true }
+      - { name: pattern, type: string, required: false, keyword: PATTERN }
+
+keywords:
+  - START
+  - STOP
+  - TERMINATE
+  - SNAPSHOT
+  - INVALIDATE
+  - INSTANCE
+  - VOLUME
+  - DATABASE
+  - CACHE
+  - PATTERN

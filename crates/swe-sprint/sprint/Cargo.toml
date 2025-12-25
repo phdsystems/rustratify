@@ -1,0 +1,15 @@
+[package]
+name = "sprint"
+version = "0.1.0"
+edition = "2021"
+description = "Sprint board management facade (SEA Pattern)"
+license = "Proprietary"
+
+# This is the ONLY crate consumers should depend on
+[package.metadata]
+public = true
+
+[dependencies]
+sprint-common = { path = "../sprint-common" }
+sprint-spi = { path = "../sprint-spi" }
+sprint-core = { path = "../sprint-core" }

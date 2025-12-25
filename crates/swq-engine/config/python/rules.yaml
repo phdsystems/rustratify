@@ -1,0 +1,139 @@
+# Python specific code quality rules
+
+PY-001:
+  id: "PY-001"
+  name: "No print statements"
+  description: "Avoid print() in production code - use logging"
+  severity: Warning
+  languages: [Python]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "call"
+        constraints:
+          - field: "function"
+            operator: Equals
+            value: "print"
+  fix:
+    description: "Use logging.info() or logging.debug() instead"
+    replacement: "logging.info"
+  enabled: true
+
+PY-002:
+  id: "PY-002"
+  name: "Bare except"
+  description: "Avoid bare except clauses - catch specific exceptions"
+  severity: Warning
+  languages: [Python]
+  category: Correctness
+  detection:
+    ast_patterns:
+      - node_type: "except_clause"
+        constraints:
+          - field: "type"
+            operator: Equals
+            value: ""
+  fix:
+    description: "Catch specific exceptions like Exception or more specific types"
+  enabled: true
+
+PY-003:
+  id: "PY-003"
+  name: "No mutable default arguments"
+  description: "Avoid mutable default arguments in function definitions"
+  severity: Error
+  languages: [Python]
+  category: Correctness
+  detection:
+    tree_sitter_query: |
+      (default_parameter
+        value: [(list) (dictionary) (set)] @mutable_default)
+  fix:
+    description: "Use None as default and initialize mutable objects in function body"
+  enabled: true
+
+PY-004:
+  id: "PY-004"
+  name: "No wildcard imports"
+  description: "Avoid 'from module import *'"
+  severity: Warning
+  languages: [Python]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "import_from_statement"
+        constraints:
+          - field: "name"
+            operator: Equals
+            value: "*"
+  fix:
+    description: "Import specific names instead of using wildcard"
+  enabled: true
+
+PY-005:
+  id: "PY-005"
+  name: "No pass in except"
+  description: "Avoid silently catching exceptions with pass"
+  severity: Warning
+  languages: [Python]
+  category: Correctness
+  detection:
+    tree_sitter_query: |
+      (except_clause
+        body: (block (pass_statement)))
+  fix:
+    description: "Log the exception or handle it properly"
+  enabled: true
+
+PY-006:
+  id: "PY-006"
+  name: "Use f-strings"
+  description: "Prefer f-strings over .format() or % formatting"
+  severity: Info
+  languages: [Python]
+  category: Style
+  detection:
+    ast_patterns:
+      - node_type: "call"
+        constraints:
+          - field: "function"
+            operator: EndsWith
+            value: ".format"
+  fix:
+    description: "Convert to f-string syntax"
+  enabled: true
+
+PY-007:
+  id: "PY-007"
+  name: "Missing type hints"
+  description: "Function is missing type hints"
+  severity: Info
+  languages: [Python]
+  category: BestPractice
+  detection:
+    tree_sitter_query: |
+      (function_definition
+        parameters: (parameters) @params
+        (!return_type))
+  fix:
+    description: "Add type hints to function parameters and return type"
+  enabled: true
+
+PY-008:
+  id: "PY-008"
+  name: "No breakpoint()"
+  description: "Remove breakpoint() calls before committing"
+  severity: Error
+  languages: [Python]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "call"
+        constraints:
+          - field: "function"
+            operator: Equals
+            value: "breakpoint"
+  fix:
+    description: "Remove breakpoint() call"
+    replacement: ""
+  enabled: true

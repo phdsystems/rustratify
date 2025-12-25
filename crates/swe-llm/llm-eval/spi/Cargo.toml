@@ -1,0 +1,9 @@
+[package]
+name = "llm-eval-spi"
+version = "0.1.0"
+edition = "2021"
+description = "Service Provider Interface for LLM evaluation backends"
+license = "Proprietary"
+
+[dependencies]
+llm-eval-common = { path = "../common" }

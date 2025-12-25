@@ -1,0 +1,13 @@
+[package]
+name = "docscan"
+description = "L5: Facade for documentation scanner"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+docscan-common.workspace = true
+docscan-spi.workspace = true
+docscan-api.workspace = true
+docscan-core.workspace = true

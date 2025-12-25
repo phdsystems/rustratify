@@ -1,0 +1,55 @@
+[workspace]
+resolver = "2"
+members = [
+    "ql-api",
+    "ql-spi",
+    "ql-core",
+    "aql",
+    "gql",
+    "fql",
+    "dql",
+    "kql",
+    "oql",
+    "iql",
+    "pql",
+    "sqs",
+    "tql",
+    "cql",
+    "vql",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/phdsystems/swe-studio"
+
+[workspace.dependencies]
+# Internal
+ql-api = { path = "ql-api" }
+ql-spi = { path = "ql-spi" }
+ql-core = { path = "ql-core" }
+
+# Async
+tokio = { version = "1", features = ["full"] }
+async-trait = "0.1"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+
+# Time and UUID
+chrono = "0.4"
+uuid = { version = "1", features = ["v4"] }
+
+# Git
+git2 = "0.19"
+
+# File search
+walkdir = "2"
+globset = "0.4"
+regex = "1"
+
+# Error handling
+thiserror = "1"

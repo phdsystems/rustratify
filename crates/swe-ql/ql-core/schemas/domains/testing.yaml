@@ -1,0 +1,108 @@
+domain: testing
+prefix: tql
+aliases:
+  - test
+
+tables:
+  tests:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: suite, type: string }
+      - { name: status, type: string }
+      - { name: duration, type: float }
+      - { name: file, type: string }
+      - { name: line, type: integer }
+
+  suites:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: tests_count, type: integer }
+      - { name: passed, type: integer }
+      - { name: failed, type: integer }
+      - { name: skipped, type: integer }
+      - { name: duration, type: float }
+
+  runs:
+    columns:
+      - { name: id, type: string }
+      - { name: suite_id, type: string }
+      - { name: status, type: string }
+      - { name: started_at, type: string }
+      - { name: duration, type: float }
+      - { name: passed, type: integer }
+      - { name: failed, type: integer }
+      - { name: skipped, type: integer }
+
+  coverage:
+    columns:
+      - { name: file, type: string }
+      - { name: lines_total, type: integer }
+      - { name: lines_covered, type: integer }
+      - { name: branches_total, type: integer }
+      - { name: branches_covered, type: integer }
+      - { name: percentage, type: float }
+
+  flaky_tests:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: suite, type: string }
+      - { name: failure_rate, type: float }
+      - { name: last_failure, type: string }
+      - { name: occurrences, type: integer }
+
+  snapshots:
+    columns:
+      - { name: id, type: string }
+      - { name: test_name, type: string }
+      - { name: path, type: string }
+      - { name: status, type: string }
+      - { name: updated_at, type: string }
+
+operations:
+  run_test:
+    keyword: RUN
+    syntax: "RUN TEST <test_id>"
+    statement: RunTestStatement
+    parameters:
+      - { name: test_id, type: identifier, required: true, keyword: TEST }
+
+  run_suite:
+    keyword: RUN
+    syntax: "RUN SUITE <suite_id>"
+    statement: RunSuiteStatement
+    parameters:
+      - { name: suite_id, type: identifier, required: true, keyword: SUITE }
+
+  skip_test:
+    keyword: SKIP
+    syntax: "SKIP TEST <test_id>"
+    statement: SkipTestStatement
+    parameters:
+      - { name: test_id, type: identifier, required: true, keyword: TEST }
+
+  quarantine_test:
+    keyword: QUARANTINE
+    syntax: "QUARANTINE TEST <test_id>"
+    statement: QuarantineTestStatement
+    parameters:
+      - { name: test_id, type: identifier, required: true, keyword: TEST }
+
+  update_snapshot:
+    keyword: UPDATE
+    syntax: "UPDATE SNAPSHOT <snapshot_id>"
+    statement: UpdateSnapshotStatement
+    parameters:
+      - { name: snapshot_id, type: identifier, required: true, keyword: SNAPSHOT }
+
+keywords:
+  - RUN
+  - SKIP
+  - QUARANTINE
+  - UPDATE
+  - TEST
+  - SUITE
+  - SNAPSHOT
+  - COVERAGE

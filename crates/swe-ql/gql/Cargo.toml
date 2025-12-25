@@ -1,0 +1,14 @@
+[package]
+name = "gql"
+version.workspace = true
+edition.workspace = true
+description = "Git Query Language - SQL-like queries for Git repositories"
+
+[dependencies]
+ql-api.workspace = true
+ql-spi.workspace = true
+ql-core.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+git2.workspace = true
+tokio.workspace = true

@@ -1,0 +1,9 @@
+[package]
+name = "swq"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+swq-engine = { path = "../swq-engine" }

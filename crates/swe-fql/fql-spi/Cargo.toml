@@ -1,0 +1,8 @@
+[package]
+name = "fql-spi"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+fql-common = { path = "../fql-common" }
+async-trait = "0.1"

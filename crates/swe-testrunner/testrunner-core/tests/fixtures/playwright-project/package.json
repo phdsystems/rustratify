@@ -1,0 +1,6 @@
+{
+  "name": "test-fixture",
+  "devDependencies": {
+    "@playwright/test": "^1.40.0"
+  }
+}

@@ -1,0 +1,158 @@
+domain: git
+prefix: gql
+aliases: []
+
+tables:
+  commits:
+    columns:
+      - { name: id, type: string }
+      - { name: message, type: string }
+      - { name: author, type: string }
+      - { name: email, type: string }
+      - { name: date, type: string }
+
+  branches:
+    columns:
+      - { name: name, type: string }
+      - { name: is_head, type: boolean }
+      - { name: upstream, type: string, nullable: true }
+      - { name: ahead, type: integer }
+      - { name: behind, type: integer }
+
+  tags:
+    columns:
+      - { name: name, type: string }
+      - { name: commit, type: string }
+      - { name: message, type: string, nullable: true }
+
+  status:
+    columns:
+      - { name: path, type: string }
+      - { name: status, type: string }
+      - { name: staged, type: boolean }
+
+  diff:
+    columns:
+      - { name: path, type: string }
+      - { name: additions, type: integer }
+      - { name: deletions, type: integer }
+      - { name: status, type: string }
+
+  blame:
+    columns:
+      - { name: line, type: integer }
+      - { name: commit, type: string }
+      - { name: author, type: string }
+      - { name: date, type: string }
+      - { name: content, type: string }
+
+  remotes:
+    columns:
+      - { name: name, type: string }
+      - { name: url, type: string }
+      - { name: fetch, type: string }
+
+  stashes:
+    columns:
+      - { name: index, type: integer }
+      - { name: message, type: string }
+      - { name: branch, type: string }
+      - { name: date, type: string }
+
+operations:
+  push:
+    keyword: PUSH
+    syntax: "PUSH [TO <remote>] [FORCE]"
+    statement: GitPushStatement
+    parameters:
+      - { name: remote, type: identifier, required: false, keyword: TO }
+      - { name: force, type: flag, required: false, keyword: FORCE }
+
+  pull:
+    keyword: PULL
+    syntax: "PULL [FROM <remote>]"
+    statement: GitPullStatement
+    parameters:
+      - { name: remote, type: identifier, required: false, keyword: FROM }
+
+  fetch:
+    keyword: FETCH
+    syntax: "FETCH [<remote>] [PRUNE]"
+    statement: GitFetchStatement
+    parameters:
+      - { name: remote, type: identifier, required: false }
+      - { name: prune, type: flag, required: false, keyword: PRUNE }
+
+  rebase:
+    keyword: REBASE
+    syntax: "REBASE ON <branch>"
+    statement: GitRebaseStatement
+    parameters:
+      - { name: branch, type: identifier, required: true, keyword: ON }
+
+  merge:
+    keyword: MERGE
+    syntax: "MERGE <branch>"
+    statement: GitMergeStatement
+    parameters:
+      - { name: branch, type: identifier, required: true }
+
+  checkout:
+    keyword: CHECKOUT
+    syntax: "CHECKOUT <ref>"
+    statement: GitCheckoutStatement
+    parameters:
+      - { name: ref, type: identifier, required: true }
+
+  stash_push:
+    keyword: STASH
+    syntax: "STASH PUSH [MESSAGE <msg>]"
+    statement: GitStashPushStatement
+    parameters:
+      - { name: message, type: string, required: false, keyword: MESSAGE }
+
+  stash_pop:
+    keyword: STASH
+    syntax: "STASH POP [<index>]"
+    statement: GitStashPopStatement
+    parameters:
+      - { name: index, type: number, required: false }
+
+  stash_apply:
+    keyword: STASH
+    syntax: "STASH APPLY [<index>]"
+    statement: GitStashApplyStatement
+    parameters:
+      - { name: index, type: number, required: false }
+
+  cherry_pick:
+    keyword: CHERRY_PICK
+    syntax: "CHERRY_PICK <commit>"
+    statement: GitCherryPickStatement
+    parameters:
+      - { name: commit, type: identifier, required: true }
+
+  reset:
+    keyword: RESET
+    syntax: "RESET [<ref>]"
+    statement: GitResetStatement
+    parameters:
+      - { name: ref, type: identifier, required: false }
+
+keywords:
+  - PUSH
+  - PULL
+  - FETCH
+  - REBASE
+  - MERGE
+  - CHECKOUT
+  - STASH
+  - CHERRY_PICK
+  - RESET
+  - ON
+  - TO
+  - FROM
+  - FORCE
+  - PRUNE
+  - POP
+  - APPLY

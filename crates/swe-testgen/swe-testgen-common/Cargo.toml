@@ -1,0 +1,12 @@
+[package]
+name = "swe-testgen-common"
+version = "0.1.0"
+edition = "2021"
+
+# Mark as internal (documentation)
+[package.metadata]
+internal = true
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"

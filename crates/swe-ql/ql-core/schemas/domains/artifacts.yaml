@@ -1,0 +1,103 @@
+domain: artifacts
+prefix: aql
+aliases:
+  - art
+  - pkg
+
+tables:
+  packages:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: version, type: string }
+      - { name: registry, type: string }
+      - { name: downloads, type: integer }
+      - { name: size, type: integer }
+      - { name: published_at, type: string }
+      - { name: author, type: string }
+
+  images:
+    columns:
+      - { name: id, type: string }
+      - { name: repository, type: string }
+      - { name: tag, type: string }
+      - { name: digest, type: string }
+      - { name: size, type: integer }
+      - { name: created_at, type: string }
+      - { name: pulled_at, type: string, nullable: true }
+      - { name: layers, type: integer }
+
+  releases:
+    columns:
+      - { name: id, type: string }
+      - { name: version, type: string }
+      - { name: status, type: string }
+      - { name: created_at, type: string }
+      - { name: published_at, type: string, nullable: true }
+      - { name: assets_count, type: integer }
+      - { name: downloads, type: integer }
+
+  dependencies:
+    columns:
+      - { name: id, type: string }
+      - { name: package, type: string }
+      - { name: version, type: string }
+      - { name: type, type: string }
+      - { name: direct, type: boolean }
+      - { name: vulnerabilities, type: integer }
+
+  registries:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: type, type: string }
+      - { name: url, type: string }
+      - { name: packages_count, type: integer }
+      - { name: status, type: string }
+
+operations:
+  publish_package:
+    keyword: PUBLISH
+    syntax: "PUBLISH PACKAGE <package_name> VERSION <version> TO REGISTRY <registry>"
+    statement: PublishPackageStatement
+    parameters:
+      - { name: package_name, type: identifier, required: true, keyword: PACKAGE }
+      - { name: version, type: string, required: true, keyword: VERSION }
+      - { name: registry, type: identifier, required: true, keyword: TO REGISTRY }
+
+  deprecate_package:
+    keyword: DEPRECATE
+    syntax: "DEPRECATE PACKAGE <package_name> VERSION <version>"
+    statement: DeprecatePackageStatement
+    parameters:
+      - { name: package_name, type: identifier, required: true, keyword: PACKAGE }
+      - { name: version, type: string, required: true, keyword: VERSION }
+
+  promote_image:
+    keyword: PROMOTE
+    syntax: "PROMOTE IMAGE <image_id> TO TAG <new_tag>"
+    statement: PromoteImageStatement
+    parameters:
+      - { name: image_id, type: identifier, required: true, keyword: IMAGE }
+      - { name: new_tag, type: string, required: true, keyword: TO TAG }
+
+  delete_version:
+    keyword: DELETE
+    syntax: "DELETE VERSION <version> OF <artifact_id>"
+    statement: DeleteVersionStatement
+    parameters:
+      - { name: version, type: string, required: true, keyword: VERSION }
+      - { name: artifact_id, type: identifier, required: true, keyword: OF }
+
+keywords:
+  - PUBLISH
+  - DEPRECATE
+  - PROMOTE
+  - DELETE
+  - PACKAGE
+  - VERSION
+  - IMAGE
+  - TAG
+  - REGISTRY
+  - TO
+  - OF

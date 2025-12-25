@@ -1,0 +1,15 @@
+[package]
+name = "fql"
+version.workspace = true
+edition.workspace = true
+description = "File Query Language - SQL-like queries for files and code"
+
+[dependencies]
+ql-api.workspace = true
+ql-spi.workspace = true
+ql-core.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+walkdir.workspace = true
+globset.workspace = true
+tokio.workspace = true

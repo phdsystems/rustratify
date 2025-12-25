@@ -1,0 +1,38 @@
+[package]
+name = "swe-testgen-core"
+version = "0.1.0"
+edition = "2021"
+
+[package.metadata]
+internal = true
+
+[dependencies]
+swe-testgen-common = { path = "../swe-testgen-common" }
+swe-testgen-spi = { path = "../swe-testgen-spi" }
+swe-testgen-api = { path = "../swe-testgen-api" }
+async-trait = "0.1"
+tokio = { version = "1.0", features = ["sync"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "1.0"
+
+# Parser implementations
+tree-sitter = { version = "0.20", optional = true }
+tree-sitter-typescript = { version = "0.20", optional = true }
+tree-sitter-python = { version = "0.20", optional = true }
+tree-sitter-rust = { version = "0.20", optional = true }
+tree-sitter-java = { version = "0.20", optional = true }
+tree-sitter-go = { version = "0.20", optional = true }
+
+[dev-dependencies]
+tempfile = "3.0"
+tokio = { version = "1.0", features = ["macros", "rt-multi-thread"] }
+
+[features]
+default = ["typescript", "python"]
+typescript = ["tree-sitter", "tree-sitter-typescript"]
+python = ["tree-sitter", "tree-sitter-python"]
+rust = ["tree-sitter", "tree-sitter-rust"]
+java = ["tree-sitter", "tree-sitter-java"]
+go = ["tree-sitter", "tree-sitter-go"]
+all-languages = ["typescript", "python", "rust", "java", "go"]

@@ -1,0 +1,12 @@
+[package]
+name = "docscan-api"
+description = "L3: Consumer traits for documentation scanner"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+docscan-common.workspace = true
+async-trait.workspace = true
+thiserror.workspace = true

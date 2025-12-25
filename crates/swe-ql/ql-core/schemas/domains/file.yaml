@@ -1,0 +1,38 @@
+domain: file
+prefix: fql
+aliases: []
+
+tables:
+  files:
+    columns:
+      - { name: path, type: string }
+      - { name: name, type: string }
+      - { name: ext, type: string, nullable: true }
+      - { name: is_dir, type: boolean }
+      - { name: size, type: integer }
+      - { name: modified, type: string }
+
+  symbols:
+    columns:
+      - { name: name, type: string }
+      - { name: kind, type: string }
+      - { name: path, type: string }
+      - { name: line, type: integer }
+      - { name: column, type: integer }
+
+  references:
+    columns:
+      - { name: symbol, type: string }
+      - { name: path, type: string }
+      - { name: line, type: integer }
+      - { name: context, type: string }
+
+  imports:
+    columns:
+      - { name: module, type: string }
+      - { name: path, type: string }
+      - { name: line, type: integer }
+
+operations: {}
+
+keywords: []

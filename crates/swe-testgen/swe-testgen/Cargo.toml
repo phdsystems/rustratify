@@ -1,0 +1,28 @@
+[package]
+name = "swe-testgen"
+version = "0.1.0"
+edition = "2021"
+description = "SWE TestGen - From code to coverage, automatically"
+license = "Apache-2.0"
+repository = "https://github.com/example/swe-studio"
+keywords = ["testing", "code-generation", "ai", "swe-studio"]
+categories = ["development-tools::testing"]
+
+# This is the ONLY crate consumers should depend on
+[package.metadata]
+public = true
+
+[dependencies]
+swe-testgen-common = { path = "../swe-testgen-common" }
+swe-testgen-spi = { path = "../swe-testgen-spi" }
+swe-testgen-api = { path = "../swe-testgen-api" }
+swe-testgen-core = { path = "../swe-testgen-core" }
+tokio = { version = "1.0", features = ["rt-multi-thread", "macros"] }
+
+# Feature flags passthrough
+[features]
+default = ["typescript", "python"]
+typescript = ["swe-testgen-core/typescript"]
+python = ["swe-testgen-core/python"]
+rust = ["swe-testgen-core/rust"]
+all-languages = ["swe-testgen-core/all-languages"]

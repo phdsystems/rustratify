@@ -1,0 +1,85 @@
+Example of generated Go test output from GoTestTemplate:
+
+Input Test Cases:
+- Target: "Add", Name: "adds two positive numbers"
+- Target: "Add", Name: "handles negative numbers"
+- Target: "Divide", Name: "divides correctly"
+- Target: "Divide", Name: "returns error for division by zero"
+
+Generated Output:
+================================================================================
+
+package calculator_test
+
+import (
+	"testing"
+)
+
+func TestAdd(t *testing.T) {
+	t.Run("adds two positive numbers", func(t *testing.T) {
+		// Action
+		result := Add(2, 3)
+
+		// Assertions
+		if !(result == 5) {
+			t.Errorf("Assertion failed: result == 5")
+		}
+	})
+
+	t.Run("handles negative numbers", func(t *testing.T) {
+		// Action
+		result := Add(-5, 3)
+
+		// Assertions
+		if !(result == -2) {
+			t.Errorf("Assertion failed: result == -2")
+		}
+	})
+
+}
+
+func TestDivide(t *testing.T) {
+	t.Run("divides correctly", func(t *testing.T) {
+		// Action
+		result, err := Divide(10, 2)
+
+		// Assertions
+		if !(err == nil) {
+			t.Errorf("Assertion failed: err == nil")
+		}
+		if !(result == 5.0) {
+			t.Errorf("Assertion failed: result == 5.0")
+		}
+	})
+
+	t.Run("returns error for division by zero", func(t *testing.T) {
+		// Action
+		_, err := Divide(10, 0)
+
+		// Assertions
+		if !(err != nil) {
+			t.Errorf("Assertion failed: err != nil")
+		}
+	})
+
+}
+
+================================================================================
+
+Key Features Demonstrated:
+
+1. Package naming: Uses "_test" suffix for test package
+2. Test function naming: TestXxx format with proper capitalization
+3. Subtests: Uses t.Run() for organizing related tests
+4. Assertions: Wraps conditions in if statements with t.Errorf
+5. Comments: Clear sections for Setup, Action, Assertions, Cleanup
+6. Cleanup: Uses t.Cleanup() for teardown operations
+7. Grouping: Tests grouped by target function
+8. Table-driven: Supports table-driven test patterns with setup
+
+Advanced Features:
+- Variadic parameter support
+- Multiple return value handling
+- Pointer vs value receiver methods
+- Exported vs unexported function filtering
+- Interface and struct type detection

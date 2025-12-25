@@ -1,0 +1,128 @@
+domain: observability
+prefix: oql
+aliases:
+  - obs
+
+tables:
+  metrics:
+    columns:
+      - { name: name, type: string }
+      - { name: type, type: string }
+      - { name: value, type: float }
+      - { name: labels, type: json }
+      - { name: timestamp, type: string }
+
+  logs:
+    columns:
+      - { name: timestamp, type: string }
+      - { name: level, type: string }
+      - { name: message, type: string }
+      - { name: source, type: string }
+      - { name: trace_id, type: string, nullable: true }
+      - { name: span_id, type: string, nullable: true }
+
+  traces:
+    columns:
+      - { name: trace_id, type: string }
+      - { name: span_id, type: string }
+      - { name: parent_span_id, type: string, nullable: true }
+      - { name: operation, type: string }
+      - { name: service, type: string }
+      - { name: duration_ms, type: integer }
+      - { name: status, type: string }
+      - { name: timestamp, type: string }
+
+  spans:
+    columns:
+      - { name: span_id, type: string }
+      - { name: trace_id, type: string }
+      - { name: operation, type: string }
+      - { name: service, type: string }
+      - { name: start_time, type: string }
+      - { name: duration_ms, type: integer }
+      - { name: status, type: string }
+      - { name: tags, type: json }
+
+  alerts:
+    columns:
+      - { name: name, type: string }
+      - { name: severity, type: string }
+      - { name: status, type: string }
+      - { name: message, type: string }
+      - { name: source, type: string }
+      - { name: fired_at, type: string }
+      - { name: resolved_at, type: string, nullable: true }
+
+  dashboards:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: description, type: string }
+      - { name: panels_count, type: integer }
+      - { name: created_at, type: string }
+      - { name: updated_at, type: string }
+
+  services:
+    columns:
+      - { name: name, type: string }
+      - { name: status, type: string }
+      - { name: request_rate, type: float }
+      - { name: error_rate, type: float }
+      - { name: latency_p50, type: float }
+      - { name: latency_p99, type: float }
+
+  health_checks:
+    columns:
+      - { name: name, type: string }
+      - { name: target, type: string }
+      - { name: status, type: string }
+      - { name: latency_ms, type: integer }
+      - { name: last_check, type: string }
+      - { name: consecutive_failures, type: integer }
+
+operations:
+  create_alert:
+    keyword: CREATE
+    syntax: "CREATE ALERT <name> WHEN <condition> [FOR <duration>] SEVERITY <severity> [MESSAGE <msg>]"
+    statement: CreateAlertStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+      - { name: condition, type: string, required: true, keyword: WHEN }
+      - { name: duration, type: string, required: false, keyword: FOR }
+      - { name: severity, type: identifier, required: true, keyword: SEVERITY }
+      - { name: message, type: string, required: false, keyword: MESSAGE }
+
+  ack_alert:
+    keyword: ACK
+    syntax: "ACK ALERT <alert_id> [MESSAGE <msg>]"
+    statement: AckAlertStatement
+    parameters:
+      - { name: alert_id, type: identifier, required: true }
+      - { name: message, type: string, required: false, keyword: MESSAGE }
+
+  silence_alert:
+    keyword: SILENCE
+    syntax: "SILENCE ALERT <alert_id> FOR <duration>"
+    statement: SilenceAlertStatement
+    parameters:
+      - { name: alert_id, type: identifier, required: true }
+      - { name: duration, type: string, required: true, keyword: FOR }
+
+  query_metrics:
+    keyword: QUERY
+    syntax: "QUERY METRICS <query>"
+    statement: QueryMetricsStatement
+    parameters:
+      - { name: query, type: string, required: true }
+
+keywords:
+  - ACK
+  - SILENCE
+  - QUERY
+  - ALERT
+  - METRICS
+  - WHEN
+  - FOR
+  - SEVERITY
+  - MESSAGE
+  - DURATION

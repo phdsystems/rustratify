@@ -1,0 +1,189 @@
+# TypeScript Code Quality Rules
+# Matches Java swq-engine YAML structure
+
+rules:
+  TS-001:
+    name: "No console.log in production"
+    description: "Avoid using console.log - use a proper logging library"
+    category: QUALITY
+    severity: WARNING
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      astBased: true
+      patterns:
+        - nodeType: "call_expression"
+          objectName: "console"
+          methodName: "log"
+    reason: >
+      console.log statements should not be in production code. They can expose
+      sensitive information and clutter browser consoles.
+    fix: "Use a logging library like winston, pino, or bunyan"
+    reference: "https://eslint.org/docs/rules/no-console"
+
+  TS-002:
+    name: "No 'any' type"
+    description: "Avoid using 'any' type - use specific types or 'unknown'"
+    category: QUALITY
+    severity: WARNING
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      astBased: true
+      patterns:
+        - nodeType: "predefined_type"
+          typeName: "any"
+    reason: >
+      Using 'any' defeats TypeScript's type safety. Use specific types,
+      generics, or 'unknown' if the type is truly unknown.
+    fix: "Replace 'any' with a specific type or 'unknown'"
+    reference: "https://typescript-eslint.io/rules/no-explicit-any/"
+
+  TS-003:
+    name: "No 'var' declarations"
+    description: "Use const or let instead of var"
+    category: QUALITY
+    severity: WARNING
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      astBased: true
+      patterns:
+        - nodeType: "variable_declaration"
+          kind: "var"
+    reason: >
+      var has function scoping which can lead to bugs. Use const for
+      values that don't change, let for values that do.
+    fix: "Replace 'var' with 'const' or 'let'"
+    reference: "https://eslint.org/docs/rules/no-var"
+
+  TS-004:
+    name: "No debugger statements"
+    description: "Remove debugger statements before committing"
+    category: QUALITY
+    severity: ERROR
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      astBased: true
+      patterns:
+        - nodeType: "debugger_statement"
+    reason: >
+      debugger statements pause execution and should never be committed
+      to version control.
+    fix: "Remove the debugger statement"
+    reference: "https://eslint.org/docs/rules/no-debugger"
+
+  TS-005:
+    name: "No non-null assertion"
+    description: "Avoid using the non-null assertion operator (!)"
+    category: QUALITY
+    severity: WARNING
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      astBased: true
+      patterns:
+        - nodeType: "non_null_assertion"
+    reason: >
+      The ! operator bypasses TypeScript's null checking. Use proper null
+      checks or optional chaining instead.
+    fix: "Use optional chaining (?.) or proper null checks"
+    reference: "https://typescript-eslint.io/rules/no-non-null-assertion/"
+
+  TS-006:
+    name: "Prefer async/await over .then()"
+    description: "Use async/await instead of .then() chains"
+    category: STYLE
+    severity: INFO
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      astBased: true
+      patterns:
+        - nodeType: "call_expression"
+          methodName: "then"
+          receiverType: "Promise"
+    reason: >
+      async/await is more readable than .then() chains and makes error
+      handling with try/catch more natural.
+    fix: "Refactor to use async/await syntax"
+    reference: "https://eslint.org/docs/rules/prefer-await-to-then"
+
+  TS-007:
+    name: "No empty functions"
+    description: "Functions should not be empty without explanation"
+    category: QUALITY
+    severity: WARNING
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      astBased: true
+      patterns:
+        - nodeType: "function_declaration"
+          bodyEmpty: true
+        - nodeType: "arrow_function"
+          bodyEmpty: true
+    reason: >
+      Empty functions often indicate incomplete implementation or dead code.
+      Add implementation or a comment explaining why it's empty.
+    fix: "Implement the function or add a comment explaining why it's empty"
+    reference: "https://eslint.org/docs/rules/no-empty-function"
+
+  TS-008:
+    name: "No unused variables"
+    description: "Variables should be used after declaration"
+    category: QUALITY
+    severity: WARNING
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      requiresSemanticAnalysis: true
+    reason: >
+      Unused variables clutter the code and may indicate bugs or
+      incomplete refactoring.
+    fix: "Remove the unused variable or use it"
+    reference: "https://eslint.org/docs/rules/no-unused-vars"
+
+  TS-009:
+    name: "Hardcoded secrets"
+    description: "Detects potential hardcoded secrets, API keys, and passwords"
+    category: SECURITY
+    severity: ERROR
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      patterns:
+        - regex: '(?i)(api[_-]?key|secret[_-]?key|password|passwd|pwd)\s*[=:]\s*[''"][^''\"]{8,}[''"]'
+        - regex: '(?i)(aws|azure|gcp)[_-]?(access|secret)[_-]?key\s*[=:]'
+    reason: >
+      Secrets should never be hardcoded in source code. Use environment
+      variables or secret management systems.
+    fix: "Move secrets to environment variables: process.env.API_KEY"
+    reference: "https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password"
+
+  TS-010:
+    name: "TODO/FIXME comments"
+    description: "Track TODO and FIXME comments for resolution"
+    category: QUALITY
+    severity: INFO
+    enabled: true
+    targetModules:
+      - "*"
+    detection:
+      patterns:
+        - regex: "(?i)(TODO|FIXME|HACK|XXX):"
+    reason: >
+      TODO comments indicate incomplete work. Track them to ensure they
+      get resolved before release.
+    fix: "Address the TODO or create a tracking issue"
+    reference: ""

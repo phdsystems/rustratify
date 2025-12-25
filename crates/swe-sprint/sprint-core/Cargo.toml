@@ -1,0 +1,24 @@
+[package]
+name = "sprint-core"
+version = "0.1.0"
+edition = "2021"
+description = "Sprint core implementation (markdown parser, sync engine, storage)"
+license = "Proprietary"
+
+[package.metadata]
+internal = true
+
+[dependencies]
+sprint-common = { path = "../sprint-common" }
+sprint-spi = { path = "../sprint-spi" }
+async-trait = "0.1"
+tokio = { version = "1.0", features = ["fs", "sync", "rt"] }
+pulldown-cmark = "0.9"
+regex = "1.0"
+notify = "6.0"
+thiserror = "1.0"
+chrono = { version = "0.4", features = ["serde"] }
+
+[dev-dependencies]
+tokio = { version = "1.0", features = ["macros", "rt-multi-thread"] }
+tempfile = "3.0"

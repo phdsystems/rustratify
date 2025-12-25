@@ -1,0 +1,105 @@
+domain: cicd
+prefix: cql
+aliases:
+  - ci
+
+tables:
+  pipelines:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: status, type: string }
+      - { name: branch, type: string }
+      - { name: last_run, type: string }
+      - { name: duration, type: string }
+      - { name: stages, type: integer }
+
+  builds:
+    columns:
+      - { name: id, type: string }
+      - { name: pipeline_id, type: string }
+      - { name: number, type: integer }
+      - { name: status, type: string }
+      - { name: commit, type: string }
+      - { name: author, type: string }
+      - { name: started_at, type: string }
+      - { name: duration, type: string }
+
+  jobs:
+    columns:
+      - { name: id, type: string }
+      - { name: build_id, type: string }
+      - { name: name, type: string }
+      - { name: status, type: string }
+      - { name: stage, type: string }
+      - { name: runner, type: string }
+      - { name: started_at, type: string }
+      - { name: duration, type: string }
+
+  artifacts:
+    columns:
+      - { name: id, type: string }
+      - { name: build_id, type: string }
+      - { name: name, type: string }
+      - { name: path, type: string }
+      - { name: size, type: string }
+      - { name: expires_at, type: string }
+
+  deployments:
+    columns:
+      - { name: id, type: string }
+      - { name: environment, type: string }
+      - { name: status, type: string }
+      - { name: version, type: string }
+      - { name: deployed_by, type: string }
+      - { name: deployed_at, type: string }
+
+  environments:
+    columns:
+      - { name: name, type: string }
+      - { name: status, type: string }
+      - { name: url, type: string }
+      - { name: last_deployment, type: string }
+      - { name: auto_deploy, type: boolean }
+
+operations:
+  trigger_pipeline:
+    keyword: TRIGGER
+    syntax: "TRIGGER PIPELINE <pipeline_id> [ON BRANCH <branch>]"
+    statement: TriggerPipelineStatement
+    parameters:
+      - { name: pipeline_id, type: identifier, required: true }
+      - { name: branch, type: identifier, required: false, clause: "ON BRANCH" }
+
+  cancel_build:
+    keyword: CANCEL
+    syntax: "CANCEL BUILD <build_id>"
+    statement: CancelBuildStatement
+    parameters:
+      - { name: build_id, type: identifier, required: true }
+
+  retry_job:
+    keyword: RETRY
+    syntax: "RETRY JOB <job_id>"
+    statement: RetryJobStatement
+    parameters:
+      - { name: job_id, type: identifier, required: true }
+
+  approve_deployment:
+    keyword: APPROVE
+    syntax: "APPROVE DEPLOYMENT <deployment_id>"
+    statement: ApproveDeploymentStatement
+    parameters:
+      - { name: deployment_id, type: identifier, required: true }
+
+keywords:
+  - TRIGGER
+  - CANCEL
+  - RETRY
+  - APPROVE
+  - PIPELINE
+  - BUILD
+  - JOB
+  - DEPLOYMENT
+  - BRANCH
+  - ENVIRONMENT

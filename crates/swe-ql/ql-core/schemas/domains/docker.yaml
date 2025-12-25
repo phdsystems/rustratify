@@ -1,0 +1,172 @@
+domain: docker
+prefix: dql
+aliases: []
+
+tables:
+  containers:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: image, type: string }
+      - { name: status, type: string }
+      - { name: state, type: string }
+      - { name: ports, type: string }
+      - { name: created, type: string }
+
+  images:
+    columns:
+      - { name: id, type: string }
+      - { name: repository, type: string }
+      - { name: tag, type: string }
+      - { name: size, type: string }
+      - { name: created, type: string }
+
+  volumes:
+    columns:
+      - { name: name, type: string }
+      - { name: driver, type: string }
+      - { name: mountpoint, type: string }
+      - { name: scope, type: string }
+
+  networks:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: driver, type: string }
+      - { name: scope, type: string }
+
+  services:
+    columns:
+      - { name: name, type: string }
+      - { name: image, type: string }
+      - { name: status, type: string }
+      - { name: ports, type: string }
+      - { name: replicas, type: string }
+
+operations:
+  start_container:
+    keyword: START
+    syntax: "START CONTAINER <name>"
+    statement: DockerStartStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+
+  stop_container:
+    keyword: STOP
+    syntax: "STOP CONTAINER <name>"
+    statement: DockerStopStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+
+  restart_container:
+    keyword: RESTART
+    syntax: "RESTART CONTAINER <name>"
+    statement: DockerRestartStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+
+  remove_container:
+    keyword: REMOVE
+    syntax: "REMOVE CONTAINER <name>"
+    statement: DockerRemoveContainerStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+
+  exec_container:
+    keyword: EXEC
+    syntax: "EXEC CONTAINER <name> <command>"
+    statement: DockerExecStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+      - { name: command, type: string, required: true }
+
+  pull_image:
+    keyword: PULL
+    syntax: "PULL IMAGE <name>"
+    statement: DockerPullImageStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+
+  remove_image:
+    keyword: REMOVE
+    syntax: "REMOVE IMAGE <name>"
+    statement: DockerRemoveImageStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+
+  build_image:
+    keyword: BUILD
+    syntax: "BUILD IMAGE <name> [FROM <path>]"
+    statement: DockerBuildImageStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+      - { name: path, type: string, required: false, keyword: FROM }
+
+  create_volume:
+    keyword: CREATE
+    syntax: "CREATE VOLUME <name>"
+    statement: DockerCreateVolumeStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+
+  remove_volume:
+    keyword: REMOVE
+    syntax: "REMOVE VOLUME <name>"
+    statement: DockerRemoveVolumeStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+
+  create_network:
+    keyword: CREATE
+    syntax: "CREATE NETWORK <name>"
+    statement: DockerCreateNetworkStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+
+  remove_network:
+    keyword: REMOVE
+    syntax: "REMOVE NETWORK <name>"
+    statement: DockerRemoveNetworkStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+
+  compose_up:
+    keyword: COMPOSE
+    syntax: "COMPOSE UP [FILE <path>]"
+    statement: DockerComposeUpStatement
+    parameters:
+      - { name: file, type: string, required: false, keyword: FILE }
+
+  compose_down:
+    keyword: COMPOSE
+    syntax: "COMPOSE DOWN [FILE <path>]"
+    statement: DockerComposeDownStatement
+    parameters:
+      - { name: file, type: string, required: false, keyword: FILE }
+
+  compose_restart:
+    keyword: COMPOSE
+    syntax: "COMPOSE RESTART [SERVICE <name>] [FILE <path>]"
+    statement: DockerComposeRestartStatement
+    parameters:
+      - { name: service, type: identifier, required: false, keyword: SERVICE }
+      - { name: file, type: string, required: false, keyword: FILE }
+
+keywords:
+  - START
+  - STOP
+  - RESTART
+  - REMOVE
+  - EXEC
+  - PULL
+  - BUILD
+  - CREATE
+  - COMPOSE
+  - UP
+  - DOWN
+  - CONTAINER
+  - IMAGE
+  - VOLUME
+  - NETWORK
+  - SERVICE
+  - FILE

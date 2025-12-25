@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = [
+    "secrets-common",
+    "secrets-spi",
+    "secrets-api",
+    "secrets-core",
+    "swe-secrets",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Proprietary"

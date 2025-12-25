@@ -1,0 +1,12 @@
+[package]
+name = "gql-api"
+description = "GQL API - Consumer-facing traits for Git Query Language"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+gql-common = { workspace = true }
+async-trait = { workspace = true }
+tokio-stream = { workspace = true }

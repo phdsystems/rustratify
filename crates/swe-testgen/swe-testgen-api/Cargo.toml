@@ -1,0 +1,12 @@
+[package]
+name = "swe-testgen-api"
+version = "0.1.0"
+edition = "2021"
+
+[package.metadata]
+internal = true
+
+[dependencies]
+swe-testgen-common = { path = "../swe-testgen-common" }
+swe-testgen-spi = { path = "../swe-testgen-spi" }
+async-trait = "0.1"

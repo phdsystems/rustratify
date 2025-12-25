@@ -1,0 +1,15 @@
+[workspace]
+members = [
+    "fql-common",
+    "fql-spi",
+    "fql-api",
+    "fql-core",
+    "fql",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Proprietary"
+repository = "https://github.com/phdsystems/swe-studio"

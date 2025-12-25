@@ -1,0 +1,142 @@
+# Go specific code quality rules
+
+GO-001:
+  id: "GO-001"
+  name: "No fmt.Println"
+  description: "Avoid fmt.Println in production code - use proper logging"
+  severity: Warning
+  languages: [Go]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "call_expression"
+        constraints:
+          - field: "function"
+            operator: StartsWith
+            value: "fmt.Print"
+  fix:
+    description: "Use log package or structured logging library"
+    replacement: "log.Println"
+  enabled: true
+
+GO-002:
+  id: "GO-002"
+  name: "Ignored error"
+  description: "Error return value is ignored"
+  severity: Warning
+  languages: [Go]
+  category: Correctness
+  detection:
+    tree_sitter_query: |
+      (short_var_declaration
+        left: (expression_list (identifier) @blank)
+        (#eq? @blank "_")
+        right: (expression_list (call_expression)))
+  fix:
+    description: "Handle the error or explicitly ignore with a comment"
+  enabled: true
+
+GO-003:
+  id: "GO-003"
+  name: "No panic in library"
+  description: "Avoid panic() in library code - return error instead"
+  severity: Warning
+  languages: [Go]
+  category: Correctness
+  detection:
+    ast_patterns:
+      - node_type: "call_expression"
+        constraints:
+          - field: "function"
+            operator: Equals
+            value: "panic"
+  fix:
+    description: "Return an error instead of panicking"
+  enabled: true
+
+GO-004:
+  id: "GO-004"
+  name: "Empty error check"
+  description: "Error is checked but not handled"
+  severity: Warning
+  languages: [Go]
+  category: Correctness
+  detection:
+    tree_sitter_query: |
+      (if_statement
+        condition: (binary_expression
+          left: (identifier) @err
+          operator: "!="
+          right: (nil))
+        consequence: (block) @body
+        (#eq? @body "{}"))
+  fix:
+    description: "Handle the error properly"
+  enabled: true
+
+GO-005:
+  id: "GO-005"
+  name: "No context.Background in handlers"
+  description: "Use request context instead of context.Background()"
+  severity: Info
+  languages: [Go]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "call_expression"
+        constraints:
+          - field: "function"
+            operator: Equals
+            value: "context.Background"
+  fix:
+    description: "Use the request's context instead"
+  enabled: true
+
+GO-006:
+  id: "GO-006"
+  name: "Defer in loop"
+  description: "Defer inside a loop may cause resource exhaustion"
+  severity: Warning
+  languages: [Go]
+  category: Performance
+  detection:
+    tree_sitter_query: |
+      (for_statement
+        body: (block
+          (defer_statement)))
+  fix:
+    description: "Move defer outside the loop or use a closure"
+  enabled: true
+
+GO-007:
+  id: "GO-007"
+  name: "Exported function without comment"
+  description: "Exported functions should have documentation comments"
+  severity: Info
+  languages: [Go]
+  category: BestPractice
+  detection:
+    tree_sitter_query: |
+      (function_declaration
+        name: (identifier) @name
+        (#match? @name "^[A-Z]"))
+  fix:
+    description: "Add a documentation comment starting with the function name"
+  enabled: true
+
+GO-008:
+  id: "GO-008"
+  name: "Use errors.Is/As"
+  description: "Use errors.Is or errors.As instead of direct comparison"
+  severity: Info
+  languages: [Go]
+  category: BestPractice
+  detection:
+    tree_sitter_query: |
+      (binary_expression
+        left: (identifier) @err
+        operator: "=="
+        (#match? @err "err"))
+  fix:
+    description: "Use errors.Is() for comparison"
+  enabled: true

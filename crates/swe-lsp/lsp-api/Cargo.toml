@@ -1,0 +1,12 @@
+[package]
+name = "lsp-api"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+lsp-common = { path = "../lsp-common" }
+lsp-spi = { path = "../lsp-spi" }
+async-trait = "0.1"
+
+[dev-dependencies]
+tokio = { version = "1.41", features = ["rt", "macros"] }

@@ -1,0 +1,12 @@
+[package]
+name = "swe-terminal"
+version.workspace = true
+edition.workspace = true
+description = "Terminal management with pluggable execution environments (PTY, SSH, Container)"
+
+[dependencies]
+terminal-common = { path = "../terminal-common" }
+terminal-spi = { path = "../terminal-spi" }
+terminal-api = { path = "../terminal-api" }
+terminal-core = { path = "../terminal-core" }
+tokio = { version = "1", features = ["sync"] }

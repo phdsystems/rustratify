@@ -1,0 +1,53 @@
+# Core SQL keywords and operators shared across all domains
+
+keywords:
+  # DML
+  - SELECT
+  - FROM
+  - WHERE
+  - INSERT
+  - INTO
+  - UPDATE
+  - DELETE
+  - SET
+  - VALUES
+
+  # Clauses
+  - ORDER
+  - BY
+  - ASC
+  - DESC
+  - LIMIT
+  - OFFSET
+  - AS
+
+  # Logical operators
+  - AND
+  - OR
+  - NOT
+
+  # Comparison
+  - BETWEEN
+  - IN
+  - LIKE
+  - IS
+  - NULL
+  - TRUE
+  - FALSE
+
+operators:
+  - "="
+  - "!="
+  - "<>"
+  - "<"
+  - ">"
+  - "<="
+  - ">="
+
+functions:
+  - COUNT
+  - SUM
+  - AVG
+  - MIN
+  - MAX
+  - DISTINCT

@@ -1,0 +1,9 @@
+[package]
+name = "terminal-common"
+version = "0.1.0"
+edition = "2021"
+description = "Common types, configuration, and errors for swe-terminal"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"

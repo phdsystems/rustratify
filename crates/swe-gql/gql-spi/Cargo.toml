@@ -1,0 +1,13 @@
+[package]
+name = "gql-spi"
+description = "GQL SPI - Service Provider Interface for Git backends"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+gql-common = { workspace = true }
+async-trait = { workspace = true }
+chrono = { workspace = true }
+thiserror = { workspace = true }

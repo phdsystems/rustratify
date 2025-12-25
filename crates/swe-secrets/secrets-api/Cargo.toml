@@ -1,0 +1,8 @@
+[package]
+name = "secrets-api"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+secrets-common = { path = "../secrets-common" }
+async-trait = "0.1"

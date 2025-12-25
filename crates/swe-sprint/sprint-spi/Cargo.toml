@@ -1,0 +1,9 @@
+[package]
+name = "sprint-spi"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sprint-common = { path = "../sprint-common" }
+async-trait = "0.1"
+thiserror = "1.0"

@@ -1,0 +1,17 @@
+[package]
+name = "swe-gql"
+description = "GQL - Git Query Language: SQL-like syntax for Git operations"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+gql-common = { workspace = true }
+gql-spi = { workspace = true }
+gql-api = { workspace = true }
+gql-core = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

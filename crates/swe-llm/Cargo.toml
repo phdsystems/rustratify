@@ -1,0 +1,53 @@
+[workspace]
+members = [
+    # Unified crates (single crate with private modules per ADR-004)
+    "llm-provider",
+    # llm-eval and llm-memory to be merged similarly
+    "llm-eval/common",
+    "llm-eval/spi",
+    "llm-eval/api",
+    "llm-eval/core",
+    "llm-eval/eval",
+    "llm-memory/common",
+    "llm-memory/spi",
+    "llm-memory/api",
+    "llm-memory/core",
+    "llm-memory/memory",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Proprietary"
+
+[workspace.dependencies]
+# Unified llm-provider crate
+llm-provider = { path = "llm-provider" }
+
+# Internal crates - llm-eval (to be merged)
+llm-eval-common = { path = "llm-eval/common" }
+llm-eval-spi = { path = "llm-eval/spi" }
+llm-eval-api = { path = "llm-eval/api" }
+llm-eval-core = { path = "llm-eval/core" }
+llm-eval = { path = "llm-eval/eval" }
+
+# Internal crates - llm-memory (to be merged)
+llm-memory-common = { path = "llm-memory/common" }
+llm-memory-spi = { path = "llm-memory/spi" }
+llm-memory-api = { path = "llm-memory/api" }
+llm-memory-core = { path = "llm-memory/core" }
+llm-memory = { path = "llm-memory/memory" }
+
+# External crates
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_yaml = "0.9"
+thiserror = "2.0"
+async-trait = "0.1"
+futures = "0.3"
+tokio = { version = "1.0", features = ["sync", "rt-multi-thread", "time", "macros"] }
+tokio-stream = "0.1"
+reqwest = { version = "0.12", features = ["json", "stream"] }
+tracing = "0.1"
+uuid = { version = "1.0", features = ["v4"] }

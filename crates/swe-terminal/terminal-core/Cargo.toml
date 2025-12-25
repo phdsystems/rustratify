@@ -1,0 +1,29 @@
+[package]
+name = "terminal-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Core implementation - LocalPtyEnvironment and DefaultTerminalService"
+
+[dependencies]
+terminal-common = { path = "../terminal-common" }
+terminal-spi = { path = "../terminal-spi" }
+terminal-api = { path = "../terminal-api" }
+rustratify = { path = "../../../../rustratify" }
+async-trait = "0.1"
+tokio = { version = "1.0", features = ["full"] }
+tokio-stream = "0.1"
+futures = "0.3"
+futures-core = "0.3"
+tracing = "0.1"
+portable-pty = "0.8"
+toml = "0.8"
+dirs = "5.0"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tokio = { version = "1.0", features = ["full", "test-util"] }
+tempfile = "3.0"
+which = "6.0"

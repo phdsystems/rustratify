@@ -1,0 +1,10 @@
+[package]
+name = "ql-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ql-api.workspace = true
+ql-spi.workspace = true
+serde.workspace = true
+serde_yaml.workspace = true

@@ -1,0 +1,60 @@
+# Common cross-language code quality rules
+# These rules apply to multiple programming languages
+
+CQ-001:
+  id: "CQ-001"
+  name: "No hardcoded secrets"
+  description: "Detects potential hardcoded secrets, API keys, and passwords"
+  severity: Error
+  languages: [TypeScript, JavaScript, Rust, Python, Java, Go, Cpp, C]
+  category: Security
+  detection:
+    regex_patterns:
+      - "(?i)(api[_-]?key|apikey|secret[_-]?key|password|passwd|pwd)\\s*[=:]\\s*['\"][^'\"]{8,}['\"]"
+      - "(?i)(aws|azure|gcp)[_-]?(access|secret)[_-]?key\\s*[=:]"
+  fix:
+    description: "Move secrets to environment variables or secret management"
+  enabled: true
+
+CQ-002:
+  id: "CQ-002"
+  name: "No TODO comments in production"
+  description: "Flags TODO, FIXME, HACK, and XXX comments"
+  severity: Info
+  languages: [TypeScript, JavaScript, Rust, Python, Java, Go, Cpp, C]
+  category: BestPractice
+  detection:
+    regex_patterns:
+      - "(?i)(TODO|FIXME|HACK|XXX):"
+  fix:
+    description: "Address the issue or create a tracking ticket"
+  enabled: true
+
+CQ-003:
+  id: "CQ-003"
+  name: "Excessive line length"
+  description: "Lines exceeding 120 characters"
+  severity: Info
+  languages: [TypeScript, JavaScript, Rust, Python, Java, Go, Cpp, C]
+  category: Style
+  detection:
+    regex_patterns:
+      - "^.{121,}$"
+  fix:
+    description: "Break long lines into multiple shorter lines"
+  enabled: true
+
+CQ-004:
+  id: "CQ-004"
+  name: "Trailing whitespace"
+  description: "Lines with trailing whitespace"
+  severity: Info
+  languages: [TypeScript, JavaScript, Rust, Python, Java, Go, Cpp, C]
+  category: Style
+  detection:
+    regex_patterns:
+      - "[ \\t]+$"
+  fix:
+    description: "Remove trailing whitespace"
+    replacement: ""
+  enabled: true

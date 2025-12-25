@@ -1,0 +1,11 @@
+[package]
+name = "llm-eval-common"
+version = "0.1.0"
+edition = "2021"
+description = "Common types and errors for LLM evaluation"
+license = "Proprietary"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"

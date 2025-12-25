@@ -1,0 +1,47 @@
+[package]
+name = "swe-codeguard"
+version = "0.1.0"
+edition = "2021"
+description = "File change detection and import reference tracking for SWE Studio"
+authors = ["SWE Studio Team"]
+license = "Proprietary"
+repository = "https://github.com/anthropics/swe-studio"
+
+[dependencies]
+# File system watching
+notify = "6.1"
+notify-debouncer-mini = "0.4"
+
+# Pattern matching
+regex = "1.10"
+
+# Lazy initialization
+once_cell = "1.19"
+
+# Path utilities
+pathdiff = "0.2"
+
+# File traversal with gitignore support
+ignore = "0.4"
+walkdir = "2.4"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Async runtime
+tokio = { version = "1.41", features = ["sync", "rt"] }
+
+# Error handling
+thiserror = "1.0"
+anyhow = "1.0"
+
+# Logging
+tracing = "0.1"
+
+[dev-dependencies]
+tempfile = "3.10"
+tokio = { version = "1.41", features = ["full", "test-util"] }
+
+[features]
+default = []

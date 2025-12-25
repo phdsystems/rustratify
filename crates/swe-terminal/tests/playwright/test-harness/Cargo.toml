@@ -1,0 +1,30 @@
+[package]
+name = "swe-terminal-test-harness"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+swe-terminal = { path = "../../../terminal" }
+tokio = { version = "1", features = ["full"] }
+axum = "0.7"
+tower-http = { version = "0.5", features = ["cors"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+futures = "0.3"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+base64 = "0.22"
+console-subscriber = { version = "0.4", optional = true }
+
+[features]
+default = []
+# Enable tokio-console for debugging blocked tasks
+# Run with: RUSTFLAGS="--cfg tokio_unstable" cargo run --features console
+console = ["console-subscriber"]
+
+[[bin]]
+name = "test-harness"
+path = "src/main.rs"

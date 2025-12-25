@@ -1,0 +1,33 @@
+[workspace]
+members = [
+    "docscan-common",
+    "docscan-spi",
+    "docscan-api",
+    "docscan-core",
+    "docscan",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["SWE Studio Team"]
+license = "Proprietary"
+repository = "https://github.com/phdsystems/swe-studio"
+
+[workspace.dependencies]
+# Internal dependencies
+docscan-common = { path = "docscan-common" }
+docscan-spi = { path = "docscan-spi" }
+docscan-api = { path = "docscan-api" }
+docscan-core = { path = "docscan-core" }
+
+# External dependencies
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "1.0"
+async-trait = "0.1"
+walkdir = "2.4"
+parking_lot = "0.12"
+chrono = { version = "0.4", features = ["serde"] }
+tracing = "0.1"

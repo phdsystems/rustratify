@@ -1,0 +1,42 @@
+[package]
+name = "llm-provider"
+version = "0.1.0"
+edition = "2021"
+description = "Unified LLM client following SEA pattern with enforced encapsulation"
+license = "Proprietary"
+
+[dependencies]
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_yaml = "0.9"
+
+# Error handling
+thiserror = "2.0"
+
+# Async
+async-trait = "0.1"
+tokio = { version = "1.0", features = ["sync", "rt-multi-thread", "time"] }
+tokio-stream = "0.1"
+futures = "0.3"
+async-stream = "0.3"
+
+# HTTP
+reqwest = { version = "0.12", features = ["json", "stream"] }
+
+# Logging
+tracing = "0.1"
+
+# Optional: secrets integration
+swe-secrets = { path = "../../swe-secrets/swe-secrets", optional = true }
+
+[features]
+default = ["openai", "anthropic", "gemini"]
+openai = []
+anthropic = []
+gemini = []
+all-providers = ["openai", "anthropic", "gemini"]
+secrets = ["dep:swe-secrets"]
+
+[dev-dependencies]
+tokio = { version = "1.0", features = ["full"] }

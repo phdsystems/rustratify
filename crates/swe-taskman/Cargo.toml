@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = [
+    "taskman-common",
+    "taskman-spi",
+    "taskman-api",
+    "taskman-core",
+    "taskman",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Proprietary"

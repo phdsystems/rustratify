@@ -1,0 +1,169 @@
+domain: kubernetes
+prefix: kql
+aliases:
+  - k8s
+
+tables:
+  pods:
+    aliases: [po]
+    columns:
+      - { name: name, type: string }
+      - { name: namespace, type: string }
+      - { name: status, type: string }
+      - { name: ready, type: string }
+      - { name: restarts, type: string }
+      - { name: age, type: string }
+      - { name: node, type: string }
+      - { name: ip, type: string }
+
+  services:
+    aliases: [svc]
+    columns:
+      - { name: name, type: string }
+      - { name: namespace, type: string }
+      - { name: type, type: string }
+      - { name: cluster_ip, type: string }
+      - { name: external_ip, type: string }
+      - { name: ports, type: string }
+      - { name: age, type: string }
+
+  deployments:
+    aliases: [deploy]
+    columns:
+      - { name: name, type: string }
+      - { name: namespace, type: string }
+      - { name: ready, type: string }
+      - { name: up_to_date, type: string }
+      - { name: available, type: string }
+      - { name: age, type: string }
+
+  statefulsets:
+    aliases: [sts]
+    columns:
+      - { name: name, type: string }
+      - { name: namespace, type: string }
+      - { name: ready, type: string }
+      - { name: age, type: string }
+
+  configmaps:
+    aliases: [cm]
+    columns:
+      - { name: name, type: string }
+      - { name: namespace, type: string }
+      - { name: data_count, type: string }
+      - { name: age, type: string }
+
+  secrets:
+    columns:
+      - { name: name, type: string }
+      - { name: namespace, type: string }
+      - { name: type, type: string }
+      - { name: data_count, type: string }
+      - { name: age, type: string }
+
+  namespaces:
+    aliases: [ns]
+    columns:
+      - { name: name, type: string }
+      - { name: status, type: string }
+      - { name: age, type: string }
+
+  nodes:
+    aliases: [no]
+    columns:
+      - { name: name, type: string }
+      - { name: status, type: string }
+      - { name: roles, type: string }
+      - { name: age, type: string }
+      - { name: version, type: string }
+
+  ingresses:
+    aliases: [ing]
+    columns:
+      - { name: name, type: string }
+      - { name: namespace, type: string }
+      - { name: class, type: string }
+      - { name: hosts, type: string }
+      - { name: address, type: string }
+      - { name: ports, type: string }
+      - { name: age, type: string }
+
+  jobs:
+    columns:
+      - { name: name, type: string }
+      - { name: namespace, type: string }
+      - { name: completions, type: string }
+      - { name: duration, type: string }
+      - { name: age, type: string }
+
+  cronjobs:
+    aliases: [cj]
+    columns:
+      - { name: name, type: string }
+      - { name: namespace, type: string }
+      - { name: schedule, type: string }
+      - { name: suspend, type: string }
+      - { name: active, type: string }
+      - { name: last_schedule, type: string }
+      - { name: age, type: string }
+
+operations:
+  scale_deployment:
+    keyword: SCALE
+    syntax: "SCALE DEPLOYMENT <name> TO <replicas> [IN NAMESPACE <namespace>]"
+    statement: ScaleDeploymentStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+      - { name: replicas, type: number, required: true }
+      - { name: namespace, type: identifier, required: false, clause: "IN NAMESPACE" }
+
+  logs:
+    keyword: LOGS
+    syntax: "LOGS POD <name> [IN NAMESPACE <ns>] [CONTAINER <c>] [TAIL <n>] [FOLLOW]"
+    statement: GetPodLogsStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+      - { name: namespace, type: identifier, required: false, clause: "IN NAMESPACE" }
+      - { name: container, type: identifier, required: false, keyword: CONTAINER }
+      - { name: tail, type: number, required: false, keyword: TAIL }
+      - { name: follow, type: flag, required: false, keyword: FOLLOW }
+
+  describe:
+    keyword: DESCRIBE
+    syntax: "DESCRIBE <kind> <name> [IN NAMESPACE <ns>]"
+    statement: DescribeResourceStatement
+    parameters:
+      - { name: kind, type: resource_kind, required: true }
+      - { name: name, type: identifier, required: true }
+      - { name: namespace, type: identifier, required: false, clause: "IN NAMESPACE" }
+
+  rollout_undo:
+    keyword: ROLLOUT
+    syntax: "ROLLOUT UNDO DEPLOYMENT <name> [TO REVISION <rev>] [IN NAMESPACE <ns>]"
+    statement: RolloutUndoStatement
+    parameters:
+      - { name: name, type: identifier, required: true }
+      - { name: revision, type: number, required: false, clause: "TO REVISION" }
+      - { name: namespace, type: identifier, required: false, clause: "IN NAMESPACE" }
+
+keywords:
+  - SCALE
+  - LOGS
+  - DESCRIBE
+  - ROLLOUT
+  - UNDO
+  - POD
+  - DEPLOYMENT
+  - STATEFULSET
+  - CONFIGMAP
+  - SECRET
+  - NAMESPACE
+  - NODE
+  - INGRESS
+  - JOB
+  - CRONJOB
+  - SERVICE
+  - CONTAINER
+  - FOLLOW
+  - TAIL
+  - REVISION

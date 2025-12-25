@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = [
+    "sprint-common",
+    "sprint-spi",
+    "sprint-core",
+    "sprint",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Proprietary"
+repository = "https://github.com/phdsystems/swe-studio"
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "1.0"
+async-trait = "0.1"
+tokio = { version = "1.0", features = ["rt-multi-thread", "sync"] }
+chrono = { version = "0.4", features = ["serde"] }

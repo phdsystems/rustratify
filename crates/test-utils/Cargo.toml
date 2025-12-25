@@ -1,0 +1,13 @@
+[package]
+name = "test-utils"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tempfile = "3.10"
+tokio = { version = "1.41", features = ["rt-multi-thread", "macros"] }
+git2 = "0.19"
+
+[dev-dependencies]
+vcs-core = { path = "../swe-vcs/vcs-core" }
+vcs-spi = { path = "../swe-vcs/vcs-spi" }

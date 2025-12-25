@@ -1,0 +1,7 @@
+[package]
+name = "secrets-spi"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+secrets-common = { path = "../secrets-common" }

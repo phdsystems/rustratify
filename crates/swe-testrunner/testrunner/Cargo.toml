@@ -1,0 +1,11 @@
+[package]
+name = "swe-testrunner"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+testrunner-common = { path = "../testrunner-common" }
+testrunner-spi = { path = "../testrunner-spi" }
+testrunner-api = { path = "../testrunner-api" }
+testrunner-core = { path = "../testrunner-core" }
+tokio = { version = "1", features = ["sync"] }

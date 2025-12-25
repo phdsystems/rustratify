@@ -1,0 +1,115 @@
+domain: projects
+prefix: pql
+aliases:
+  - proj
+
+tables:
+  issues:
+    columns:
+      - { name: id, type: string }
+      - { name: title, type: string }
+      - { name: status, type: string }
+      - { name: priority, type: string }
+      - { name: assignee, type: string }
+      - { name: reporter, type: string }
+      - { name: created_at, type: string }
+      - { name: updated_at, type: string }
+      - { name: labels, type: string }
+
+  epics:
+    columns:
+      - { name: id, type: string }
+      - { name: title, type: string }
+      - { name: status, type: string }
+      - { name: progress, type: string }
+      - { name: issues_count, type: integer }
+      - { name: start_date, type: string }
+      - { name: end_date, type: string }
+
+  sprints:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: status, type: string }
+      - { name: start_date, type: string }
+      - { name: end_date, type: string }
+      - { name: goal, type: string }
+      - { name: issues_count, type: integer }
+      - { name: completed, type: integer }
+
+  labels:
+    columns:
+      - { name: id, type: string }
+      - { name: name, type: string }
+      - { name: color, type: string }
+      - { name: description, type: string }
+      - { name: issues_count, type: integer }
+
+  milestones:
+    columns:
+      - { name: id, type: string }
+      - { name: title, type: string }
+      - { name: status, type: string }
+      - { name: due_date, type: string }
+      - { name: progress, type: string }
+      - { name: issues_open, type: integer }
+      - { name: issues_closed, type: integer }
+
+  comments:
+    columns:
+      - { name: id, type: string }
+      - { name: issue_id, type: string }
+      - { name: author, type: string }
+      - { name: body, type: string }
+      - { name: created_at, type: string }
+
+operations:
+  create_issue:
+    keyword: CREATE
+    syntax: "CREATE ISSUE <title> [DESCRIPTION <description>]"
+    statement: CreateIssueStatement
+    parameters:
+      - { name: title, type: string, required: true }
+      - { name: description, type: string, required: false, keyword: DESCRIPTION }
+
+  assign_issue:
+    keyword: ASSIGN
+    syntax: "ASSIGN ISSUE <issue_id> TO <assignee>"
+    statement: AssignIssueStatement
+    parameters:
+      - { name: issue_id, type: identifier, required: true }
+      - { name: assignee, type: string, required: true, keyword: TO }
+
+  transition_issue:
+    keyword: TRANSITION
+    syntax: "TRANSITION ISSUE <issue_id> TO <status>"
+    statement: TransitionIssueStatement
+    parameters:
+      - { name: issue_id, type: identifier, required: true }
+      - { name: status, type: string, required: true, keyword: TO }
+
+  close_issue:
+    keyword: CLOSE
+    syntax: "CLOSE ISSUE <issue_id>"
+    statement: CloseIssueStatement
+    parameters:
+      - { name: issue_id, type: identifier, required: true }
+
+  add_comment:
+    keyword: COMMENT
+    syntax: "COMMENT ON ISSUE <issue_id> WITH <body>"
+    statement: AddCommentStatement
+    parameters:
+      - { name: issue_id, type: identifier, required: true, keyword: ON }
+      - { name: body, type: string, required: true, keyword: WITH }
+
+keywords:
+  - CREATE
+  - ASSIGN
+  - TRANSITION
+  - CLOSE
+  - COMMENT
+  - ISSUE
+  - DESCRIPTION
+  - ON
+  - WITH

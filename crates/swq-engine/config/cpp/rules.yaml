@@ -1,0 +1,160 @@
+# C/C++ specific code quality rules
+
+CPP-001:
+  id: "CPP-001"
+  name: "No raw new/delete"
+  description: "Prefer smart pointers over raw new/delete"
+  severity: Warning
+  languages: [Cpp]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "new_expression"
+  fix:
+    description: "Use std::unique_ptr or std::shared_ptr instead"
+  enabled: true
+
+CPP-002:
+  id: "CPP-002"
+  name: "No C-style casts"
+  description: "Use C++ casts instead of C-style casts"
+  severity: Warning
+  languages: [Cpp]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "cast_expression"
+  fix:
+    description: "Use static_cast, dynamic_cast, const_cast, or reinterpret_cast"
+  enabled: true
+
+CPP-003:
+  id: "CPP-003"
+  name: "No using namespace std"
+  description: "Avoid 'using namespace std' in headers"
+  severity: Warning
+  languages: [Cpp]
+  category: BestPractice
+  detection:
+    regex_patterns:
+      - "using\\s+namespace\\s+std;"
+  fix:
+    description: "Use explicit std:: prefix or selective using declarations"
+  enabled: true
+
+CPP-004:
+  id: "CPP-004"
+  name: "Missing virtual destructor"
+  description: "Base classes with virtual functions need virtual destructors"
+  severity: Error
+  languages: [Cpp]
+  category: Correctness
+  detection:
+    tree_sitter_query: |
+      (class_specifier
+        body: (field_declaration_list
+          (function_definition
+            declarator: (function_declarator) @func
+            (#match? @func "virtual")))
+        (!destructor_definition))
+  fix:
+    description: "Add a virtual destructor to the base class"
+  enabled: true
+
+CPP-005:
+  id: "CPP-005"
+  name: "Prefer nullptr"
+  description: "Use nullptr instead of NULL or 0 for pointers"
+  severity: Info
+  languages: [Cpp]
+  category: Style
+  detection:
+    regex_patterns:
+      - "\\bNULL\\b"
+      - "=\\s*0\\s*;"
+  fix:
+    description: "Replace NULL/0 with nullptr"
+    replacement: "nullptr"
+  enabled: true
+
+CPP-006:
+  id: "CPP-006"
+  name: "Prefer auto"
+  description: "Use auto for complex iterator types"
+  severity: Info
+  languages: [Cpp]
+  category: Style
+  detection:
+    regex_patterns:
+      - "std::\\w+<.*>::(const_)?iterator"
+  fix:
+    description: "Use auto for type deduction"
+  enabled: true
+
+CPP-007:
+  id: "CPP-007"
+  name: "Missing include guard"
+  description: "Header files should have include guards"
+  severity: Warning
+  languages: [Cpp, C]
+  category: BestPractice
+  detection:
+    regex_patterns:
+      - "^(?!.*#ifndef)(?!.*#pragma once)"
+  fix:
+    description: "Add #pragma once or #ifndef/#define/#endif guards"
+  enabled: true
+
+CPP-008:
+  id: "CPP-008"
+  name: "Prefer range-based for"
+  description: "Use range-based for loops instead of index-based"
+  severity: Info
+  languages: [Cpp]
+  category: Style
+  detection:
+    tree_sitter_query: |
+      (for_statement
+        initializer: (declaration)
+        condition: (binary_expression
+          operator: "<")
+        update: (update_expression))
+  fix:
+    description: "Convert to range-based for loop"
+  enabled: true
+
+CPP-009:
+  id: "CPP-009"
+  name: "No printf"
+  description: "Prefer iostream or fmt library over printf"
+  severity: Info
+  languages: [Cpp]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "call_expression"
+        constraints:
+          - field: "function"
+            operator: Equals
+            value: "printf"
+  fix:
+    description: "Use std::cout or fmt::print instead"
+  enabled: true
+
+CPP-010:
+  id: "CPP-010"
+  name: "Const correctness"
+  description: "Methods that don't modify state should be const"
+  severity: Info
+  languages: [Cpp]
+  category: BestPractice
+  detection:
+    tree_sitter_query: |
+      (function_definition
+        declarator: (function_declarator
+          declarator: (field_identifier))
+        body: (compound_statement)
+        (!type_qualifier))
+  fix:
+    description: "Add const qualifier to methods that don't modify state"
+  enabled: true

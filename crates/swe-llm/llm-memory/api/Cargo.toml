@@ -1,0 +1,11 @@
+[package]
+name = "llm-memory-api"
+version = "0.1.0"
+edition = "2021"
+description = "API traits for memory service"
+license = "Proprietary"
+
+[dependencies]
+llm-memory-common = { path = "../common" }
+llm-provider = { path = "../../llm-provider" }
+async-trait = "0.1"

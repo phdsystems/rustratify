@@ -1,0 +1,11 @@
+[package]
+name = "docscan-spi"
+description = "L2: Provider traits for documentation scanner"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+docscan-common.workspace = true
+thiserror.workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "llm-memory-core"
+version = "0.1.0"
+edition = "2021"
+description = "Core implementations for memory service"
+license = "Proprietary"
+
+[dependencies]
+llm-memory-common = { path = "../common" }
+llm-memory-spi = { path = "../spi" }
+llm-memory-api = { path = "../api" }
+llm-provider = { path = "../../llm-provider" }
+async-trait = "0.1"
+
+[dev-dependencies]
+tokio = { version = "1.0", features = ["rt", "macros"] }

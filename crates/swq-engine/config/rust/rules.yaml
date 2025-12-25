@@ -1,0 +1,171 @@
+# Rust specific code quality rules
+
+RS-001:
+  id: "RS-001"
+  name: "No unwrap"
+  description: "Avoid using .unwrap() - prefer proper error handling"
+  severity: Warning
+  languages: [Rust]
+  category: Correctness
+  detection:
+    ast_patterns:
+      - node_type: "call_expression"
+        constraints:
+          - field: "function"
+            operator: EndsWith
+            value: ".unwrap()"
+  fix:
+    description: "Use ? operator, match, or if let for error handling"
+  enabled: true
+
+RS-002:
+  id: "RS-002"
+  name: "Empty expect message"
+  description: "Provide meaningful error context in expect() calls"
+  severity: Warning
+  languages: [Rust]
+  category: BestPractice
+  detection:
+    regex_patterns:
+      - "\\.expect\\(\"\"\\)"
+  fix:
+    description: "Add a descriptive error message to expect()"
+  enabled: true
+
+RS-003:
+  id: "RS-003"
+  name: "No println in library"
+  description: "Avoid println! in library code - use tracing or log"
+  severity: Info
+  languages: [Rust]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "macro_invocation"
+        constraints:
+          - field: "macro"
+            operator: Equals
+            value: "println"
+  fix:
+    description: "Use tracing::info! or log::info! instead"
+    replacement: "tracing::info!"
+  enabled: true
+
+RS-004:
+  id: "RS-004"
+  name: "No panic in library"
+  description: "Avoid panic! in library code - return Result instead"
+  severity: Warning
+  languages: [Rust]
+  category: Correctness
+  detection:
+    ast_patterns:
+      - node_type: "macro_invocation"
+        constraints:
+          - field: "macro"
+            operator: Equals
+            value: "panic"
+  fix:
+    description: "Return Result type instead of panicking"
+  enabled: true
+
+RS-005:
+  id: "RS-005"
+  name: "Unused mut"
+  description: "Variable declared as mut but never mutated"
+  severity: Warning
+  languages: [Rust]
+  category: Style
+  detection:
+    tree_sitter_query: |
+      (let_declaration
+        pattern: (mut_pattern) @mut_var)
+  fix:
+    description: "Remove unnecessary 'mut' keyword"
+  enabled: true
+
+RS-006:
+  id: "RS-006"
+  name: "Clone on Copy type"
+  description: "Unnecessary .clone() on a Copy type"
+  severity: Info
+  languages: [Rust]
+  category: Performance
+  detection:
+    ast_patterns:
+      - node_type: "call_expression"
+        constraints:
+          - field: "function"
+            operator: EndsWith
+            value: ".clone()"
+  fix:
+    description: "Remove unnecessary .clone() call"
+  enabled: true
+
+RS-007:
+  id: "RS-007"
+  name: "Large enum variant"
+  description: "Enum variant is significantly larger than others - consider Box"
+  severity: Info
+  languages: [Rust]
+  category: Performance
+  detection:
+    tree_sitter_query: |
+      (enum_item
+        body: (enum_variant_list
+          (enum_variant
+            body: (field_declaration_list) @fields)))
+  fix:
+    description: "Consider using Box<T> for large variants"
+  enabled: true
+
+RS-008:
+  id: "RS-008"
+  name: "No unsafe without comment"
+  description: "Unsafe blocks should have safety comments"
+  severity: Warning
+  languages: [Rust]
+  category: Security
+  detection:
+    ast_patterns:
+      - node_type: "unsafe_block"
+  fix:
+    description: "Add a SAFETY comment explaining why this is safe"
+  enabled: true
+
+RS-009:
+  id: "RS-009"
+  name: "Prefer if let"
+  description: "Use if let instead of match with single arm"
+  severity: Info
+  languages: [Rust]
+  category: Style
+  detection:
+    tree_sitter_query: |
+      (match_expression
+        body: (match_block
+          (match_arm) @arm1
+          (match_arm) @arm2)
+        (#match? @arm2 "_ =>"))
+  fix:
+    description: "Refactor to use if let syntax"
+  enabled: true
+
+RS-010:
+  id: "RS-010"
+  name: "No dbg! macro"
+  description: "Remove dbg! macros before committing"
+  severity: Warning
+  languages: [Rust]
+  category: BestPractice
+  detection:
+    ast_patterns:
+      - node_type: "macro_invocation"
+        constraints:
+          - field: "macro"
+            operator: Equals
+            value: "dbg"
+  fix:
+    description: "Remove dbg! macro or replace with proper logging"
+    replacement: ""
+  enabled: true
