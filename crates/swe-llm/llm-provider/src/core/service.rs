@@ -16,15 +16,24 @@ pub struct DefaultLlmService {
     providers: RwLock<HashMap<String, Arc<dyn AsyncLlmProvider>>>,
     /// Map of model ID to provider name
     model_to_provider: RwLock<HashMap<String, String>>,
+    /// Maximum number of retries for retryable errors
+    max_retries: usize,
 }
 
 impl DefaultLlmService {
-    /// Create a new DefaultLlmService
+    /// Create a new DefaultLlmService with default retry settings
     pub fn new() -> Self {
         Self {
             providers: RwLock::new(HashMap::new()),
             model_to_provider: RwLock::new(HashMap::new()),
+            max_retries: 3,
         }
+    }
+
+    /// Set the maximum number of retries for retryable errors
+    pub fn with_max_retries(mut self, max_retries: usize) -> Self {
+        self.max_retries = max_retries;
+        self
     }
 
     /// Register a provider and map its models
@@ -97,7 +106,7 @@ impl LlmService for DefaultLlmService {
     async fn complete(&self, request: CompletionRequest) -> LlmResult<CompletionResponse> {
         debug!("Completing request for model: {}", request.model);
         let provider = self.find_provider(&request.model).await?;
-        Self::complete_with_retry(provider, request).await
+        Self::complete_with_retry(provider, request, self.max_retries).await
     }
 
     async fn complete_stream(&self, request: CompletionRequest) -> LlmResult<CompletionStream> {
@@ -158,10 +167,11 @@ impl LlmService for DefaultLlmService {
 }
 
 impl DefaultLlmService {
-    #[retry(max_attempts = 3, delay = 100, max_delay = 10000, retryable = true, name = "llm.complete")]
+    #[retry(max_attempts_param = "max_retries", delay = 100, max_delay = 10000, retryable = true, name = "llm.complete")]
     async fn complete_with_retry(
         provider: Arc<dyn AsyncLlmProvider>,
         request: CompletionRequest,
+        max_retries: usize,
     ) -> LlmResult<CompletionResponse> {
         provider.complete(&request).await
     }

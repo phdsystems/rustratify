@@ -8,12 +8,22 @@ use rustboot_macros::retry;
 /// Default implementation of EmbeddingService that wraps a single provider
 pub struct DefaultEmbeddingService<P: EmbeddingProvider> {
     provider: P,
+    max_retries: usize,
 }
 
 impl<P: EmbeddingProvider> DefaultEmbeddingService<P> {
     /// Create a new service with the given provider
     pub fn new(provider: P) -> Self {
-        Self { provider }
+        Self {
+            provider,
+            max_retries: 3,
+        }
+    }
+
+    /// Set the maximum number of retries
+    pub fn with_max_retries(mut self, max_retries: usize) -> Self {
+        self.max_retries = max_retries;
+        self
     }
 
     /// Get reference to the underlying provider
@@ -26,7 +36,7 @@ impl<P: EmbeddingProvider> DefaultEmbeddingService<P> {
 impl<P: EmbeddingProvider> EmbeddingService for DefaultEmbeddingService<P> {
     async fn embed(&self, text: &str) -> EmbeddingResult<Vec<f32>> {
         tracing::debug!(provider = %self.provider.name(), "Generating embedding");
-        self.embed_internal(text).await
+        Self::embed_with_retry(&self.provider, text, self.max_retries).await
     }
 
     async fn embed_batch(&self, texts: &[&str]) -> EmbeddingResult<Vec<Vec<f32>>> {
@@ -53,8 +63,12 @@ impl<P: EmbeddingProvider> EmbeddingService for DefaultEmbeddingService<P> {
 }
 
 impl<P: EmbeddingProvider> DefaultEmbeddingService<P> {
-    #[retry(max_attempts = 3, delay = 100, max_delay = 10000, retryable = true, name = "embedding.generate")]
-    async fn embed_internal(&self, text: &str) -> Result<Vec<f32>, EmbeddingError> {
-        self.provider.embed(text).await
+    #[retry(max_attempts_param = "max_retries", delay = 100, max_delay = 10000, retryable = true, name = "embedding.generate")]
+    async fn embed_with_retry(
+        provider: &P,
+        text: &str,
+        max_retries: usize,
+    ) -> Result<Vec<f32>, EmbeddingError> {
+        provider.embed(text).await
     }
 }
