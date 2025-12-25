@@ -2,6 +2,7 @@
 
 use async_trait::async_trait;
 use futures::stream::{self, BoxStream};
+use crate::{map_llm_error, llm_json_response};
 use crate::spi::{
     CompletionRequest, CompletionResponse, FinishReason, LlmError, LlmResult, Message,
     MessageContent, ModelInfo, ProviderConfig, Role, TokenUsage, ToolCall, StreamChunk, StreamDelta,
@@ -139,21 +140,7 @@ impl OpenAiProvider {
         }
     }
 
-    /// Map HTTP status to LlmError
-    fn map_error(&self, status: reqwest::StatusCode, body: &str) -> LlmError {
-        match status.as_u16() {
-            401 => LlmError::AuthenticationFailed(body.to_string()),
-            429 => LlmError::RateLimited {
-                retry_after_ms: None,
-            },
-            400 => LlmError::InvalidRequest(body.to_string()),
-            500..=599 => LlmError::ProviderError {
-                provider: "openai".to_string(),
-                message: body.to_string(),
-            },
-            _ => LlmError::NetworkError(format!("HTTP {}: {}", status, body)),
-        }
-    }
+    map_llm_error!("openai");
 }
 
 #[async_trait]
@@ -225,16 +212,7 @@ impl AsyncLlmProvider for OpenAiProvider {
             .await
             .map_err(|e| LlmError::NetworkError(e.to_string()))?;
 
-        let status = response.status();
-        if !status.is_success() {
-            let body = response.text().await.unwrap_or_default();
-            return Err(self.map_error(status, &body));
-        }
-
-        let openai_response: OpenAiResponse = response
-            .json()
-            .await
-            .map_err(|e| LlmError::SerializationError(e.to_string()))?;
+        let openai_response = llm_json_response!(self, response, OpenAiResponse);
 
         Ok(self.convert_response(&request.model, openai_response))
     }

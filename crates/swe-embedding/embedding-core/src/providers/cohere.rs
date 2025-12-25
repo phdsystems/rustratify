@@ -3,7 +3,9 @@
 use std::any::Any;
 use async_trait::async_trait;
 use embedding_spi::{
-    Embedding, EmbeddingError, EmbeddingProvider, EmbeddingResponse, EmbeddingResult, EmbeddingUsage,
+    embedding_from_env, embedding_json_response, embedding_post_json, embedding_provider_error,
+    map_embedding_error, Embedding, EmbeddingProvider, EmbeddingResponse, EmbeddingResult,
+    EmbeddingUsage,
 };
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
@@ -34,13 +36,7 @@ impl CohereEmbeddingProvider {
         }
     }
 
-    /// Create from environment variable COHERE_API_KEY
-    pub fn from_env() -> EmbeddingResult<Self> {
-        let api_key = std::env::var("COHERE_API_KEY").map_err(|_| {
-            EmbeddingError::AuthenticationFailed("COHERE_API_KEY not set".to_string())
-        })?;
-        Ok(Self::new(api_key))
-    }
+    embedding_from_env!("COHERE_API_KEY");
 
     /// Create from env with specific model
     pub fn from_env_with_model(model: &str) -> EmbeddingResult<Self> {
@@ -49,16 +45,7 @@ impl CohereEmbeddingProvider {
         Ok(provider)
     }
 
-    fn map_error(status: reqwest::StatusCode, body: &str) -> EmbeddingError {
-        match status.as_u16() {
-            401 => EmbeddingError::AuthenticationFailed(body.to_string()),
-            429 => EmbeddingError::RateLimited { retry_after_ms: None },
-            _ => EmbeddingError::ProviderError {
-                provider: "cohere".to_string(),
-                message: format!("{}: {}", status, body),
-            },
-        }
-    }
+    map_embedding_error!("cohere");
 }
 
 #[derive(Debug, Serialize)]
@@ -109,35 +96,15 @@ impl EmbeddingProvider for CohereEmbeddingProvider {
             input_type: "search_document",
         };
 
-        let response = self
-            .client
-            .post(COHERE_API_URL)
-            .header("Authorization", format!("Bearer {}", self.api_key))
-            .header("Content-Type", "application/json")
-            .json(&payload)
-            .send()
-            .await
-            .map_err(|e| EmbeddingError::NetworkError(e.to_string()))?;
+        let response = embedding_post_json!(self.client, COHERE_API_URL, self.api_key, payload)?;
 
-        if !response.status().is_success() {
-            let status = response.status();
-            let body = response.text().await.unwrap_or_default();
-            return Err(Self::map_error(status, &body));
-        }
-
-        let api_response: CohereResponse = response
-            .json()
-            .await
-            .map_err(|e| EmbeddingError::SerializationError(e.to_string()))?;
+        let api_response = embedding_json_response!(response, CohereResponse);
 
         api_response
             .embeddings
             .into_iter()
             .next()
-            .ok_or_else(|| EmbeddingError::ProviderError {
-                provider: "cohere".to_string(),
-                message: "No embedding in response".to_string(),
-            })
+            .ok_or_else(|| embedding_provider_error!("cohere", "No embedding in response"))
     }
 
     async fn embed_batch(&self, texts: &[&str]) -> EmbeddingResult<Vec<Vec<f32>>> {
@@ -151,26 +118,9 @@ impl EmbeddingProvider for CohereEmbeddingProvider {
             input_type: "search_document",
         };
 
-        let response = self
-            .client
-            .post(COHERE_API_URL)
-            .header("Authorization", format!("Bearer {}", self.api_key))
-            .header("Content-Type", "application/json")
-            .json(&payload)
-            .send()
-            .await
-            .map_err(|e| EmbeddingError::NetworkError(e.to_string()))?;
+        let response = embedding_post_json!(self.client, COHERE_API_URL, self.api_key, payload)?;
 
-        if !response.status().is_success() {
-            let status = response.status();
-            let body = response.text().await.unwrap_or_default();
-            return Err(Self::map_error(status, &body));
-        }
-
-        let api_response: CohereResponse = response
-            .json()
-            .await
-            .map_err(|e| EmbeddingError::SerializationError(e.to_string()))?;
+        let api_response = embedding_json_response!(response, CohereResponse);
 
         Ok(api_response.embeddings)
     }
@@ -182,35 +132,15 @@ impl EmbeddingProvider for CohereEmbeddingProvider {
             input_type: "search_document",
         };
 
-        let response = self
-            .client
-            .post(COHERE_API_URL)
-            .header("Authorization", format!("Bearer {}", self.api_key))
-            .header("Content-Type", "application/json")
-            .json(&payload)
-            .send()
-            .await
-            .map_err(|e| EmbeddingError::NetworkError(e.to_string()))?;
+        let response = embedding_post_json!(self.client, COHERE_API_URL, self.api_key, payload)?;
 
-        if !response.status().is_success() {
-            let status = response.status();
-            let body = response.text().await.unwrap_or_default();
-            return Err(Self::map_error(status, &body));
-        }
-
-        let api_response: CohereResponse = response
-            .json()
-            .await
-            .map_err(|e| EmbeddingError::SerializationError(e.to_string()))?;
+        let api_response = embedding_json_response!(response, CohereResponse);
 
         let embedding = api_response
             .embeddings
             .into_iter()
             .next()
-            .ok_or_else(|| EmbeddingError::ProviderError {
-                provider: "cohere".to_string(),
-                message: "No embedding in response".to_string(),
-            })?;
+            .ok_or_else(|| embedding_provider_error!("cohere", "No embedding in response"))?;
 
         Ok(EmbeddingResponse {
             embeddings: vec![Embedding {

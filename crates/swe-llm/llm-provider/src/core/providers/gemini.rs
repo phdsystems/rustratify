@@ -2,6 +2,7 @@
 
 use async_trait::async_trait;
 use futures::stream::{self, BoxStream};
+use crate::{map_llm_error, llm_json_response};
 use crate::spi::{
     CompletionRequest, CompletionResponse, FinishReason, LlmError, LlmResult, Message,
     MessageContent, ModelInfo, ProviderConfig, Role, TokenUsage, StreamChunk, StreamDelta,
@@ -154,21 +155,7 @@ impl GeminiProvider {
         }
     }
 
-    /// Map HTTP status to LlmError
-    fn map_error(&self, status: reqwest::StatusCode, body: &str) -> LlmError {
-        match status.as_u16() {
-            401 | 403 => LlmError::AuthenticationFailed(body.to_string()),
-            429 => LlmError::RateLimited {
-                retry_after_ms: None,
-            },
-            400 => LlmError::InvalidRequest(body.to_string()),
-            500..=599 => LlmError::ProviderError {
-                provider: "gemini".to_string(),
-                message: body.to_string(),
-            },
-            _ => LlmError::NetworkError(format!("HTTP {}: {}", status, body)),
-        }
-    }
+    map_llm_error!("gemini", auth: 401 | 403);
 }
 
 #[async_trait]
@@ -242,16 +229,7 @@ impl AsyncLlmProvider for GeminiProvider {
             .await
             .map_err(|e| LlmError::NetworkError(e.to_string()))?;
 
-        let status = response.status();
-        if !status.is_success() {
-            let body = response.text().await.unwrap_or_default();
-            return Err(self.map_error(status, &body));
-        }
-
-        let gemini_response: GeminiResponse = response
-            .json()
-            .await
-            .map_err(|e| LlmError::SerializationError(e.to_string()))?;
+        let gemini_response = llm_json_response!(self, response, GeminiResponse);
 
         Ok(self.convert_response(&request.model, gemini_response))
     }

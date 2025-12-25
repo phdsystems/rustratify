@@ -1,4 +1,4 @@
-use rustboot_error::RetryableError;
+use rustboot_error::impl_retryable_error;
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -49,23 +49,13 @@ pub enum LlmError {
     IoError(#[from] std::io::Error),
 }
 
-impl RetryableError for LlmError {
-    fn is_retryable(&self) -> bool {
-        matches!(
-            self,
-            LlmError::RateLimited { .. }
-                | LlmError::NetworkError(_)
-                | LlmError::Timeout(_)
-        )
-    }
-
-    fn retry_after_ms(&self) -> Option<u64> {
-        match self {
-            LlmError::RateLimited { retry_after_ms } => *retry_after_ms,
-            LlmError::NetworkError(_) => Some(1000), // 1 second default
-            LlmError::Timeout(ms) => Some(*ms),       // Use timeout value as retry delay
-            _ => None,
-        }
+impl_retryable_error! {
+    for LlmError =>
+    is_retryable: LlmError::RateLimited { .. } | LlmError::NetworkError(..) | LlmError::Timeout(..),
+    retry_after: {
+        LlmError::RateLimited { retry_after_ms } => *retry_after_ms,
+        LlmError::NetworkError(_) => Some(1000), // 1 second default
+        LlmError::Timeout(ms) => Some(*ms),      // Use timeout value as retry delay
     }
 }
 

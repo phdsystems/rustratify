@@ -3,7 +3,9 @@
 use std::any::Any;
 use async_trait::async_trait;
 use embedding_spi::{
-    Embedding, EmbeddingError, EmbeddingProvider, EmbeddingResponse, EmbeddingResult, EmbeddingUsage,
+    embedding_from_env, embedding_json_response, embedding_post_json, embedding_provider_error,
+    map_embedding_error, Embedding, EmbeddingProvider, EmbeddingResponse, EmbeddingResult,
+    EmbeddingUsage,
 };
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
@@ -37,13 +39,7 @@ impl OpenAiEmbeddingProvider {
         }
     }
 
-    /// Create a new OpenAI provider from environment variable OPENAI_API_KEY
-    pub fn from_env() -> EmbeddingResult<Self> {
-        let api_key = std::env::var("OPENAI_API_KEY").map_err(|_| {
-            EmbeddingError::AuthenticationFailed("OPENAI_API_KEY not set".to_string())
-        })?;
-        Ok(Self::new(api_key))
-    }
+    embedding_from_env!("OPENAI_API_KEY");
 
     /// Create from env with specific model
     pub fn from_env_with_model(model: &str) -> EmbeddingResult<Self> {
@@ -56,16 +52,7 @@ impl OpenAiEmbeddingProvider {
         Ok(provider)
     }
 
-    fn map_error(status: reqwest::StatusCode, body: &str) -> EmbeddingError {
-        match status.as_u16() {
-            401 => EmbeddingError::AuthenticationFailed(body.to_string()),
-            429 => EmbeddingError::RateLimited { retry_after_ms: None },
-            _ => EmbeddingError::ProviderError {
-                provider: "openai".to_string(),
-                message: format!("{}: {}", status, body),
-            },
-        }
-    }
+    map_embedding_error!("openai");
 }
 
 #[derive(Debug, Serialize)]
@@ -123,36 +110,16 @@ impl EmbeddingProvider for OpenAiEmbeddingProvider {
             input: OpenAiInput::Single(text),
         };
 
-        let response = self
-            .client
-            .post(OPENAI_API_URL)
-            .header("Authorization", format!("Bearer {}", self.api_key))
-            .header("Content-Type", "application/json")
-            .json(&payload)
-            .send()
-            .await
-            .map_err(|e| EmbeddingError::NetworkError(e.to_string()))?;
+        let response = embedding_post_json!(self.client, OPENAI_API_URL, self.api_key, payload)?;
 
-        if !response.status().is_success() {
-            let status = response.status();
-            let body = response.text().await.unwrap_or_default();
-            return Err(Self::map_error(status, &body));
-        }
-
-        let api_response: OpenAiResponse = response
-            .json()
-            .await
-            .map_err(|e| EmbeddingError::SerializationError(e.to_string()))?;
+        let api_response = embedding_json_response!(response, OpenAiResponse);
 
         api_response
             .data
             .into_iter()
             .next()
             .map(|e| e.embedding)
-            .ok_or_else(|| EmbeddingError::ProviderError {
-                provider: "openai".to_string(),
-                message: "No embedding in response".to_string(),
-            })
+            .ok_or_else(|| embedding_provider_error!("openai", "No embedding in response"))
     }
 
     async fn embed_batch(&self, texts: &[&str]) -> EmbeddingResult<Vec<Vec<f32>>> {
@@ -165,26 +132,9 @@ impl EmbeddingProvider for OpenAiEmbeddingProvider {
             input: OpenAiInput::Batch(texts.to_vec()),
         };
 
-        let response = self
-            .client
-            .post(OPENAI_API_URL)
-            .header("Authorization", format!("Bearer {}", self.api_key))
-            .header("Content-Type", "application/json")
-            .json(&payload)
-            .send()
-            .await
-            .map_err(|e| EmbeddingError::NetworkError(e.to_string()))?;
+        let response = embedding_post_json!(self.client, OPENAI_API_URL, self.api_key, payload)?;
 
-        if !response.status().is_success() {
-            let status = response.status();
-            let body = response.text().await.unwrap_or_default();
-            return Err(Self::map_error(status, &body));
-        }
-
-        let api_response: OpenAiResponse = response
-            .json()
-            .await
-            .map_err(|e| EmbeddingError::SerializationError(e.to_string()))?;
+        let api_response = embedding_json_response!(response, OpenAiResponse);
 
         // Sort by index to maintain order
         let mut data = api_response.data;
@@ -199,35 +149,15 @@ impl EmbeddingProvider for OpenAiEmbeddingProvider {
             input: OpenAiInput::Single(text),
         };
 
-        let response = self
-            .client
-            .post(OPENAI_API_URL)
-            .header("Authorization", format!("Bearer {}", self.api_key))
-            .header("Content-Type", "application/json")
-            .json(&payload)
-            .send()
-            .await
-            .map_err(|e| EmbeddingError::NetworkError(e.to_string()))?;
+        let response = embedding_post_json!(self.client, OPENAI_API_URL, self.api_key, payload)?;
 
-        if !response.status().is_success() {
-            let status = response.status();
-            let body = response.text().await.unwrap_or_default();
-            return Err(Self::map_error(status, &body));
-        }
-
-        let api_response: OpenAiResponse = response
-            .json()
-            .await
-            .map_err(|e| EmbeddingError::SerializationError(e.to_string()))?;
+        let api_response = embedding_json_response!(response, OpenAiResponse);
 
         let embedding = api_response
             .data
             .into_iter()
             .next()
-            .ok_or_else(|| EmbeddingError::ProviderError {
-                provider: "openai".to_string(),
-                message: "No embedding in response".to_string(),
-            })?;
+            .ok_or_else(|| embedding_provider_error!("openai", "No embedding in response"))?;
 
         Ok(EmbeddingResponse {
             embeddings: vec![Embedding {

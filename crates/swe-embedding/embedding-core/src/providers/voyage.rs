@@ -3,7 +3,9 @@
 use std::any::Any;
 use async_trait::async_trait;
 use embedding_spi::{
-    Embedding, EmbeddingError, EmbeddingProvider, EmbeddingResponse, EmbeddingResult, EmbeddingUsage,
+    embedding_from_env, embedding_json_response, embedding_post_json, embedding_provider_error,
+    map_embedding_error, Embedding, EmbeddingProvider, EmbeddingResponse, EmbeddingResult,
+    EmbeddingUsage,
 };
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
@@ -37,13 +39,7 @@ impl VoyageEmbeddingProvider {
         }
     }
 
-    /// Create from environment variable VOYAGE_API_KEY
-    pub fn from_env() -> EmbeddingResult<Self> {
-        let api_key = std::env::var("VOYAGE_API_KEY").map_err(|_| {
-            EmbeddingError::AuthenticationFailed("VOYAGE_API_KEY not set".to_string())
-        })?;
-        Ok(Self::new(api_key))
-    }
+    embedding_from_env!("VOYAGE_API_KEY");
 
     /// Create from env with specific model
     pub fn from_env_with_model(model: &str) -> EmbeddingResult<Self> {
@@ -56,16 +52,7 @@ impl VoyageEmbeddingProvider {
         Ok(provider)
     }
 
-    fn map_error(status: reqwest::StatusCode, body: &str) -> EmbeddingError {
-        match status.as_u16() {
-            401 => EmbeddingError::AuthenticationFailed(body.to_string()),
-            429 => EmbeddingError::RateLimited { retry_after_ms: None },
-            _ => EmbeddingError::ProviderError {
-                provider: "voyage".to_string(),
-                message: format!("{}: {}", status, body),
-            },
-        }
-    }
+    map_embedding_error!("voyage");
 }
 
 #[derive(Debug, Serialize)]
@@ -115,36 +102,16 @@ impl EmbeddingProvider for VoyageEmbeddingProvider {
             input: vec![text],
         };
 
-        let response = self
-            .client
-            .post(VOYAGE_API_URL)
-            .header("Authorization", format!("Bearer {}", self.api_key))
-            .header("Content-Type", "application/json")
-            .json(&payload)
-            .send()
-            .await
-            .map_err(|e| EmbeddingError::NetworkError(e.to_string()))?;
+        let response = embedding_post_json!(self.client, VOYAGE_API_URL, self.api_key, payload)?;
 
-        if !response.status().is_success() {
-            let status = response.status();
-            let body = response.text().await.unwrap_or_default();
-            return Err(Self::map_error(status, &body));
-        }
-
-        let api_response: VoyageResponse = response
-            .json()
-            .await
-            .map_err(|e| EmbeddingError::SerializationError(e.to_string()))?;
+        let api_response = embedding_json_response!(response, VoyageResponse);
 
         api_response
             .data
             .into_iter()
             .next()
             .map(|e| e.embedding)
-            .ok_or_else(|| EmbeddingError::ProviderError {
-                provider: "voyage".to_string(),
-                message: "No embedding in response".to_string(),
-            })
+            .ok_or_else(|| embedding_provider_error!("voyage", "No embedding in response"))
     }
 
     async fn embed_batch(&self, texts: &[&str]) -> EmbeddingResult<Vec<Vec<f32>>> {
@@ -157,26 +124,9 @@ impl EmbeddingProvider for VoyageEmbeddingProvider {
             input: texts.to_vec(),
         };
 
-        let response = self
-            .client
-            .post(VOYAGE_API_URL)
-            .header("Authorization", format!("Bearer {}", self.api_key))
-            .header("Content-Type", "application/json")
-            .json(&payload)
-            .send()
-            .await
-            .map_err(|e| EmbeddingError::NetworkError(e.to_string()))?;
+        let response = embedding_post_json!(self.client, VOYAGE_API_URL, self.api_key, payload)?;
 
-        if !response.status().is_success() {
-            let status = response.status();
-            let body = response.text().await.unwrap_or_default();
-            return Err(Self::map_error(status, &body));
-        }
-
-        let api_response: VoyageResponse = response
-            .json()
-            .await
-            .map_err(|e| EmbeddingError::SerializationError(e.to_string()))?;
+        let api_response = embedding_json_response!(response, VoyageResponse);
 
         let mut data = api_response.data;
         data.sort_by_key(|e| e.index);
@@ -190,35 +140,15 @@ impl EmbeddingProvider for VoyageEmbeddingProvider {
             input: vec![text],
         };
 
-        let response = self
-            .client
-            .post(VOYAGE_API_URL)
-            .header("Authorization", format!("Bearer {}", self.api_key))
-            .header("Content-Type", "application/json")
-            .json(&payload)
-            .send()
-            .await
-            .map_err(|e| EmbeddingError::NetworkError(e.to_string()))?;
+        let response = embedding_post_json!(self.client, VOYAGE_API_URL, self.api_key, payload)?;
 
-        if !response.status().is_success() {
-            let status = response.status();
-            let body = response.text().await.unwrap_or_default();
-            return Err(Self::map_error(status, &body));
-        }
-
-        let api_response: VoyageResponse = response
-            .json()
-            .await
-            .map_err(|e| EmbeddingError::SerializationError(e.to_string()))?;
+        let api_response = embedding_json_response!(response, VoyageResponse);
 
         let embedding = api_response
             .data
             .into_iter()
             .next()
-            .ok_or_else(|| EmbeddingError::ProviderError {
-                provider: "voyage".to_string(),
-                message: "No embedding in response".to_string(),
-            })?;
+            .ok_or_else(|| embedding_provider_error!("voyage", "No embedding in response"))?;
 
         Ok(EmbeddingResponse {
             embeddings: vec![Embedding {
