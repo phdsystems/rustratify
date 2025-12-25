@@ -618,6 +618,7 @@ terminal-common/
 
 - [ADR-002: SEA vs Rustboot Separation](./002-sea-vs-rustboot-separation.md)
 - [Common/Utils Antipattern Research](../../0-ideation/research/papers/common-utils-antipattern.md)
+- [SEA Architecture Evolution Paper](../../0-ideation/research/papers/sea-architecture-evolution.md)
 - [Architecture Guide](../architecture.md)
 
 ## Revision History

@@ -31,6 +31,34 @@ Examines why "common" and "utils" module names are considered antipatterns by ap
 
 ---
 
+### [SEA Architecture Evolution: From 5-Layer to 4-Layer Pattern](./sea-architecture-evolution.md)
+**Date**: 2025-12-25
+**Status**: Proposed
+**Evidence Level**: Mixed (established principles + practical implementation)
+
+Proposes eliminating the L1 "Common" layer from the SEA pattern, resulting in an improved 4-layer architecture (SPI/API/Core/Facade).
+
+**Evidence Classification**:
+- ✅ **Research-backed**: Cohesion/coupling (Parnas, Constantine & Yourdon), SRP (Martin), DDD (Evans)
+- 🔷 **Practical evidence**: Migration of 14 modules with zero consumer code changes
+- 🔸 **Logical inference**: Applying established principles to the Common layer
+
+**Key Findings**:
+- L1 Common functions as a "decision-avoidance layer" rather than a foundation
+- All Common layer contents have natural semantic homes in SPI or API
+- The 4-layer pattern maintains all benefits while eliminating the antipattern
+- Migration reduces crate count (70 → 56) with no API changes
+
+**Recommendations**:
+- Adopt 4-layer SEA pattern as standard architecture
+- Define types in SPI (provider-facing) or API (consumer-facing)
+- Use two-step decision framework: type kind + layer ownership
+- Re-export shared types from SPI through API
+
+**Applies to**: SEA pattern design, new module architecture, migration strategy
+
+---
+
 ## Guidelines for Adding Papers
 
 When adding new research papers to this directory:
@@ -63,9 +91,14 @@ When adding new research papers to this directory:
 
 ### Architecture & Design
 - [The Common/Utils Antipattern](./common-utils-antipattern.md)
+- [SEA Architecture Evolution](./sea-architecture-evolution.md)
 
 ### Code Organization
 - [The Common/Utils Antipattern](./common-utils-antipattern.md)
+- [SEA Architecture Evolution](./sea-architecture-evolution.md)
+
+### SEA Pattern
+- [SEA Architecture Evolution](./sea-architecture-evolution.md)
 
 ### Domain-Driven Design
 - [The Common/Utils Antipattern](./common-utils-antipattern.md)
