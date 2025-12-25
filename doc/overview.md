@@ -8,6 +8,38 @@
 
 > **Note:** Rustratify defines *structure*, not infrastructure. All cross-cutting concerns (validation, caching, DI, resilience) are delegated to Rustboot.
 
+## The Infrastructure Rule
+
+**Rustratify MUST NOT contain infrastructure code.** This is a core architectural principle.
+
+### What Rustratify Provides (Architecture)
+- `Provider` trait - Extension point pattern
+- `Registry<P>` - Provider management pattern
+- Error type definitions - Domain error modeling
+- Stream type re-exports - From rustboot-streams
+
+### What Rustratify MUST NOT Contain (Infrastructure)
+| Concern | Delegate To |
+|---------|-------------|
+| Logging/Tracing | `rustboot-observability` |
+| Metrics | `rustboot-observability` |
+| Timeouts/Retries | `rustboot-resilience` |
+| Circuit breakers | `rustboot-resilience` |
+| Caching | `rustboot-cache` |
+| Validation | `rustboot-validation` |
+| Error conversion (`From` impls) | `rustboot-error` or app code |
+| File I/O utilities | `rustboot-fileio` or `tempfile` |
+| HTTP/Networking | `rustboot-http` |
+| Serialization logic | `rustboot-serialization` |
+| Dependency injection | `rustboot-di` |
+
+### Why This Matters
+
+1. **Single Responsibility**: Rustratify's job is architectural patterns, not utilities
+2. **No Duplication**: Infrastructure exists once in Rustboot, used everywhere
+3. **Clear Boundaries**: Easy to audit what belongs where
+4. **Testability**: Architecture can be tested without infrastructure mocks
+
 ## What is SEA?
 
 SEA is a 4-layer architectural pattern that provides:

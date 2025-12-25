@@ -4,7 +4,47 @@ This document describes the Stratified Encapsulation Architecture (SEA) as imple
 
 ## Overview
 
-Rustratify is a **framework** that provides SEA primitives for building modular Rust applications. It demonstrates the 5-layer SEA pattern and provides reusable components (Registry, Provider trait, stream utilities) for building SEA-compliant modules.
+Rustratify is a **framework** that provides SEA primitives for building modular Rust applications. It demonstrates the 4-layer SEA pattern and provides reusable components (Registry, Provider trait, stream utilities) for building SEA-compliant modules.
+
+---
+
+## The Infrastructure Rule
+
+> **Rustratify defines STRUCTURE, not infrastructure.**
+
+This is the most important architectural principle. Rustratify provides architectural patterns only. All cross-cutting infrastructure concerns MUST be delegated to Rustboot.
+
+### Rustratify Contains (Architecture Only)
+
+| Component | Purpose | Layer |
+|-----------|---------|-------|
+| `Provider` trait | Extension point pattern | SPI |
+| `AsyncProvider` trait | Async extension pattern | SPI |
+| `Registry<P>` | Provider management | Core |
+| Error enums | Domain error modeling | Core |
+| Stream re-exports | From rustboot-streams | Core |
+
+### Rustratify MUST NOT Contain
+
+| Violation | Correct Location | Reason |
+|-----------|------------------|--------|
+| `#[instrument]`, `tracing::*` | rustboot-observability | Observability is infrastructure |
+| `tokio::time::timeout()` | rustboot-resilience | Resilience is infrastructure |
+| Retry/circuit breaker logic | rustboot-resilience | Resilience is infrastructure |
+| `From<io::Error>` impls | Application code | Error conversion is infrastructure |
+| Cache implementations | rustboot-cache | Caching is infrastructure |
+| Validation decorators | rustboot-validation | Validation is infrastructure |
+| File I/O helpers | rustboot-fileio | I/O is infrastructure |
+| HTTP utilities | rustboot-http | Networking is infrastructure |
+
+### How to Check Compliance
+
+Ask: "Is this code about *how to structure* a module, or *how to do something*?"
+
+- **Structure** (Rustratify): Provider trait, Registry, layer patterns
+- **Doing** (Rustboot): Logging, retrying, caching, validating, file handling
+
+---
 
 ## SEA Specializations vs Rustboot Utilities
 
@@ -28,7 +68,7 @@ Is it a domain-specific service?
 ```
 
 ### SEA Specializations (swe-*)
-Domain-specific services that implement the full 5-layer SEA pattern:
+Domain-specific services that implement the full 4-layer SEA pattern:
 - `swe-llm/` - LLM operations and memory management
 - `swe-docscan/` - Document scanning and compliance checking
 - `swe-terminal/` - Terminal emulation and interaction
@@ -47,42 +87,28 @@ Foundational utilities usable across any Rust project:
 
 ```
 rustratify/src/
-├── common/           # L1: Foundation
-│   ├── mod.rs        
-│   ├── error.rs      # Error types
-│   └── config.rs     # Config trait definitions
-├── spi/              # L2: Service Provider Interface
+├── spi/              # L1: Service Provider Interface (Foundation)
 │   ├── mod.rs
-│   └── provider.rs   # Provider trait (extension point)
-├── api/              # L3: API Contracts
-│   └── mod.rs        # Trait contracts (currently has Example trait)
-├── core/             # L4: Implementation
+│   ├── provider.rs   # Provider trait (extension point)
+│   └── async_provider.rs  # AsyncProvider trait
+├── api/              # L2: API Contracts
+│   └── mod.rs        # Service trait contracts
+├── core/             # L3: Implementation
 │   ├── mod.rs
-│   ├── config.rs     # DefaultConfig implementation
+│   ├── error/        # Error type definitions
 │   ├── registry.rs   # Registry implementation
-│   └── stream.rs     # Stream utilities
-└── lib.rs            # L5: Facade (re-exports)
+│   └── stream.rs     # Stream re-exports from rustboot
+└── lib.rs            # L4: Facade (re-exports)
 ```
 
 ## Layer Semantics
 
-### L1: Common (Foundation)
-**Purpose**: Shared foundation types  
-**Contains**: Error types, config trait definitions  
-**Dependencies**: External crates only  
-**Visibility**: `pub` via facade  
-
-**Key Types**:
-- `RustratifyError`, `ProviderError`, `RegistryError`
-- `Config`, `FileConfig`, `MergeableConfig` traits
-
-### L2: SPI (Service Provider Interface)
-**Purpose**: Extension points for external implementations
+### L1: SPI (Service Provider Interface + Foundation)
+**Purpose**: Extension points AND shared foundation types
 **Key Principle**: **Extensibility through SPI**
-**Contains**: Provider trait
-**Dependencies**: L1 (common)
+**Contains**: Provider traits, shared types, error definitions
+**Dependencies**: External crates only
 **Visibility**: `pub` via facade
-**Optional**: Not all modules need SPI
 
 **What is Extensibility through SPI?**
 SPI allows **multiple implementations** of the same interface, enabling:
@@ -91,19 +117,20 @@ SPI allows **multiple implementations** of the same interface, enabling:
 - Plugin systems without modifying core code
 
 **Who implements**: System extenders, third parties
-**Who uses**: Core layer (L4)
+**Who uses**: Core layer (L3)
 
 **Key Types**:
-- `Provider` trait - Allows external code to extend framework
-- `ProviderExt` - Extension methods for providers
+- `Provider` trait - Sync extension point
+- `AsyncProvider` trait - Async extension point
+- `ProviderError`, `RegistryError` - Domain errors (types only, no conversion logic)
 
 **Example**: `trait SecretProvider` with implementations for Env, AWS, Vault, etc.
 
-### L3: API (Consumer Contracts)
+### L2: API (Consumer Contracts)
 **Purpose**: Trait contracts that Core implements
 **Key Principle**: **Abstraction through API**
 **Contains**: ONLY trait definitions
-**Dependencies**: L1 (common)
+**Dependencies**: L1 (SPI)
 **Visibility**: `pub` via facade
 
 **What is Abstraction through API?**
@@ -117,7 +144,7 @@ API provides a **clean, stable interface** for consumers, enabling:
 **Who uses**: Application code, end users
 
 **Important**: This layer contains contracts, NOT implementations.
-Concrete types, structs, and functions belong in Core (L4).
+Concrete types, structs, and functions belong in Core (L3).
 
 **Example**: `trait SecretService` providing async operations that delegate to multiple `SecretProvider` implementations
 
@@ -128,7 +155,7 @@ pub trait Executor {
     fn execute(&self) -> Result<Output>;
 }
 
-// In core/executor.rs  
+// In core/executor.rs
 pub struct DefaultExecutor { ... }
 impl Executor for DefaultExecutor { ... }
 
@@ -136,35 +163,35 @@ impl Executor for DefaultExecutor { ... }
 pub use core::DefaultExecutor;
 ```
 
-### L4: Core (Implementation)
-**Purpose**: ALL concrete implementations  
-**Contains**: Registry, DefaultConfig, stream utilities  
-**Dependencies**: L1, L2, L3  
-**Visibility**: `pub` (for facade re-export) but NOT directly exposed  
+### L3: Core (Implementation)
+**Purpose**: ALL concrete implementations
+**Contains**: Registry, stream re-exports (from rustboot-streams)
+**Dependencies**: L1, L2
+**Visibility**: `pub` (for facade re-export) but NOT directly exposed
 
 **Key Types**:
 - `Registry<P>` - Provider registry with type safety
-- `DefaultConfig` - Default configuration implementation
-- `EventStream<T>`, `EventSender<T>`, `create_stream()`
+- `EventStream<T>`, `EventSender<T>`, `create_stream()` - Re-exported from rustboot-streams
 
 **Critical**: Consumers NEVER import from `core` directly.
 All access is through the facade (lib.rs).
 
-### L5: Facade (Public API)
-**Purpose**: Single entry point for consumers  
-**Implementation**: lib.rs  
-**Contains**: Re-exports from core  
-**Dependencies**: L4 (transitively all)  
+**Infrastructure Note**: Core contains NO infrastructure code. No tracing, no timeouts, no caching. Only architectural patterns.
+
+### L4: Facade (Public API)
+**Purpose**: Single entry point for consumers
+**Implementation**: lib.rs
+**Contains**: Re-exports from core
+**Dependencies**: L3 (transitively all)  
 
 ## Dependency Rules
 
 | Layer | Depends On | Exports To |
 |-------|------------|------------|
-| L1 Common | External only | All |
-| L2 SPI | L1 | All |
-| L3 API | L1 | L4, L5 |
-| L4 Core | L1, L2, L3 | L5 only |
-| L5 Facade | L4 | **Consumers** |
+| L1 SPI | External only | All |
+| L2 API | L1 | L3, L4 |
+| L3 Core | L1, L2 | L4 only |
+| L4 Facade | L3 | **Consumers** |
 
 **Enforcement**: Rust's module system enforces these rules.
 Core is `pub` but not included in facade's module tree directly.
@@ -173,12 +200,12 @@ Core is `pub` but not included in facade's module tree directly.
 
 Understanding the distinction between SPI and API is critical to SEA architecture:
 
-| Aspect | SPI (L2) | API (L3) |
+| Aspect | SPI (L1) | API (L2) |
 |--------|----------|----------|
 | **Purpose** | Extensibility | Abstraction |
 | **Implementations** | Many (Env, AWS, Vault) | One (Service impl) |
 | **Who implements** | System extenders, third parties | Core developers |
-| **Who uses** | Core layer (L4) | Application code |
+| **Who uses** | Core layer (L3) | Application code |
 | **Goal** | Add new backends | Clean consumer interface |
 | **Pattern** | Many-to-one (many providers → one core) | One-to-many (one service → many consumers) |
 | **Typical style** | Synchronous, low-level | Asynchronous, high-level |
