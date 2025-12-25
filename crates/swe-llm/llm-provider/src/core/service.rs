@@ -4,6 +4,7 @@ use crate::api::{CompletionStream, LlmService};
 use crate::spi::{CompletionRequest, CompletionResponse, LlmError, LlmResult, ModelInfo};
 use crate::spi::AsyncLlmProvider;
 use rustboot_macros::retry;
+use rustboot_resilience::RetryConfig;
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::RwLock;
@@ -16,8 +17,8 @@ pub struct DefaultLlmService {
     providers: RwLock<HashMap<String, Arc<dyn AsyncLlmProvider>>>,
     /// Map of model ID to provider name
     model_to_provider: RwLock<HashMap<String, String>>,
-    /// Maximum number of retries for retryable errors
-    max_retries: usize,
+    /// Retry configuration for failed requests
+    retry_config: RetryConfig,
 }
 
 impl DefaultLlmService {
@@ -26,14 +27,19 @@ impl DefaultLlmService {
         Self {
             providers: RwLock::new(HashMap::new()),
             model_to_provider: RwLock::new(HashMap::new()),
-            max_retries: 3,
+            retry_config: RetryConfig::default(),
         }
     }
 
-    /// Set the maximum number of retries for retryable errors
-    pub fn with_max_retries(mut self, max_retries: usize) -> Self {
-        self.max_retries = max_retries;
+    /// Set the retry configuration
+    pub fn with_retry_config(mut self, config: RetryConfig) -> Self {
+        self.retry_config = config;
         self
+    }
+
+    /// Get reference to the retry configuration
+    pub fn retry_config(&self) -> &RetryConfig {
+        &self.retry_config
     }
 
     /// Register a provider and map its models
@@ -106,7 +112,7 @@ impl LlmService for DefaultLlmService {
     async fn complete(&self, request: CompletionRequest) -> LlmResult<CompletionResponse> {
         debug!("Completing request for model: {}", request.model);
         let provider = self.find_provider(&request.model).await?;
-        Self::complete_with_retry(provider, request, self.max_retries).await
+        Self::complete_with_retry(provider, request, &self.retry_config).await
     }
 
     async fn complete_stream(&self, request: CompletionRequest) -> LlmResult<CompletionStream> {
@@ -167,11 +173,11 @@ impl LlmService for DefaultLlmService {
 }
 
 impl DefaultLlmService {
-    #[retry(max_attempts_param = "max_retries", delay = 100, max_delay = 10000, retryable = true, name = "llm.complete")]
+    #[retry(config_param = "config", retryable = true, name = "llm.complete")]
     async fn complete_with_retry(
         provider: Arc<dyn AsyncLlmProvider>,
         request: CompletionRequest,
-        max_retries: usize,
+        config: &RetryConfig,
     ) -> LlmResult<CompletionResponse> {
         provider.complete(&request).await
     }
