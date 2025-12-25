@@ -10,11 +10,15 @@ embedding-spi = { path = "../embedding-spi" }
 embedding-api = { path = "../embedding-api" }
 
 async-trait = "0.1"
-tokio = { version = "1.0", features = ["sync"] }
+tokio = { version = "1.0", features = ["sync", "time"] }
 reqwest = { version = "0.12", features = ["json"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 tracing = "0.1"
+
+# Rustboot infrastructure
+rustboot-error = { path = "../../../../rustboot/crates/rustboot-error" }
+rustboot-resilience = { package = "dev-engineeringlabs-rustboot-resilience", path = "../../../../rustboot/crates/rustboot-resilience" }
 
 [features]
 default = ["openai", "voyage", "cohere"]
