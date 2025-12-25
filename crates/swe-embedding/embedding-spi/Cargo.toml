@@ -11,3 +11,6 @@ serde_json = "1.0"
 serde_yaml = "0.9"
 thiserror = "2.0"
 async-trait = "0.1"
+
+# Rustboot infrastructure
+rustboot-error = { path = "../../../../rustboot/crates/rustboot-error" }

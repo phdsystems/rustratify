@@ -27,6 +27,9 @@ reqwest = { version = "0.12", features = ["json", "stream"] }
 # Logging
 tracing = "0.1"
 
+# Rustboot infrastructure
+rustboot-error = { path = "../../../../rustboot/crates/rustboot-error" }
+
 # Optional: secrets integration
 swe-secrets = { path = "../../swe-secrets/swe-secrets", optional = true }
 

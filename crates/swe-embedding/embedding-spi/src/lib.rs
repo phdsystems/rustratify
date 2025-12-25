@@ -18,3 +18,6 @@ pub use errors::*;
 pub use keys::ALL_KEYS;
 pub use models::*;
 pub use traits::*;
+
+// Re-export RetryableError trait from rustboot-error
+pub use rustboot_error::RetryableError;

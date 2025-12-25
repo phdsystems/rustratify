@@ -1,5 +1,6 @@
 //! Embedding error types
 
+use rustboot_error::RetryableError;
 use thiserror::Error;
 
 /// Result type for embedding operations
@@ -66,9 +67,8 @@ pub enum EmbeddingError {
     SerializationError(String),
 }
 
-impl EmbeddingError {
-    /// Check if the error is retryable
-    pub fn is_retryable(&self) -> bool {
+impl RetryableError for EmbeddingError {
+    fn is_retryable(&self) -> bool {
         matches!(
             self,
             EmbeddingError::RateLimited { .. }
@@ -77,8 +77,7 @@ impl EmbeddingError {
         )
     }
 
-    /// Get the suggested retry delay in milliseconds, if applicable
-    pub fn retry_after_ms(&self) -> Option<u64> {
+    fn retry_after_ms(&self) -> Option<u64> {
         match self {
             EmbeddingError::RateLimited { retry_after_ms } => *retry_after_ms,
             EmbeddingError::NetworkError(_) => Some(1000), // 1 second default
