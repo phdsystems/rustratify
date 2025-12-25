@@ -8,8 +8,6 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use tracing::{debug, instrument, warn};
-
 use crate::core::error::{RegistryError, RegistryResult};
 use crate::spi::Provider;
 
@@ -59,15 +57,8 @@ impl<P: Provider + ?Sized> Registry<P> {
     ///
     /// The provider is registered under its name. If a provider with the same
     /// name already exists, it will be replaced.
-    #[instrument(skip(self, provider), fields(provider_name = provider.name()))]
     pub fn register(&mut self, provider: Box<P>) {
         let name = provider.name().to_string();
-
-        if self.providers.contains_key(&name) {
-            warn!(provider_name = %name, "Replacing existing provider");
-        } else {
-            debug!(provider_name = %name, "Registering new provider");
-        }
 
         if !self.providers.contains_key(&name) {
             self.ordered.push(name.clone());
@@ -107,21 +98,12 @@ impl<P: Provider + ?Sized> Registry<P> {
     /// Returns the first provider that returns `true` for `supports(key)`.
     /// Providers are checked in registration order.
     #[must_use = "provider lookup may return None"]
-    #[instrument(skip(self))]
     pub fn find(&self, key: &str) -> Option<&P> {
-        let result = self
-            .ordered
+        self.ordered
             .iter()
             .filter_map(|name| self.providers.get(name))
             .find(|p| p.supports(key))
-            .map(|p| p.as_ref());
-
-        match &result {
-            Some(p) => debug!(provider_name = %p.name(), key = %key, "Found matching provider"),
-            None => debug!(key = %key, "No matching provider found"),
-        }
-
-        result
+            .map(|p| p.as_ref())
     }
 
     /// Find a provider that supports the given path.

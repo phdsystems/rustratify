@@ -211,31 +211,8 @@ async fn test_async_provider_as_any() {
 // AsyncProviderExt Tests
 // =============================================================================
 
-#[tokio::test]
-async fn test_process_with_timeout_success() {
-    let provider = SimpleAsyncProvider::new("fast").with_delay(10);
-
-    let result = provider
-        .process_with_timeout("input", Duration::from_millis(1000))
-        .await;
-
-    assert!(result.is_ok());
-}
-
-#[tokio::test]
-async fn test_process_with_timeout_failure() {
-    let provider = SimpleAsyncProvider::new("slow").with_delay(500);
-
-    let result = provider
-        .process_with_timeout("input", Duration::from_millis(50))
-        .await;
-
-    assert!(result.is_err());
-    match result.unwrap_err() {
-        ProviderError::Timeout(ms) => assert!(ms >= 50),
-        other => panic!("Expected Timeout error, got: {:?}", other),
-    }
-}
+// Note: Timeout/resilience patterns should be provided by rustboot-resilience.
+// Tests for process_with_timeout have been removed.
 
 #[tokio::test]
 async fn test_try_process_success() {
@@ -289,15 +266,6 @@ async fn test_async_provider_error_propagation() {
         }
         other => panic!("Expected ExecutionFailed, got: {:?}", other),
     }
-}
-
-#[tokio::test]
-async fn test_timeout_error_message() {
-    let error = ProviderError::Timeout(1000);
-    let msg = format!("{}", error);
-
-    assert!(msg.contains("1000"));
-    assert!(msg.contains("timed out"));
 }
 
 // =============================================================================

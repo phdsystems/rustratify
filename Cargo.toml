@@ -24,10 +24,8 @@ tokio = { version = "1.0", features = ["sync"] }
 # Error handling
 thiserror = "1.0"
 
-# Observability
-tracing = "0.1"
-uuid = { version = "1.0", features = ["v4"] }
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+# Note: Observability (tracing) should be provided by rustboot-observability
+# Note: UUID generation should be provided by rustboot-uuid
 
 # Serialization (for provider implementations)
 serde = { version = "1.0", features = ["derive"] }

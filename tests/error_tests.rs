@@ -66,15 +66,6 @@ fn test_provider_error_io_error() {
 }
 
 #[test]
-fn test_provider_error_timeout() {
-    let error = ProviderError::Timeout(5000);
-
-    let msg = format!("{}", error);
-    assert!(msg.contains("5000"));
-    assert!(msg.contains("timed out") || msg.contains("timeout") || msg.contains("Timeout"));
-}
-
-#[test]
 fn test_provider_error_cancelled() {
     let error = ProviderError::Cancelled;
 
@@ -95,49 +86,14 @@ fn test_provider_error_clone() {
 
 #[test]
 fn test_provider_error_debug() {
-    let error = ProviderError::Timeout(1000);
+    let error = ProviderError::Cancelled;
     let debug_str = format!("{:?}", error);
 
-    assert!(debug_str.contains("Timeout"));
-    assert!(debug_str.contains("1000"));
+    assert!(debug_str.contains("Cancelled"));
 }
 
-// =============================================================================
-// ProviderError Conversions
-// =============================================================================
-
-#[test]
-fn test_provider_error_from_io_error() {
-    let io_error = std::io::Error::new(std::io::ErrorKind::NotFound, "file not found");
-    let provider_error: ProviderError = io_error.into();
-
-    match provider_error {
-        ProviderError::IoError(msg) => assert!(msg.contains("file not found")),
-        other => panic!("Expected IoError, got: {:?}", other),
-    }
-}
-
-#[test]
-fn test_provider_error_from_string() {
-    let error_msg = "something went wrong".to_string();
-    let provider_error: ProviderError = error_msg.into();
-
-    match provider_error {
-        ProviderError::ExecutionFailed(msg) => assert!(msg.contains("something went wrong")),
-        other => panic!("Expected ExecutionFailed, got: {:?}", other),
-    }
-}
-
-#[test]
-fn test_provider_error_from_str() {
-    let error_msg = "static error message";
-    let provider_error: ProviderError = error_msg.into();
-
-    match provider_error {
-        ProviderError::ExecutionFailed(msg) => assert!(msg.contains("static error message")),
-        other => panic!("Expected ExecutionFailed, got: {:?}", other),
-    }
-}
+// Note: Error conversion utilities (From impls) should be provided by
+// rustboot-error or application code. Rustratify only defines error types.
 
 // =============================================================================
 // RegistryError Tests
@@ -200,7 +156,7 @@ fn test_registry_error_debug() {
 
 #[test]
 fn test_rustratify_error_from_provider_error() {
-    let provider_error = ProviderError::Timeout(1000);
+    let provider_error = ProviderError::Cancelled;
     let error: RustratifyError = provider_error.into();
 
     let msg = format!("{}", error);
@@ -314,16 +270,16 @@ fn test_rustratify_result_err() {
 #[test]
 fn test_provider_error_pattern_matching() {
     let errors = vec![
-        ProviderError::Timeout(100),
         ProviderError::Cancelled,
         ProviderError::ExecutionFailed("fail".to_string()),
+        ProviderError::IoError("io fail".to_string()),
     ];
 
     for error in errors {
         match &error {
-            ProviderError::Timeout(ms) => assert_eq!(*ms, 100),
             ProviderError::Cancelled => {}
             ProviderError::ExecutionFailed(msg) => assert_eq!(msg, "fail"),
+            ProviderError::IoError(msg) => assert_eq!(msg, "io fail"),
             _ => {}
         }
     }

@@ -2,7 +2,7 @@
 //!
 //! Async version of the Provider trait for I/O-bound operations.
 
-use crate::core::error::{ProviderError, ProviderResult};
+use crate::core::error::ProviderResult;
 use async_trait::async_trait;
 use std::any::Any;
 
@@ -40,19 +40,10 @@ pub trait AsyncProvider: Send + Sync {
 }
 
 /// Extension methods for AsyncProvider.
+///
+/// Note: For timeout/resilience patterns, use `rustboot-resilience`.
 #[async_trait]
 pub trait AsyncProviderExt: AsyncProvider {
-    /// Process with a timeout.
-    async fn process_with_timeout(
-        &self,
-        input: &str,
-        timeout: std::time::Duration,
-    ) -> ProviderResult<String> {
-        tokio::time::timeout(timeout, self.process(input))
-            .await
-            .map_err(|_| ProviderError::Timeout(timeout.as_millis() as u64))?
-    }
-
     /// Try to process, returning None on error instead of Err.
     async fn try_process(&self, input: &str) -> Option<String> {
         self.process(input).await.ok()
@@ -129,14 +120,13 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_async_provider_with_timeout() {
+    async fn test_try_process() {
         let provider = TestAsyncProvider {
             name: "test".to_string(),
         };
 
-        let result = provider
-            .process_with_timeout("input", std::time::Duration::from_secs(1))
-            .await;
-        assert!(result.is_ok());
+        let result = provider.try_process("input").await;
+        assert!(result.is_some());
+        assert_eq!(result.unwrap(), "Processed: input");
     }
 }

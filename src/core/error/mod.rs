@@ -56,10 +56,6 @@ pub enum ProviderError {
     #[error("IO error: {0}")]
     IoError(String),
 
-    /// Timeout during provider operation
-    #[error("Operation timed out after {0}ms")]
-    Timeout(u64),
-
     /// Provider was cancelled
     #[error("Operation was cancelled")]
     Cancelled,
@@ -86,23 +82,8 @@ pub enum RegistryError {
     InvalidName(String),
 }
 
-impl From<std::io::Error> for ProviderError {
-    fn from(err: std::io::Error) -> Self {
-        ProviderError::IoError(err.to_string())
-    }
-}
-
-impl From<String> for ProviderError {
-    fn from(msg: String) -> Self {
-        ProviderError::ExecutionFailed(msg)
-    }
-}
-
-impl From<&str> for ProviderError {
-    fn from(msg: &str) -> Self {
-        ProviderError::ExecutionFailed(msg.to_string())
-    }
-}
+// Note: Error conversion utilities should be provided by rustboot-error or application code.
+// Rustratify only defines error types, not conversion infrastructure.
 
 /// Result type alias for provider operations.
 pub type ProviderResult<T> = Result<T, ProviderError>;
