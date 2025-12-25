@@ -33,8 +33,8 @@
 use rustboot_macros::retry;
 use rustboot_resilience::RetryConfig;
 use secrets_spi::{
-    CrudOperation, Secret, SecretKey, SecretSource, SecretValue, SecretWriteResult, SecretsError,
-    SecretsResult, SecretProvider,
+    block_on_async, impl_key_tracking, CrudOperation, Secret, SecretKey, SecretSource,
+    SecretValue, SecretWriteResult, SecretsError, SecretsResult, SecretProvider,
 };
 use std::collections::HashMap;
 use std::sync::RwLock;
@@ -107,34 +107,18 @@ impl VaultProviderBuilder {
         Self::default()
     }
 
-    /// Set the Vault server address
-    pub fn address(mut self, address: impl Into<String>) -> Self {
-        self.address = Some(address.into());
-        self
-    }
-
-    /// Set the authentication token
-    pub fn token(mut self, token: impl Into<String>) -> Self {
-        self.token = Some(token.into());
-        self
-    }
-
-    /// Set the KV2 mount path (default: "secret")
-    pub fn mount(mut self, mount: impl Into<String>) -> Self {
-        self.mount = Some(mount.into());
-        self
-    }
-
-    /// Set the path prefix for secrets (default: "swe-studio")
-    pub fn path_prefix(mut self, prefix: impl Into<String>) -> Self {
-        self.path_prefix = Some(prefix.into());
-        self
-    }
-
-    /// Set the Vault namespace (Enterprise/HCP feature)
-    pub fn namespace(mut self, namespace: impl Into<String>) -> Self {
-        self.namespace = Some(namespace.into());
-        self
+    // Generate setter methods for Option<String> fields using the macro
+    test_utils::builder_setters! {
+        /// Set the Vault server address
+        address => address,
+        /// Set the authentication token
+        token => token,
+        /// Set the KV2 mount path (default: "secret")
+        mount => mount,
+        /// Set the path prefix for secrets (default: "swe-studio")
+        path_prefix => path_prefix,
+        /// Set the Vault namespace (Enterprise/HCP feature)
+        namespace => namespace,
     }
 
     /// Set the retry configuration for network operations
@@ -179,6 +163,9 @@ impl VaultProviderBuilder {
 }
 
 impl VaultProvider {
+    // Generate track_key and untrack_key methods
+    impl_key_tracking!(known_keys);
+
     /// Create a new builder
     pub fn builder() -> VaultProviderBuilder {
         VaultProviderBuilder::new()
@@ -223,22 +210,6 @@ impl VaultProvider {
     /// Get the full path for a secret key
     fn secret_path(&self, key: &SecretKey) -> String {
         format!("{}/{}", self.path_prefix, key.name())
-    }
-
-    /// Track a key as known (for list_keys support)
-    fn track_key(&self, key: &str) {
-        if let Ok(mut keys) = self.known_keys.write() {
-            if !keys.contains(&key.to_string()) {
-                keys.push(key.to_string());
-            }
-        }
-    }
-
-    /// Remove a key from tracking
-    fn untrack_key(&self, key: &str) {
-        if let Ok(mut keys) = self.known_keys.write() {
-            keys.retain(|k| k != key);
-        }
     }
 
     /// Check if the Vault server is accessible
@@ -341,11 +312,7 @@ impl SecretProvider for VaultProvider {
         let config = &self.retry_config;
 
         // Block on the async operation with retry
-        let result = tokio::task::block_in_place(|| {
-            tokio::runtime::Handle::current().block_on(async {
-                Self::read_with_retry(client, &mount, &path, config).await
-            })
-        });
+        let result = block_on_async!(Self::read_with_retry(client, &mount, &path, config));
 
         match result {
             Ok(data) => {
@@ -388,11 +355,7 @@ impl SecretProvider for VaultProvider {
         let config = &self.retry_config;
 
         // Block on the async operation with retry
-        let result = tokio::task::block_in_place(|| {
-            tokio::runtime::Handle::current().block_on(async {
-                Self::list_with_retry(client, &mount, &path_prefix, config).await
-            })
-        });
+        let result = block_on_async!(Self::list_with_retry(client, &mount, &path_prefix, config));
 
         match result {
             Ok(keys) => {
@@ -458,11 +421,7 @@ impl SecretProvider for VaultProvider {
         data.insert("value".to_string(), value.expose().to_string());
 
         // Block on the async operation with retry
-        let result = tokio::task::block_in_place(|| {
-            tokio::runtime::Handle::current().block_on(async {
-                Self::write_with_retry(client, &mount, &path, &data, config).await
-            })
-        });
+        let result = block_on_async!(Self::write_with_retry(client, &mount, &path, &data, config));
 
         match result {
             Ok(_) => {
@@ -498,11 +457,7 @@ impl SecretProvider for VaultProvider {
         }
 
         // Block on the async operation with retry
-        let result = tokio::task::block_in_place(|| {
-            tokio::runtime::Handle::current().block_on(async {
-                Self::delete_with_retry(client, &mount, &path, config).await
-            })
-        });
+        let result = block_on_async!(Self::delete_with_retry(client, &mount, &path, config));
 
         match result {
             Ok(_) => {

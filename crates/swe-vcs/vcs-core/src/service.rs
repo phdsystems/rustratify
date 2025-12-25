@@ -1,9 +1,8 @@
 //! Default VCS service implementation
 
 use async_trait::async_trait;
-use tokio::task;
 use vcs_api::VcsService;
-use vcs_spi::{Commit, FileDiff, VcsError, VcsProvider, VcsStatus};
+use vcs_spi::{wrap_sync_method, Commit, FileDiff, VcsError, VcsProvider, VcsStatus};
 
 /// Default VCS service implementation
 ///
@@ -24,53 +23,38 @@ impl<P: VcsProvider + 'static> DefaultVcsService<P> {
 #[async_trait]
 impl<P: VcsProvider + 'static> VcsService for DefaultVcsService<P> {
     async fn open(&mut self, path: &str) -> Result<(), VcsError> {
-        let path = path.to_string();
-        let mut provider = self.provider.lock().await;
-        task::block_in_place(|| provider.open(&path))
+        wrap_sync_method!(mut self.provider => open(path: clone))
     }
 
     async fn status(&self) -> Result<VcsStatus, VcsError> {
-        let provider = self.provider.lock().await;
-        task::block_in_place(|| provider.status())
+        wrap_sync_method!(self.provider => status())
     }
 
     async fn stage(&self, paths: &[String]) -> Result<(), VcsError> {
-        let paths = paths.to_vec();
-        let provider = self.provider.lock().await;
-        task::block_in_place(|| provider.stage(&paths))
+        wrap_sync_method!(self.provider => stage(paths: clone_vec))
     }
 
     async fn unstage(&self, paths: &[String]) -> Result<(), VcsError> {
-        let paths = paths.to_vec();
-        let provider = self.provider.lock().await;
-        task::block_in_place(|| provider.unstage(&paths))
+        wrap_sync_method!(self.provider => unstage(paths: clone_vec))
     }
 
     async fn commit(&self, message: &str) -> Result<Commit, VcsError> {
-        let message = message.to_string();
-        let provider = self.provider.lock().await;
-        task::block_in_place(|| provider.commit(&message))
+        wrap_sync_method!(self.provider => commit(message: clone))
     }
 
     async fn log(&self, limit: usize) -> Result<Vec<Commit>, VcsError> {
-        let provider = self.provider.lock().await;
-        task::block_in_place(|| provider.log(limit))
+        wrap_sync_method!(self.provider => log(limit))
     }
 
     async fn diff(&self, path: Option<&str>) -> Result<Vec<FileDiff>, VcsError> {
-        let path = path.map(|s| s.to_string());
-        let provider = self.provider.lock().await;
-        task::block_in_place(|| provider.diff(path.as_deref()))
+        wrap_sync_method!(self.provider => diff(path: clone_option))
     }
 
     async fn get_description(&self) -> Result<Option<String>, VcsError> {
-        let provider = self.provider.lock().await;
-        task::block_in_place(|| provider.get_description())
+        wrap_sync_method!(self.provider => get_description())
     }
 
     async fn set_description(&self, description: &str) -> Result<(), VcsError> {
-        let description = description.to_string();
-        let provider = self.provider.lock().await;
-        task::block_in_place(|| provider.set_description(&description))
+        wrap_sync_method!(self.provider => set_description(description: clone))
     }
 }

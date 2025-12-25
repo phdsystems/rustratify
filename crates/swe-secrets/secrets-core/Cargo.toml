@@ -6,6 +6,7 @@ edition = "2021"
 [dependencies]
 secrets-spi = { path = "../secrets-spi" }
 secrets-api = { path = "../secrets-api" }
+test-utils = { path = "../../test-utils" }
 async-trait = "0.1"
 tokio = { version = "1.0", features = ["sync", "rt", "rt-multi-thread", "time"] }
 

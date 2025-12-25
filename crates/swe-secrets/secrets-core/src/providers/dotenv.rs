@@ -5,8 +5,8 @@
 
 use super::envfile::EnvFile;
 use secrets_spi::{
-    CrudOperation, Secret, SecretKey, SecretSource, SecretValue, SecretWriteResult, SecretsError,
-    SecretsResult, SecretProvider,
+    acquire_read_lock, acquire_write_lock, CrudOperation, Secret, SecretKey, SecretSource,
+    SecretValue, SecretWriteResult, SecretsError, SecretsResult, SecretProvider,
 };
 use std::path::{Path, PathBuf};
 use std::sync::RwLock;
@@ -95,18 +95,14 @@ impl DotEnvProvider {
     /// Reload the .env file from disk
     pub fn reload(&self) -> SecretsResult<()> {
         let env_file = EnvFile::load(&self.path).map_err(SecretsError::Io)?;
-        let mut guard = self.env_file.write().map_err(|_| {
-            SecretsError::PersistenceFailed("Failed to acquire write lock".to_string())
-        })?;
+        let mut guard = acquire_write_lock!(self.env_file);
         *guard = env_file;
         Ok(())
     }
 
     /// Save the current state to disk
     fn save(&self) -> SecretsResult<()> {
-        let guard = self.env_file.read().map_err(|_| {
-            SecretsError::PersistenceFailed("Failed to acquire read lock".to_string())
-        })?;
+        let guard = acquire_read_lock!(self.env_file);
         guard.save(&self.path).map_err(|e| {
             SecretsError::PersistenceFailed(format!("Failed to save .env file: {}", e))
         })?;
@@ -139,9 +135,7 @@ impl SecretProvider for DotEnvProvider {
     }
 
     fn get(&self, key: &SecretKey) -> SecretsResult<Option<Secret>> {
-        let guard = self.env_file.read().map_err(|_| {
-            SecretsError::PersistenceFailed("Failed to acquire read lock".to_string())
-        })?;
+        let guard = acquire_read_lock!(self.env_file);
 
         match guard.get(key.name()) {
             Some(value) if !value.is_empty() => {
@@ -175,9 +169,7 @@ impl SecretProvider for DotEnvProvider {
     }
 
     fn list_keys(&self) -> SecretsResult<Vec<SecretKey>> {
-        let guard = self.env_file.read().map_err(|_| {
-            SecretsError::PersistenceFailed("Failed to acquire read lock".to_string())
-        })?;
+        let guard = acquire_read_lock!(self.env_file);
         Ok(guard.keys().into_iter().map(SecretKey::new).collect())
     }
 
@@ -195,9 +187,7 @@ impl SecretProvider for DotEnvProvider {
     }
 
     fn create(&self, key: &SecretKey, value: &SecretValue) -> SecretsResult<SecretWriteResult> {
-        let mut guard = self.env_file.write().map_err(|_| {
-            SecretsError::PersistenceFailed("Failed to acquire write lock".to_string())
-        })?;
+        let mut guard = acquire_write_lock!(self.env_file);
 
         // Check if key already exists
         if guard.has(key.name()) {
@@ -224,9 +214,7 @@ impl SecretProvider for DotEnvProvider {
     }
 
     fn update(&self, key: &SecretKey, value: &SecretValue) -> SecretsResult<SecretWriteResult> {
-        let mut guard = self.env_file.write().map_err(|_| {
-            SecretsError::PersistenceFailed("Failed to acquire write lock".to_string())
-        })?;
+        let mut guard = acquire_write_lock!(self.env_file);
 
         // Check if key exists
         if !guard.has(key.name()) {
@@ -253,9 +241,7 @@ impl SecretProvider for DotEnvProvider {
     }
 
     fn set(&self, key: &SecretKey, value: &SecretValue) -> SecretsResult<SecretWriteResult> {
-        let mut guard = self.env_file.write().map_err(|_| {
-            SecretsError::PersistenceFailed("Failed to acquire write lock".to_string())
-        })?;
+        let mut guard = acquire_write_lock!(self.env_file);
 
         let operation = guard.set(key.name(), value.expose());
         drop(guard); // Release lock before saving
@@ -268,9 +254,7 @@ impl SecretProvider for DotEnvProvider {
     }
 
     fn delete(&self, key: &SecretKey) -> SecretsResult<SecretWriteResult> {
-        let mut guard = self.env_file.write().map_err(|_| {
-            SecretsError::PersistenceFailed("Failed to acquire write lock".to_string())
-        })?;
+        let mut guard = acquire_write_lock!(self.env_file);
 
         // Check if key exists
         if !guard.delete(key.name()) {

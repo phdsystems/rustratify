@@ -12,3 +12,4 @@ chrono = { workspace = true }
 thiserror = { workspace = true }
 rustboot-error = { path = "../../../../rustboot/crates/rustboot-error" }
 serde = { workspace = true }
+test-utils = { path = "../../test-utils" }

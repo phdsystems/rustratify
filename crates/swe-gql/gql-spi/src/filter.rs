@@ -28,39 +28,26 @@ impl CommitFilter {
         Self::default()
     }
 
-    pub fn with_author(mut self, author: impl Into<String>) -> Self {
-        self.author = Some(author.into());
-        self
+    // Generate setter methods for Option<String> fields
+    test_utils::builder_setters! {
+        /// Filter by author name or email
+        author => with_author,
+        /// Filter by message content
+        message_contains => with_message_contains,
+        /// Filter by file path
+        path => with_path,
     }
 
-    pub fn with_since(mut self, since: DateTime<Utc>) -> Self {
-        self.since = Some(since);
-        self
-    }
-
-    pub fn with_until(mut self, until: DateTime<Utc>) -> Self {
-        self.until = Some(until);
-        self
-    }
-
-    pub fn with_message_contains(mut self, text: impl Into<String>) -> Self {
-        self.message_contains = Some(text.into());
-        self
-    }
-
-    pub fn with_path(mut self, path: impl Into<String>) -> Self {
-        self.path = Some(path.into());
-        self
-    }
-
-    pub fn with_limit(mut self, limit: usize) -> Self {
-        self.limit = Some(limit);
-        self
-    }
-
-    pub fn with_offset(mut self, offset: usize) -> Self {
-        self.offset = Some(offset);
-        self
+    // DateTime and usize setters need typed macro
+    test_utils::builder_setters_typed! {
+        /// Filter commits since this date
+        since: DateTime<Utc> => with_since [option],
+        /// Filter commits until this date
+        until: DateTime<Utc> => with_until [option],
+        /// Maximum number of commits to return
+        limit: usize => with_limit [option],
+        /// Number of commits to skip
+        offset: usize => with_offset [option],
     }
 }
 
@@ -82,14 +69,12 @@ impl BranchFilter {
         Self::default()
     }
 
-    pub fn with_name_pattern(mut self, pattern: impl Into<String>) -> Self {
-        self.name_pattern = Some(pattern.into());
-        self
-    }
-
-    pub fn with_remote(mut self, remote: impl Into<String>) -> Self {
-        self.remote = Some(remote.into());
-        self
+    // Generate setter methods for Option<String> fields
+    test_utils::builder_setters! {
+        /// Filter by name pattern (glob)
+        name_pattern => with_name_pattern,
+        /// Filter by remote name
+        remote => with_remote,
     }
 
     pub fn merged_only(mut self) -> Self {
@@ -119,9 +104,10 @@ impl TagFilter {
         Self::default()
     }
 
-    pub fn with_name_pattern(mut self, pattern: impl Into<String>) -> Self {
-        self.name_pattern = Some(pattern.into());
-        self
+    // Generate setter methods for Option<String> fields
+    test_utils::builder_setters! {
+        /// Filter by name pattern (glob)
+        name_pattern => with_name_pattern,
     }
 }
 
@@ -158,9 +144,10 @@ impl DiffFilter {
         }
     }
 
-    pub fn with_path(mut self, path: impl Into<String>) -> Self {
-        self.path = Some(path.into());
-        self
+    // Generate setter methods for Option<String> fields
+    test_utils::builder_setters! {
+        /// Filter by file path
+        path => with_path,
     }
 
     pub fn stats_only(mut self) -> Self {
@@ -198,9 +185,10 @@ impl BlameFilter {
         self
     }
 
-    pub fn at_commit(mut self, commit: impl Into<String>) -> Self {
-        self.commit = Some(commit.into());
-        self
+    // Generate setter methods for Option<String> fields
+    test_utils::builder_setters! {
+        /// Commit to blame at (defaults to HEAD)
+        commit => at_commit,
     }
 }
 
@@ -227,14 +215,12 @@ impl FileFilter {
         }
     }
 
-    pub fn at_commit(mut self, commit: impl Into<String>) -> Self {
-        self.commit = Some(commit.into());
-        self
-    }
-
-    pub fn with_path(mut self, path: impl Into<String>) -> Self {
-        self.path = Some(path.into());
-        self
+    // Generate setter methods for Option<String> fields
+    test_utils::builder_setters! {
+        /// Commit or tree to list files from (defaults to HEAD)
+        commit => at_commit,
+        /// Path prefix to filter
+        path => with_path,
     }
 
     pub fn dirs_only(mut self) -> Self {

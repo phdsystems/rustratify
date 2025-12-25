@@ -4,8 +4,10 @@
 //! - Provider traits (VcsProvider)
 //! - Shared models (VcsStatus, Commit, FileDiff, etc.)
 //! - Error types (VcsError)
+//! - Macros for async wrapper boilerplate reduction
 
 pub mod errors;
+pub mod macros;
 pub mod models;
 pub mod traits;
 

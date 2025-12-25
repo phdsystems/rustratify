@@ -7,8 +7,8 @@
 
 use keyring::Entry;
 use secrets_spi::{
-    CrudOperation, Secret, SecretKey, SecretSource, SecretValue, SecretWriteResult, SecretsError,
-    SecretsResult, SecretProvider,
+    impl_key_tracking, CrudOperation, Secret, SecretKey, SecretSource, SecretValue,
+    SecretWriteResult, SecretsError, SecretsResult, SecretProvider,
 };
 use std::sync::RwLock;
 
@@ -25,6 +25,9 @@ pub struct KeychainProvider {
 }
 
 impl KeychainProvider {
+    // Generate track_key and untrack_key methods
+    impl_key_tracking!(known_keys);
+
     /// Create a new keychain provider with default service name
     pub fn new() -> Self {
         Self {
@@ -48,22 +51,6 @@ impl KeychainProvider {
         Entry::new(&self.service, key.name()).map_err(|e| {
             SecretsError::ProviderError(format!("Failed to create keychain entry: {}", e))
         })
-    }
-
-    /// Track a key as known (for list_keys support)
-    fn track_key(&self, key: &str) {
-        if let Ok(mut keys) = self.known_keys.write() {
-            if !keys.contains(&key.to_string()) {
-                keys.push(key.to_string());
-            }
-        }
-    }
-
-    /// Remove a key from tracking
-    fn untrack_key(&self, key: &str) {
-        if let Ok(mut keys) = self.known_keys.write() {
-            keys.retain(|k| k != key);
-        }
     }
 }
 

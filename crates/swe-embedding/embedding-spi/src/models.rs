@@ -126,27 +126,19 @@ impl EmbeddingConfig {
         }
     }
 
-    /// Set the dimensions for the embeddings
-    pub fn with_dimensions(mut self, dimensions: usize) -> Self {
-        self.dimensions = Some(dimensions);
-        self
+    // Generate setter methods for Option<String> fields using the macro
+    test_utils::builder_setters! {
+        /// Set the API key for authentication
+        api_key => with_api_key,
+        /// Set the base URL for the API endpoint
+        base_url => with_base_url,
     }
 
-    /// Set the API key for authentication
-    pub fn with_api_key(mut self, api_key: impl Into<String>) -> Self {
-        self.api_key = Some(api_key.into());
-        self
-    }
-
-    /// Set the base URL for the API endpoint
-    pub fn with_base_url(mut self, base_url: impl Into<String>) -> Self {
-        self.base_url = Some(base_url.into());
-        self
-    }
-
-    /// Set the timeout in milliseconds
-    pub fn with_timeout_ms(mut self, timeout_ms: u64) -> Self {
-        self.timeout_ms = Some(timeout_ms);
-        self
+    // Non-string typed setters using the typed macro
+    test_utils::builder_setters_typed! {
+        /// Set the dimensions for the embeddings
+        dimensions: usize => with_dimensions [option],
+        /// Set the timeout in milliseconds
+        timeout_ms: u64 => with_timeout_ms [option],
     }
 }

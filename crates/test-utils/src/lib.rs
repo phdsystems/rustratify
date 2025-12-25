@@ -6,6 +6,31 @@
 //! - `temp_project()` - Create project structure (rust, node, python)
 //! - `TestRepo` - Git repository wrapper for testing VCS operations
 //! - `test_provider!` - Generate standard provider tests
+//!
+//! # Builder Pattern Macros
+//!
+//! - `builder_setters!` - Generate setter methods for `Option<String>` fields
+//! - `builder_setters_typed!` - Generate setter methods with custom types
+//!
+//! ## Example
+//!
+//! ```ignore
+//! use test_utils::builder_setters;
+//!
+//! pub struct MyBuilder {
+//!     name: Option<String>,
+//!     description: Option<String>,
+//! }
+//!
+//! impl MyBuilder {
+//!     builder_setters! {
+//!         /// Set the name
+//!         name => name,
+//!         /// Set the description
+//!         description => description,
+//!     }
+//! }
+//! ```
 
 use std::path::PathBuf;
 
