@@ -2,9 +2,9 @@
 
 | | |
 |------|------|
-| **WHAT** | Framework for building modular Rust applications |
+| **WHAT** | Modular application framework built on [Rustboot](https://github.com/sweengineeringlabs/rustboot) |
 | **WHY** | Enforce layered architecture with compile-time dependency rules |
-| **HOW** | Stratified Encapsulation Architecture (SEA) pattern with SPI/API/Core/Facade layers |
+| **HOW** | SEA pattern (SPI/API/Core/Facade) + Rustboot infrastructure |
 
 ## What is SEA?
 
