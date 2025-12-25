@@ -4,11 +4,10 @@
 //! preserving comments and formatting.
 
 use super::envfile::EnvFile;
-use secrets_common::{
+use secrets_spi::{
     CrudOperation, Secret, SecretKey, SecretSource, SecretValue, SecretWriteResult, SecretsError,
-    SecretsResult,
+    SecretsResult, SecretProvider,
 };
-use secrets_spi::SecretProvider;
 use std::path::{Path, PathBuf};
 use std::sync::RwLock;
 

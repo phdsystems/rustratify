@@ -7,7 +7,6 @@ authors.workspace = true
 license.workspace = true
 
 [dependencies]
-gql-common = { workspace = true }
 gql-spi = { workspace = true }
 gql-api = { workspace = true }
 git2 = { workspace = true }

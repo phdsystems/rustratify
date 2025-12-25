@@ -28,7 +28,7 @@ impl<T: Provider + ?Sized> TestRegistryBuilder<T> {
     pub fn build(self) -> Registry<T> {
         let mut registry = Registry::new();
         for provider in self.providers {
-            let _ = registry.register(provider);
+            registry.register(provider);
         }
         registry
     }

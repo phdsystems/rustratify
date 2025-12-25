@@ -2,9 +2,9 @@
 name = "vcs-core"
 version = "0.1.0"
 edition = "2021"
+description = "Core implementation - Git2Provider and DefaultVcsService"
 
 [dependencies]
-vcs-common = { path = "../vcs-common" }
 vcs-spi = { path = "../vcs-spi" }
 vcs-api = { path = "../vcs-api" }
 git2 = "0.19"

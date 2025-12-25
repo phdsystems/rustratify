@@ -6,11 +6,10 @@
 //! - Linux: Secret Service (GNOME Keyring, KWallet, etc.)
 
 use keyring::Entry;
-use secrets_common::{
+use secrets_spi::{
     CrudOperation, Secret, SecretKey, SecretSource, SecretValue, SecretWriteResult, SecretsError,
-    SecretsResult,
+    SecretsResult, SecretProvider,
 };
-use secrets_spi::SecretProvider;
 use std::sync::RwLock;
 
 /// Default service name for keychain entries

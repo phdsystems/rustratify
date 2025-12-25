@@ -1,6 +1,6 @@
 //! Parser for FQL - converts tokens into an Abstract Syntax Tree (AST)
 
-use fql_common::{
+use fql_spi::{
     Token, TokenKind, Operator, FqlError, ParseError, Span,
     AstNode, BinaryOp, BinaryOperator, UnaryOp, UnaryOperator,
     FieldExpr, FieldOperator,

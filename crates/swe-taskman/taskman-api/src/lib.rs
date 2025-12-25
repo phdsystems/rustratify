@@ -6,9 +6,10 @@
 
 use async_trait::async_trait;
 use futures_core::Stream;
-use pin_project_lite::pin_project;
 use std::pin::Pin;
-use taskman_common::*;
+
+// Re-export all types from SPI
+pub use taskman_spi::*;
 
 /// Type alias for task event stream
 pub type TaskEventStream = Pin<Box<dyn Stream<Item = TaskEvent> + Send>>;

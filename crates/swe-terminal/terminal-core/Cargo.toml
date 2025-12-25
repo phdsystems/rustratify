@@ -6,10 +6,8 @@ license.workspace = true
 description = "Core implementation - LocalPtyEnvironment and DefaultTerminalService"
 
 [dependencies]
-terminal-common = { path = "../terminal-common" }
 terminal-spi = { path = "../terminal-spi" }
 terminal-api = { path = "../terminal-api" }
-rustratify = { path = "../../../../rustratify" }
 async-trait = "0.1"
 tokio = { version = "1.0", features = ["full"] }
 tokio-stream = "0.1"

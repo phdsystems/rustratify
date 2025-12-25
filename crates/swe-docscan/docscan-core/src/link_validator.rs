@@ -2,8 +2,8 @@
 
 use std::path::Path;
 use regex::Regex;
-use docscan_common::{BrokenLink, BrokenLinkReason, DocumentationConfig, LinkType};
-use docscan_spi::{ExtractedLink, LinkValidator, ScanResult};
+use docscan_api::DocumentationConfig;
+use docscan_spi::{BrokenLink, BrokenLinkReason, ExtractedLink, LinkType, LinkValidator, ScanResult};
 
 /// Implementation of LinkValidator for markdown files
 pub struct MarkdownLinkValidator {

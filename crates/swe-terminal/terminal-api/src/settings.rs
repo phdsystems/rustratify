@@ -3,7 +3,7 @@
 //! This is Layer 3 (L3) of the SEA pattern implementation.
 
 use async_trait::async_trait;
-use terminal_common::{TerminalSettings, TerminalTheme};
+use terminal_spi::settings::{TerminalSettings, TerminalTheme};
 
 /// Terminal settings service trait - consumer-facing API
 ///

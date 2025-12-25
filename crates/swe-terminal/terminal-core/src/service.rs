@@ -4,10 +4,9 @@ use async_trait::async_trait;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, RwLock};
-use terminal_api::{TerminalEventStream, TerminalService};
-use terminal_common::{
-    EnvironmentConfig, SessionId, TerminalConfig, TerminalError, TerminalInfo, TerminalResult,
-    TerminalSize,
+use terminal_api::{
+    EnvironmentConfig, SessionId, TerminalConfig, TerminalError, TerminalEventStream,
+    TerminalInfo, TerminalResult, TerminalService, TerminalSize,
 };
 use terminal_spi::SessionHandle;
 

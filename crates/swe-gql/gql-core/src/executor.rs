@@ -2,7 +2,7 @@
 
 use async_trait::async_trait;
 use gql_api::{QueryEngine, QueryOptions};
-use gql_common::{ExecutionPlan, GqlError, QueryResult, Result, Statement};
+use gql_spi::{ExecutionPlan, GqlError, QueryResult, Result, Statement};
 use std::path::{Path, PathBuf};
 
 use crate::{Lexer, Optimizer, Parser};

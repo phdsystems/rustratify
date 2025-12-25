@@ -2,9 +2,7 @@
 
 use async_trait::async_trait;
 
-use docscan_common::{DocumentationConfig, DocumentationReport};
-
-use crate::ServiceResult;
+use crate::{ServiceResult, DocumentationConfig, DocumentationReport};
 
 /// Service trait for documentation scanning
 ///

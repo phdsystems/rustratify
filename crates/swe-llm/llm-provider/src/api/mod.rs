@@ -8,7 +8,7 @@ use async_trait::async_trait;
 use futures::stream::BoxStream;
 
 // Import common types
-use crate::common::{
+use crate::spi::{
     CompletionRequest, CompletionResponse, LlmResult, ModelInfo, StreamChunk,
 };
 

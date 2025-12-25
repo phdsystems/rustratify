@@ -11,7 +11,7 @@ use petgraph::Direction;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use taskman_api::DependencyManager;
-use taskman_common::*;
+use taskman_spi::*;
 
 /// Default dependency manager using petgraph
 pub struct DefaultDependencyManager {

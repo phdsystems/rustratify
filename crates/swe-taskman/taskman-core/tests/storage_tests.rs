@@ -2,9 +2,8 @@
 //!
 //! Comprehensive tests for the InMemoryStorage implementation.
 
-use taskman_common::*;
+use taskman_spi::*;
 use taskman_core::InMemoryStorage;
-use taskman_spi::TaskStorageProvider;
 
 /// Helper to create a test task
 fn create_test_task(id: &str, title: &str) -> Task {

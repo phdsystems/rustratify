@@ -1,7 +1,6 @@
 //! Environment variable secret provider
 
-use secrets_common::{Secret, SecretKey, SecretSource, SecretValue, SecretsResult};
-use secrets_spi::SecretProvider;
+use secrets_spi::{Secret, SecretKey, SecretSource, SecretValue, SecretsResult, SecretProvider};
 use std::collections::HashMap;
 
 /// Secret provider that reads from environment variables

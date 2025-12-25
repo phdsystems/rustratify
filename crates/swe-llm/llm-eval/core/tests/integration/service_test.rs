@@ -3,7 +3,7 @@
 /// These tests verify the evaluation service layer functionality.
 
 use llm_eval_api::EvaluationService;
-use llm_eval_common::{EvaluationCriteria, EvaluatorType, TestCase, Winner};
+use llm_eval_spi::{EvaluationCriteria, EvaluatorType, TestCase, Winner};
 use llm_eval_core::DefaultEvaluationService;
 use std::collections::HashMap;
 

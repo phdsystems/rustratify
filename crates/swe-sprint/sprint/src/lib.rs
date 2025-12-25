@@ -5,35 +5,37 @@
 //!
 //! # Architecture Layers
 //!
-//! - **sprint-common**: Core types (Task, Epic, SprintBoard, BacklogItem, errors)
-//! - **sprint-spi**: Provider traits for storage, sync, and parsing
-//! - **sprint-core**: Implementation (markdown parser, sync engine, storage) - *Coming Soon*
-//! - **sprint** (this crate): Facade that re-exports all public APIs
+//! - **sprint-spi**: Service Provider Interface with domain models, errors, and provider traits
+//! - **sprint-core**: Core implementation (markdown parser, sync engine, file watcher)
+//! - **sprint** (this crate): Public facade that re-exports all APIs
 //!
 //! # Example
 //!
-//! ```rust,no_run
-//! use sprint::{SprintBoard, Task, TaskStatus};
+//! ```rust
+//! use sprint::{SprintBoard, Task, Epic, Priority, Effort, TaskStatus};
 //!
-//! // Note: Full functionality requires sprint-core implementation
 //! fn example() {
-//!     // Create a task
-//!     let task = Task {
-//!         id: "SPR-001".to_string(),
-//!         title: "Implement markdown parser".to_string(),
-//!         description: Some("Parse sprint boards from markdown files".to_string()),
-//!         status: TaskStatus::InProgress,
-//!         priority: sprint::Priority::P0,
-//!         assignee: Some("alice".to_string()),
-//!         effort: Some(sprint::Effort::Large),
-//!         labels: vec!["parser".to_string()],
-//!         created_at: chrono::Utc::now(),
-//!         updated_at: chrono::Utc::now(),
-//!         due_date: None,
-//!         metadata: None,
-//!     };
+//!     // Create a sprint board
+//!     let mut board = SprintBoard::new("Sprint 1: Core Features");
 //!
-//!     println!("Task: {} - {}", task.id, task.title);
+//!     // Create an epic
+//!     let mut epic = Epic::new("epic-1", "Markdown Parser");
+//!     epic.description = Some("Implement markdown parsing functionality".to_string());
+//!
+//!     // Create a task
+//!     let mut task = Task::new("SPR-001", "Implement markdown parser");
+//!     task.description = Some("Parse sprint boards from markdown files".to_string());
+//!     task.status = TaskStatus::InProgress;
+//!     task.priority = Priority::P0;
+//!     task.effort = Effort::L;
+//!     task.assignee = Some("alice".to_string());
+//!
+//!     // Add task to epic and epic to board
+//!     epic.add_task(task);
+//!     board.add_epic(epic);
+//!
+//!     println!("Sprint: {}", board.title);
+//!     println!("Tasks: {}", board.total_task_count());
 //! }
 //! ```
 //!
@@ -45,20 +47,19 @@
 //! - **SEA Architecture**: Clean separation of concerns across layers
 
 // ============================================================
-// Re-export common types and errors
-// ============================================================
-pub use sprint_common::*;
-
-// ============================================================
-// Re-export SPI traits for implementors
+// Re-export SPI types (models, errors, traits)
 // ============================================================
 pub use sprint_spi::*;
 
 // ============================================================
-// Re-export core implementations (when available)
+// Re-export core implementations
 // ============================================================
-// TODO: Uncomment when sprint-core is implemented
-// pub use sprint_core::*;
+pub use sprint_core::{
+    DefaultSyncProvider,
+    SprintMarkdownParser,
+    BacklogMarkdownParser,
+    SprintFileWatcher,
+};
 
 // ============================================================
 // Convenience functions

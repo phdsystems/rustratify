@@ -1,6 +1,7 @@
+//! Git provider implementation using git2
+
 use std::path::PathBuf;
-use vcs_common::{Commit, FileDiff, FileStatus, FileStatusEntry, VcsError, VcsStatus};
-use vcs_spi::VcsProvider;
+use vcs_spi::{Commit, FileDiff, FileStatus, FileStatusEntry, VcsError, VcsProvider, VcsStatus};
 
 /// Git provider implementation using git2
 pub struct Git2Provider {

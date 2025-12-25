@@ -1,7 +1,7 @@
 //! Content search provider interface
 
 use async_trait::async_trait;
-use fql_common::{FqlError, Result};
+use crate::errors::Result;
 use std::path::PathBuf;
 
 /// Options for configuring content search behavior

@@ -42,6 +42,10 @@ impl MockProvider {
     }
 
     /// Add a response to return.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the internal mutex is poisoned.
     pub fn with_response(self, response: ProviderResult<String>) -> Self {
         self.responses.lock().unwrap().push(response);
         self
@@ -58,21 +62,37 @@ impl MockProvider {
     }
 
     /// Get all calls made to this provider.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the internal mutex is poisoned.
     pub fn calls(&self) -> Vec<String> {
         self.calls.lock().unwrap().clone()
     }
 
     /// Get the number of times this provider was called.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the internal mutex is poisoned.
     pub fn call_count(&self) -> usize {
         self.calls.lock().unwrap().len()
     }
 
     /// Verify this provider was called with specific input.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the internal mutex is poisoned.
     pub fn was_called_with(&self, input: &str) -> bool {
         self.calls.lock().unwrap().contains(&input.to_string())
     }
 
     /// Clear all recorded calls.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the internal mutex is poisoned.
     pub fn clear_calls(&self) {
         self.calls.lock().unwrap().clear();
     }

@@ -3,7 +3,6 @@
 //! This module contains concrete implementations of the TestGenerator trait
 //! for different test generation strategies.
 
-use swe_testgen_common::{error::TestGenError, model::*};
 use swe_testgen_spi::*;
 use async_trait::async_trait;
 

@@ -204,7 +204,7 @@ Alternative: Keep monolithic crate with feature flags
 
 - [Cargo Workspaces](https://doc.rust-lang.org/book/ch14-03-cargo-workspaces.html)
 - [Tokio Workspace Structure](https://github.com/tokio-rs/tokio) - Similar pattern
-- [SEA Architecture](../architecture.md) - Our 5-layer design
+- [SEA Architecture](./architecture.md) - Our 5-layer design
 
 ## Revision History
 

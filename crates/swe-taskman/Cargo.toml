@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    "taskman-common",
+    # "taskman-common",  # DEPRECATED: Eliminated following SEA pattern - content moved to taskman-spi
     "taskman-spi",
     "taskman-api",
     "taskman-core",

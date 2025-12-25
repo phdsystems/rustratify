@@ -1,5 +1,0 @@
-name,extension,processor,description
-JSON,.json,json-processor,Validates and formats JSON
-YAML,.yaml,yaml-processor,Converts YAML to JSON
-CSV,.csv,csv-processor,Analyzes CSV structure
-Markdown,.md,markdown-processor,Analyzes markdown content

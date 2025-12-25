@@ -1,5 +1,4 @@
-use llm_eval_common::{EvalError, EvalResult};
-use llm_eval_spi::EvaluatorProvider;
+use llm_eval_spi::{EvalError, EvalResult, EvaluatorProvider};
 use std::any::Any;
 
 /// Evaluator that checks for exact string matches

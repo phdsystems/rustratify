@@ -1,5 +1,18 @@
 use async_trait::async_trait;
-use llm_eval_common::{ComparisonResult, EvalResult, EvaluationCriteria, EvaluationResult, TestCase};
+use llm_eval_spi::{ComparisonResult, EvalResult, EvaluationCriteria, EvaluationResult, TestCase};
+
+// Re-export types from spi for convenience
+pub use llm_eval_spi::{
+    ComparisonResult as ApiComparisonResult,
+    EvalError,
+    EvalResult as ApiEvalResult,
+    EvaluationCriteria as ApiEvaluationCriteria,
+    EvaluationResult as ApiEvaluationResult,
+    EvaluatorType,
+    MetricScore,
+    TestCase as ApiTestCase,
+    Winner,
+};
 
 /// API trait for evaluation services
 #[async_trait]

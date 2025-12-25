@@ -4,7 +4,6 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-fql-common = { path = "../fql-common" }
 fql-spi = { path = "../fql-spi" }
 fql-api = { path = "../fql-api" }
 fql-core = { path = "../fql-core" }

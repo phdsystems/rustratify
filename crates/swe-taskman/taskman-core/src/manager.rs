@@ -7,8 +7,7 @@ use async_trait::async_trait;
 use chrono::Utc;
 use std::sync::Arc;
 use taskman_api::{DependencyManager, QueueManager, Scheduler, TaskEventStream, TaskManager};
-use taskman_common::*;
-use taskman_spi::TaskStorageProvider;
+use taskman_spi::*;
 use uuid::Uuid;
 
 use crate::dependency::DefaultDependencyManager;

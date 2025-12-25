@@ -7,4 +7,4 @@ license = "Proprietary"
 
 [dependencies]
 async-trait = "0.1"
-llm-eval-common = { path = "../common" }
+llm-eval-spi = { path = "../spi" }

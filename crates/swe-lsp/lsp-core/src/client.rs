@@ -1,6 +1,6 @@
 //! JSON-RPC client for LSP communication
 
-use lsp_common::LspError;
+use lsp_spi::LspError;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::process::Stdio;

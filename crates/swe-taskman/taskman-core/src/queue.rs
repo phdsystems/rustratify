@@ -9,7 +9,7 @@ use std::collections::{BinaryHeap, HashMap};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use taskman_api::QueueManager;
-use taskman_common::*;
+use taskman_spi::*;
 use tokio::sync::Semaphore;
 
 /// Entry in the priority queue

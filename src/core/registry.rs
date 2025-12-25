@@ -76,6 +76,11 @@ impl<P: Provider + ?Sized> Registry<P> {
     }
 
     /// Register a provider, returning an error if already registered.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`RegistryError::AlreadyRegistered`] if a provider with the same name
+    /// is already registered.
     #[must_use = "registration may fail if provider already exists"]
     pub fn register_unique(&mut self, provider: Box<P>) -> RegistryResult<()> {
         let name = provider.name().to_string();

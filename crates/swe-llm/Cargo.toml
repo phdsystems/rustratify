@@ -2,13 +2,11 @@
 members = [
     # Unified crates (single crate with private modules per ADR-004)
     "llm-provider",
-    # llm-eval and llm-memory to be merged similarly
-    "llm-eval/common",
+    # llm-eval and llm-memory following SEA pattern
     "llm-eval/spi",
     "llm-eval/api",
     "llm-eval/core",
     "llm-eval/eval",
-    "llm-memory/common",
     "llm-memory/spi",
     "llm-memory/api",
     "llm-memory/core",
@@ -25,15 +23,13 @@ license = "Proprietary"
 # Unified llm-provider crate
 llm-provider = { path = "llm-provider" }
 
-# Internal crates - llm-eval (to be merged)
-llm-eval-common = { path = "llm-eval/common" }
+# Internal crates - llm-eval (following SEA pattern)
 llm-eval-spi = { path = "llm-eval/spi" }
 llm-eval-api = { path = "llm-eval/api" }
 llm-eval-core = { path = "llm-eval/core" }
 llm-eval = { path = "llm-eval/eval" }
 
-# Internal crates - llm-memory (to be merged)
-llm-memory-common = { path = "llm-memory/common" }
+# Internal crates - llm-memory (following SEA pattern)
 llm-memory-spi = { path = "llm-memory/spi" }
 llm-memory-api = { path = "llm-memory/api" }
 llm-memory-core = { path = "llm-memory/core" }

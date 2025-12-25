@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    "swe-testgen-common",
+    # "swe-testgen-common",  # DEPRECATED: Eliminated following SEA pattern - content moved to swe-testgen-spi
     "swe-testgen-spi",
     "swe-testgen-api",
     "swe-testgen-core",

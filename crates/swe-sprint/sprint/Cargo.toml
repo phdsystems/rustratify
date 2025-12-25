@@ -10,6 +10,5 @@ license = "Proprietary"
 public = true
 
 [dependencies]
-sprint-common = { path = "../sprint-common" }
 sprint-spi = { path = "../sprint-spi" }
 sprint-core = { path = "../sprint-core" }

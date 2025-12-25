@@ -4,10 +4,6 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-testrunner-common = { path = "../testrunner-common" }
 testrunner-spi = { path = "../testrunner-spi" }
-rustratify = { path = "../../../../rustratify" }
+rustratify = { path = "../../.." }
 async-trait = "0.1"
-tokio-stream = "0.1"
-futures-core = "0.3"
-pin-project-lite = "0.2"

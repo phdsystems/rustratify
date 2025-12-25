@@ -1,8 +1,8 @@
 //! GQL Optimizer - Cost-based query optimization
 
-use gql_common::{
-    BinaryExpr, BinaryOperator, ComparisonExpr, Expression, ExecutionPlan, PlanStep,
-    SelectStatement, Statement,
+use gql_spi::{
+    BinaryOperator, ComparisonExpr, ComparisonOperator, Expression, ExecutionPlan, PlanStep,
+    SelectStatement, Statement, Table, Value,
 };
 
 /// Query optimizer for GQL
@@ -157,8 +157,7 @@ impl Optimizer {
         }
     }
 
-    fn estimate_table_scan_cost(&self, table: &gql_common::Table) -> f64 {
-        use gql_common::Table;
+    fn estimate_table_scan_cost(&self, table: &Table) -> f64 {
         match table {
             Table::Status => 1.0,      // Very cheap - working tree only
             Table::Branches => 2.0,    // Cheap - just refs
@@ -230,14 +229,14 @@ mod tests {
         // id comparison should be cheaper than message comparison
         let id_cost = optimizer.estimate_comparison_cost(&ComparisonExpr {
             left: Box::new(Expression::Column("id".to_string())),
-            operator: gql_common::ComparisonOperator::Equals,
-            right: Box::new(Expression::Literal(gql_common::Value::String("abc".to_string()))),
+            operator: ComparisonOperator::Equals,
+            right: Box::new(Expression::Literal(Value::String("abc".to_string()))),
         });
 
         let message_cost = optimizer.estimate_comparison_cost(&ComparisonExpr {
             left: Box::new(Expression::Column("message".to_string())),
-            operator: gql_common::ComparisonOperator::Equals,
-            right: Box::new(Expression::Literal(gql_common::Value::String("foo".to_string()))),
+            operator: ComparisonOperator::Equals,
+            right: Box::new(Expression::Literal(Value::String("foo".to_string()))),
         });
 
         assert!(id_cost < message_cost);

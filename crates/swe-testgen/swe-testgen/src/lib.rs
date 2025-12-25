@@ -45,10 +45,9 @@
 //! - Rust built-in tests
 
 // ============================================================
-// Public re-exports from common (types consumers need)
+// Public re-exports from SPI (types consumers need)
 // ============================================================
-pub use swe_testgen_common::error::TestGenError;
-pub use swe_testgen_common::model::{GeneratedTest, GenerateTestsRequest, TestType};
+pub use swe_testgen_spi::{TestGenError, GeneratedTest, GenerateTestsRequest, TestType};
 
 // Re-export response type from API
 pub use swe_testgen_api::GenerateTestsResponse;

@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use docscan_common::{DocumentationConfig, FolderViolationType};
+use docscan_spi::{DocumentationConfig, FolderViolationType};
 use docscan_core::{FileSystemScanner, MarkdownValidator};
 use docscan_spi::{DocumentationScanner, FileChecker, ModuleDetector};
 

@@ -1,7 +1,6 @@
 //! Registry implementations for parsers, generators, and templates.
 
 use swe_testgen_api::*;
-use swe_testgen_spi::*;
 use std::collections::HashMap;
 
 /// Default parser registry implementation

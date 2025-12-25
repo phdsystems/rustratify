@@ -5,7 +5,6 @@ edition = "2021"
 description = "Unified secrets management for swe-studio"
 
 [dependencies]
-secrets-common = { path = "../secrets-common" }
 secrets-spi = { path = "../secrets-spi" }
 secrets-api = { path = "../secrets-api" }
 secrets-core = { path = "../secrets-core" }

@@ -1,7 +1,7 @@
 //! Default implementation of the LlmService trait
 
 use crate::api::{CompletionStream, LlmService};
-use crate::common::{CompletionRequest, CompletionResponse, LlmError, LlmResult, ModelInfo};
+use crate::spi::{CompletionRequest, CompletionResponse, LlmError, LlmResult, ModelInfo};
 use crate::spi::AsyncLlmProvider;
 use std::collections::HashMap;
 use std::sync::Arc;

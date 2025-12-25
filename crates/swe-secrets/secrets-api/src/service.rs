@@ -1,7 +1,7 @@
 //! Secret service trait definition
 
 use async_trait::async_trait;
-use secrets_common::{Secret, SecretKey, SecretValue, SecretWriteResult, SecretsResult};
+use secrets_spi::{Secret, SecretKey, SecretValue, SecretWriteResult, SecretsResult};
 use std::collections::HashMap;
 
 /// Async service trait for secrets management

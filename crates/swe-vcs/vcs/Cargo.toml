@@ -2,9 +2,9 @@
 name = "swe-vcs"
 version = "0.1.0"
 edition = "2021"
+description = "VCS facade - Version Control System integration"
 
 [dependencies]
-vcs-common = { path = "../vcs-common" }
 vcs-spi = { path = "../vcs-spi" }
 vcs-api = { path = "../vcs-api" }
 vcs-core = { path = "../vcs-core" }

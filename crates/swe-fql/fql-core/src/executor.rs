@@ -4,7 +4,7 @@
 //! It walks the filesystem, evaluates the AST against each file, and returns
 //! matching results with line-level details.
 
-use fql_common::{
+use fql_spi::{
     AstNode, BinaryOp, BinaryOperator, FieldExpr, FieldOperator, FileMatch, FqlError, Highlight,
     LineMatch, QueryResult, TextSearch, UnaryOp, UnaryOperator,
 };

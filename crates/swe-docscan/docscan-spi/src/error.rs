@@ -1,4 +1,6 @@
 //! Error types for documentation scanner
+//!
+//! This module defines error types used at the SPI (provider) layer.
 
 use thiserror::Error;
 

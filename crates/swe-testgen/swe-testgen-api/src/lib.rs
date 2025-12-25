@@ -1,11 +1,15 @@
 //! Internal API contracts for SWE TestGen.
 //!
 //! This crate defines the service interfaces used by the facade.
+//! Following the SEA pattern, API contains service trait definitions
+//! and re-exports core types from SPI for convenience.
+//!
 //! Internal use only - depend on the facade crate instead.
 
-use swe_testgen_common::{error::TestGenError, model::*};
-use swe_testgen_spi::*;
 use async_trait::async_trait;
+
+// Re-export everything from SPI for convenience
+pub use swe_testgen_spi::*;
 
 /// Main service interface for test generation
 #[async_trait]
@@ -65,7 +69,8 @@ pub trait TemplateRegistry: Send + Sync {
     fn register(&mut self, template: Box<dyn FrameworkTemplate>);
 }
 
-// Response types
+// Response types specific to the service layer
+
 #[derive(Debug, Clone)]
 pub struct GenerateTestsResponse {
     pub success: bool,

@@ -1,10 +1,9 @@
 use async_trait::async_trait;
 use llm_eval_api::EvaluationService;
-use llm_eval_common::{
+use llm_eval_spi::{
     ComparisonResult, EvalError, EvalResult, EvaluationCriteria, EvaluationResult, EvaluatorType,
-    MetricScore, TestCase, Winner,
+    MetricScore, TestCase, Winner, EvaluatorProvider,
 };
-use llm_eval_spi::EvaluatorProvider;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;

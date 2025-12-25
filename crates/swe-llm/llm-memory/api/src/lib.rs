@@ -1,6 +1,18 @@
 use async_trait::async_trait;
 use llm_provider::Message;
-use llm_memory_common::{ConversationId, MemoryId, MemoryResult};
+use llm_memory_spi::{ConversationId, MemoryId, MemoryResult};
+
+// Re-export types from spi for convenience
+pub use llm_memory_spi::{
+    ConversationId as ApiConversationId,
+    MemoryConfig,
+    MemoryEntry,
+    MemoryError,
+    MemoryId as ApiMemoryId,
+    MemoryQuery,
+    MemoryResult as ApiMemoryResult,
+    MemoryRetrievalResult,
+};
 
 /// High-level API for memory management
 ///

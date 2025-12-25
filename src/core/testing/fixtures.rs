@@ -5,7 +5,7 @@
 
 #![allow(dead_code)] // Test utilities - may not be used internally
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Once;
 
 static INIT: Once = Once::new();
@@ -29,12 +29,12 @@ pub fn temp_dir() -> PathBuf {
 }
 
 /// Clean up a temporary directory.
-pub fn cleanup_temp_dir(dir: &PathBuf) {
+pub fn cleanup_temp_dir(dir: &Path) {
     let _ = std::fs::remove_dir_all(dir);
 }
 
 /// Create a test file with content.
-pub fn create_test_file(dir: &PathBuf, name: &str, content: &str) -> PathBuf {
+pub fn create_test_file(dir: &Path, name: &str, content: &str) -> PathBuf {
     let path = dir.join(name);
     std::fs::write(&path, content).unwrap();
     path

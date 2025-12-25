@@ -1,7 +1,7 @@
 //! End-to-end tests for FQL query execution
 
 use fql::{AstNode, BinaryOp, FieldExpr, Fql, QueryResult, TextSearch};
-use fql_common::{BinaryOperator, FieldOperator};
+use fql::{BinaryOperator, FieldOperator, UnaryOp, UnaryOperator};
 use std::fs::{self, File};
 use std::io::Write;
 use tempfile::TempDir;
@@ -281,8 +281,8 @@ fn test_deeply_nested_query_with_valid_fields() {
     let src_or_tests =
         AstNode::BinaryOp(Box::new(BinaryOp::new(BinaryOperator::Or, src_and_rs, tests_and_rs)));
 
-    let not_test = AstNode::UnaryOp(Box::new(fql_common::UnaryOp::new(
-        fql_common::UnaryOperator::Not,
+    let not_test = AstNode::UnaryOp(Box::new(UnaryOp::new(
+        UnaryOperator::Not,
         content_test,
     )));
 
@@ -561,8 +561,8 @@ fn test_not_operator_excludes() {
         "tests".to_string(),
     ));
 
-    let not_tests = AstNode::UnaryOp(Box::new(fql_common::UnaryOp::new(
-        fql_common::UnaryOperator::Not,
+    let not_tests = AstNode::UnaryOp(Box::new(UnaryOp::new(
+        UnaryOperator::Not,
         tests_expr,
     )));
 

@@ -1,6 +1,6 @@
 //! GQL Parser - Constructs AST from tokens
 
-use gql_common::{
+use gql_spi::{
     Assignment, BinaryExpr, BinaryOperator, BetweenExpr, CheckoutStatement, CheckoutTarget,
     CherryPickStatement, Column, ComparisonExpr, ComparisonOperator, DeleteStatement, Expression,
     FetchStatement, GqlError, InExpr, InsertStatement, IsNullExpr, LikeExpr, MergeStatement,

@@ -1,5 +1,4 @@
-use llm_memory_common::{ConversationId, MemoryEntry, MemoryId, MemoryQuery, MemoryResult};
-use llm_memory_spi::MemoryStorageProvider;
+use llm_memory_spi::{ConversationId, MemoryEntry, MemoryId, MemoryQuery, MemoryResult, MemoryStorageProvider};
 use std::any::Any;
 use std::collections::HashMap;
 use std::sync::RwLock;

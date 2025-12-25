@@ -2,11 +2,9 @@
 
 use async_trait::async_trait;
 use git2::Repository;
-use gql_common::{
-    BlameRow, BranchRow, CommitRow, DiffRow, FileRow, GqlError, RemoteRow, Result, StashRow,
-    StatusRow, TagRow,
-};
 use gql_spi::{
+    BlameRow, BranchRow, CommitRow, DiffRow, FileRow, FileStatus, GqlError, RemoteRow, Result, StashRow,
+    StatusRow, TagRow,
     BlameFilter, BranchFilter, BranchUpdates, CommitFilter, DiffFilter, FileFilter, GitBackend,
     TagFilter,
 };

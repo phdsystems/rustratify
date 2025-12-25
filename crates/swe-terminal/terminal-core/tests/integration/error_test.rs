@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 use terminal_api::TerminalService;
-use terminal_common::{
+use terminal_spi::{
     EnvironmentError, SessionId, ShellConfig, TerminalConfig,
     TerminalError, TerminalSize,
 };

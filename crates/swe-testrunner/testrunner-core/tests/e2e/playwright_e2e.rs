@@ -10,7 +10,7 @@ use futures::StreamExt;
 use std::path::PathBuf;
 use std::process::Command;
 use testrunner_api::TestExecutor;
-use testrunner_common::{TestConfig, TestEvent};
+use testrunner_spi::{TestConfig, TestEvent};
 use testrunner_core::{DefaultTestExecutor, PlaywrightProvider, ProviderRegistry};
 
 fn get_fixture_path(fixture_name: &str) -> PathBuf {

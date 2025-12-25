@@ -6,10 +6,10 @@ use std::path::Path;
 use tracing::{debug, warn};
 use walkdir::WalkDir;
 
-use docscan_common::{DocumentationConfig, DocumentationReport, FileValidation, FolderViolation, ModuleReport};
+use docscan_api::DocumentationConfig;
 use docscan_spi::{
-    ContentValidator, DocumentationScanner, FileChecker, LinkValidator, ModuleDetector, ModuleInfo, ScanError,
-    ScanResult,
+    ContentValidator, DocumentationReport, DocumentationScanner, FileChecker, FileValidation,
+    FolderViolation, LinkValidator, ModuleDetector, ModuleInfo, ModuleReport, ScanError, ScanResult,
 };
 
 use crate::{link_validator::MarkdownLinkValidator, MarkdownValidator, ScanCache};
@@ -365,7 +365,7 @@ impl DocumentationScanner for FileSystemScanner {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use docscan_common::FolderViolationType;
+    use docscan_spi::FolderViolationType;
     use std::fs::{self, File};
     use std::io::Write;
     use tempfile::tempdir;

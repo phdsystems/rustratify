@@ -1,6 +1,6 @@
 [workspace]
 members = [
-    "fql-common",
+    # "fql-common",  # DEPRECATED: Eliminated following SEA pattern - content moved to fql-spi
     "fql-spi",
     "fql-api",
     "fql-core",

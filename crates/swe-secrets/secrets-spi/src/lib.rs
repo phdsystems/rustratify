@@ -1,15 +1,19 @@
 //! Service Provider Interface for secrets
 //!
 //! This crate defines the `SecretProvider` trait that must be implemented
-//! by all secret provider backends.
+//! by all secret provider backends, along with core types and errors.
 
-mod provider;
+mod errors;
+mod models;
+mod traits;
 
-// Re-export common types
-pub use secrets_common::{
-    CrudOperation, Secret, SecretKey, SecretSource, SecretValue, SecretWriteResult, SecretsError,
-    SecretsResult,
+// Export all types from models
+pub use models::{
+    CrudOperation, Secret, SecretKey, SecretSource, SecretValue, SecretWriteResult, SecretsConfig,
 };
 
+// Export all error types
+pub use errors::{SecretsError, SecretsResult};
+
 // Export the provider traits
-pub use provider::{SecretProvider, WritableSecretProvider};
+pub use traits::{SecretProvider, WritableSecretProvider};

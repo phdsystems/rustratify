@@ -7,10 +7,9 @@
 //!
 //! ## Architecture
 //!
-//! The module follows the SEA pattern with five sub-crates:
+//! The module follows the SEA pattern with four sub-crates:
 //!
-//! - `llm-memory-common`: Common types, errors, and data structures
-//! - `llm-memory-spi`: Service Provider Interface for storage backends
+//! - `llm-memory-spi`: Service Provider Interface with models, errors, and traits
 //! - `llm-memory-api`: High-level API traits for memory management
 //! - `llm-memory-core`: Core implementations (in-memory storage, default service)
 //! - `llm-memory`: Facade crate with convenience functions
@@ -42,14 +41,11 @@
 //! # }
 //! ```
 
-// Re-export common types and errors
-pub use llm_memory_common::{
+// Re-export SPI types, errors, and traits
+pub use llm_memory_spi::{
     ConversationId, MemoryConfig, MemoryEntry, MemoryError, MemoryId, MemoryQuery,
-    MemoryResult as MemoryResultType,
+    MemoryRetrievalResult, MemoryResult, MemoryStorageProvider,
 };
-
-// Re-export SPI traits
-pub use llm_memory_spi::MemoryStorageProvider;
 
 // Re-export API traits
 pub use llm_memory_api::MemoryService;

@@ -3,7 +3,7 @@
 //! This will be implemented with actual tree-sitter integration later.
 
 use async_trait::async_trait;
-use fql_common::Result;
+use fql_spi::Result;
 use fql_spi::ast_provider::AstProvider;
 use fql_spi::ContentMatch;
 use std::path::PathBuf;

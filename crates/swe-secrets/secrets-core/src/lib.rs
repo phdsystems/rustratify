@@ -6,8 +6,8 @@
 pub mod providers;
 mod service;
 
-// Re-export common types
-pub use secrets_common::{
+// Re-export SPI types
+pub use secrets_spi::{
     CrudOperation, Secret, SecretKey, SecretSource, SecretValue, SecretWriteResult, SecretsConfig,
     SecretsError, SecretsResult,
 };

@@ -18,30 +18,19 @@ rustratify = "2.0"
 ```rust
 use rustratify::prelude::*;
 
-// Implement the Provider trait
-#[derive(Debug)]
-struct MyProvider {
-    name: String,
-}
+// Use the built-in file processor implementations
+let mut registry = Registry::<dyn FileProcessor>::new();
+registry.register(Box::new(JsonProcessor::new()));
+registry.register(Box::new(CsvProcessor::new()));
+registry.register(Box::new(YamlProcessor::new()));
 
-impl Provider for MyProvider {
-    fn name(&self) -> &str {
-        &self.name
+// Find processor by file extension
+if let Some(processor) = registry.find("data.json") {
+    let content = r#"{"name": "example", "value": 42}"#;
+    match processor.process(content) {
+        Ok(result) => println!("Processed: {}", result.output),
+        Err(e) => eprintln!("Error: {}", e),
     }
-    fn extensions(&self) -> &[&str] {
-        &[".txt", ".md"]
-    }
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
-}
-
-// Use the Registry
-let mut registry = Registry::<dyn Provider>::new();
-registry.register(Box::new(MyProvider { name: "text".into() }));
-
-if let Some(provider) = registry.find("document.txt") {
-    println!("Found: {}", provider.name());
 }
 ```
 
@@ -51,27 +40,25 @@ if let Some(provider) = registry.find("document.txt") {
 - **Type-safe Registry** for provider management
 - **Async stream utilities** for event-driven APIs
 - **SEA 5-layer architecture** enforcement
+- **Built-in file processors** (JSON, CSV, YAML, Markdown)
 
 ## Documentation
 
-- [Architecture Guide](./docs/architecture.md)
+- [Architecture Guide](./doc/3-design/architecture.md)
 - [Provider Pattern](./docs/provider.md)
 - [SEA Layers](./docs/layers.md)
-- [Examples](./examples/)
+
+## Provider Implementations
+
+Rustratify includes production-ready provider implementations that demonstrate the SPI pattern:
+
+- **`JsonProcessor`** - Parse and validate JSON files
+- **`CsvProcessor`** - Process CSV data with headers
+- **`YamlProcessor`** - Handle YAML configuration files
+- **`MarkdownProcessor`** - Analyze Markdown documents
+
+See [`src/spi/providers/`](./src/spi/providers/) for implementation details.
 
 ## License
 
 MIT License - see [LICENSE](./LICENSE) for details.
-
-## Examples
-
-Run examples to see Rustratify in action:
-
-```bash
-cargo run --example basic_registry
-cargo run --example priority_selection
-cargo run --example async_streams
-cargo run --example fullstack_server  # Fullstack web application demo
-```
-
-See the [examples directory](./examples) for more details.

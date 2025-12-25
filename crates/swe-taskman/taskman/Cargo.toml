@@ -4,7 +4,6 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-taskman-common = { path = "../taskman-common" }
 taskman-spi = { path = "../taskman-spi" }
 taskman-api = { path = "../taskman-api" }
 taskman-core = { path = "../taskman-core" }

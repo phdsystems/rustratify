@@ -8,7 +8,7 @@ use std::io::Write;
 use std::path::Path;
 use tempfile::tempdir;
 
-use docscan_common::{BrokenLinkReason, LinkType};
+use docscan_spi::{BrokenLinkReason, LinkType};
 use docscan_spi::LinkValidator;
 use docscan_core::link_validator::MarkdownLinkValidator;
 

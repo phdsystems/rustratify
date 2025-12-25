@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use parking_lot::Mutex;
 
-use docscan_common::DocumentationReport;
+use docscan_spi::DocumentationReport;
 
 /// Default cache TTL (30 seconds)
 const DEFAULT_TTL: Duration = Duration::from_secs(30);

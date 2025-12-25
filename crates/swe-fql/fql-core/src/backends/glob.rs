@@ -6,7 +6,7 @@
 //! - Sorted results
 
 use async_trait::async_trait;
-use fql_common::{ExecutionError, FqlError, Result};
+use fql_spi::{ExecutionError, FqlError, Result};
 use fql_spi::PathMatcher;
 use globset::Glob;
 use ignore::WalkBuilder;

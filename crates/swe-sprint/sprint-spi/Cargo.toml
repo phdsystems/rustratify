@@ -2,8 +2,14 @@
 name = "sprint-spi"
 version = "0.1.0"
 edition = "2021"
+description = "Sprint SPI - Service Provider Interface with domain models"
+license = "Proprietary"
+
+[package.metadata]
+internal = true
 
 [dependencies]
-sprint-common = { path = "../sprint-common" }
-async-trait = "0.1"
+serde = { version = "1.0", features = ["derive"] }
+chrono = { version = "0.4", features = ["serde"] }
 thiserror = "1.0"
+async-trait = "0.1"

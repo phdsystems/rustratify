@@ -1,11 +1,10 @@
 //! LSP API - Public interface for LSP functionality
 
 use async_trait::async_trait;
-use lsp_common::{
-    CompletionItem, Diagnostic, DocumentSymbol, Hover, Location, LspError, Position, ServerConfig,
-    TextEdit,
+use lsp_spi::{
+    CompletionItem, Diagnostic, DocumentSymbol, Hover, Location, LspError, LspProvider,
+    LspProviderFactory, Position, ServerConfig, TextEdit,
 };
-use lsp_spi::{LspProvider, LspProviderFactory};
 use std::path::Path;
 
 /// Main LSP service interface
@@ -134,8 +133,8 @@ mod tests {
         async fn initialize(
             &mut self,
             _workspace_root: &Path,
-        ) -> Result<lsp_common::ServerCapabilities, LspError> {
-            Ok(lsp_common::ServerCapabilities::default())
+        ) -> Result<lsp_spi::ServerCapabilities, LspError> {
+            Ok(lsp_spi::ServerCapabilities::default())
         }
 
         async fn shutdown(&mut self) -> Result<(), LspError> {

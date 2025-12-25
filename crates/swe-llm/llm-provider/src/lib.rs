@@ -7,8 +7,7 @@
 //! # Architecture
 //!
 //! Internal modules are private (`pub(crate)`) and cannot be accessed directly:
-//! - `common`: Core types and error definitions
-//! - `spi`: Provider traits for LLM backends
+//! - `spi`: Service Provider Interface with models, errors, traits, and config
 //! - `api`: Async service trait for consumers
 //! - `core`: Provider implementations
 //!
@@ -62,31 +61,30 @@ use std::sync::Arc;
 // Private Internal Modules (enforced by Rust visibility)
 // =============================================================================
 
-mod common;
 mod spi;
 mod api;
 mod core;
 
 // =============================================================================
-// Public API - Common Types
+// Public API - SPI Types
 // =============================================================================
 
 // Core types
-pub use common::{
+pub use spi::{
     CompletionRequest, CompletionResponse, Message, MessageContent, Role,
     ModelInfo, TokenUsage, FinishReason, ToolCall, ToolDefinition, ContentPart,
     StreamChunk,
 };
 
 // Error types
-pub use common::{LlmError, LlmResult};
+pub use spi::{LlmError, LlmResult};
 
 // Configuration types
-pub use common::{ProviderConfig, AppLlmConfig, LlmConfig, ProviderSpec, ProvidersConfig};
-pub use common::provider_config::provider_id;
+pub use spi::{ProviderConfig, AppLlmConfig, LlmConfig, ProviderSpec, ProvidersConfig};
+pub use spi::provider_config::provider_id;
 
 // Keys module for API key constants
-pub use common::keys;
+pub use spi::keys;
 
 // =============================================================================
 // Public API - Service Traits

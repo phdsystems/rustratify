@@ -1,6 +1,6 @@
 //! Fluent builder for completion requests
 
-use crate::common::{
+use crate::spi::{
     CompletionRequest, CompletionResponse, LlmResult, Message, MessageContent,
     Role, ToolDefinition,
 };

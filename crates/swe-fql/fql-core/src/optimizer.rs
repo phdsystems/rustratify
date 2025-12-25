@@ -1,6 +1,6 @@
 //! Query optimizer for FQL - reorders operations for better performance
 
-use fql_common::{AstNode, BinaryOperator};
+use fql_spi::{AstNode, BinaryOperator};
 
 /// Optimizer that reorders query operations for better performance
 pub struct Optimizer;
@@ -38,7 +38,7 @@ impl Optimizer {
                         AstNode::BinaryOp(Box::new(op))
                     } else {
                         // Swap to put cheaper operation first
-                        AstNode::BinaryOp(Box::new(fql_common::BinaryOp {
+                        AstNode::BinaryOp(Box::new(fql_spi::BinaryOp {
                             operator: op.operator,
                             left: op.right,
                             right: op.left,
@@ -101,7 +101,7 @@ impl Default for Optimizer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use fql_common::{BinaryOp, FieldExpr, FieldOperator, TextSearch, UnaryOp, UnaryOperator};
+    use fql_spi::{BinaryOp, FieldExpr, FieldOperator, TextSearch, UnaryOp, UnaryOperator};
 
     #[test]
     fn test_cost_estimation() {
@@ -129,7 +129,7 @@ mod tests {
 
         // Create: content:TODO AND path:*.rs
         // Should be reordered to: path:*.rs AND content:TODO
-        let ast = AstNode::BinaryOp(Box::new(fql_common::BinaryOp {
+        let ast = AstNode::BinaryOp(Box::new(BinaryOp {
             operator: BinaryOperator::And,
             left: AstNode::FieldExpr(FieldExpr::new(
                 "content".to_string(),

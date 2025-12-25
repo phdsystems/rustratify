@@ -24,8 +24,11 @@
 
 mod service;
 
-// Re-export common types
-pub use secrets_common::{Secret, SecretKey, SecretSource, SecretValue, SecretsError, SecretsResult};
+// Re-export SPI types (models, errors, traits)
+pub use secrets_spi::{
+    CrudOperation, Secret, SecretKey, SecretSource, SecretValue, SecretWriteResult, SecretsConfig,
+    SecretsError, SecretsResult,
+};
 
 // Export the service trait
 pub use service::SecretService;

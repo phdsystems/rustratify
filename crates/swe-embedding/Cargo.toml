@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    "embedding-common",
+    # "embedding-common",  # DEPRECATED: Eliminated following SEA pattern - content moved to embedding-spi
     "embedding-spi",
     "embedding-api",
     "embedding-core",

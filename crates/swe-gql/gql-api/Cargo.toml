@@ -7,6 +7,6 @@ authors.workspace = true
 license.workspace = true
 
 [dependencies]
-gql-common = { workspace = true }
+gql-spi = { workspace = true }
 async-trait = { workspace = true }
 tokio-stream = { workspace = true }

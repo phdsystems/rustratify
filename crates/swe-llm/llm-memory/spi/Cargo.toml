@@ -6,4 +6,8 @@ description = "Service Provider Interface for memory storage backends"
 license = "Proprietary"
 
 [dependencies]
-llm-memory-common = { path = "../common" }
+llm-provider = { path = "../../llm-provider" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+uuid = { version = "1.0", features = ["v4"] }

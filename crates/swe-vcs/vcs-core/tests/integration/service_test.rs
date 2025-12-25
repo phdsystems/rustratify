@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 use tempfile::tempdir;
 use vcs_api::VcsService;
-use vcs_common::{FileStatus, VcsError};
+use vcs_spi::{FileStatus, VcsError};
 use vcs_core::{DefaultVcsService, Git2Provider};
 
 /// Helper function to initialize a git repository in a temporary directory

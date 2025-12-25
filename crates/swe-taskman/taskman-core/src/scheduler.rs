@@ -12,7 +12,7 @@ use std::str::FromStr;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use taskman_api::Scheduler;
-use taskman_common::*;
+use taskman_spi::*;
 use tokio::sync::mpsc;
 
 /// Scheduled task entry

@@ -1,8 +1,7 @@
 use async_trait::async_trait;
 use llm_provider::Message;
 use llm_memory_api::MemoryService;
-use llm_memory_common::{ConversationId, MemoryEntry, MemoryId, MemoryQuery, MemoryResult};
-use llm_memory_spi::MemoryStorageProvider;
+use llm_memory_spi::{ConversationId, MemoryEntry, MemoryId, MemoryQuery, MemoryResult, MemoryStorageProvider};
 use std::sync::Arc;
 
 /// Default implementation of MemoryService

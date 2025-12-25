@@ -2,10 +2,9 @@
 
 use std::any::Any;
 use async_trait::async_trait;
-use embedding_common::{
-    Embedding, EmbeddingError, EmbeddingResponse, EmbeddingResult, EmbeddingUsage,
+use embedding_spi::{
+    Embedding, EmbeddingError, EmbeddingProvider, EmbeddingResponse, EmbeddingResult, EmbeddingUsage,
 };
-use embedding_spi::EmbeddingProvider;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 

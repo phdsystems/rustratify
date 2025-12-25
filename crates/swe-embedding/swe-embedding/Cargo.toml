@@ -6,15 +6,11 @@ description = "Unified embedding generation following SEA pattern"
 license = "Proprietary"
 
 [dependencies]
-embedding-common = { path = "../embedding-common" }
 embedding-spi = { path = "../embedding-spi" }
 embedding-api = { path = "../embedding-api" }
 embedding-core = { path = "../embedding-core" }
 
 tracing = "0.1"
-
-# Optional: secrets integration
-swe-secrets = { path = "../../swe-secrets/swe-secrets", optional = true }
 
 [features]
 default = ["openai", "voyage", "cohere"]
@@ -22,8 +18,6 @@ openai = ["embedding-core/openai"]
 voyage = ["embedding-core/voyage"]
 cohere = ["embedding-core/cohere"]
 all-providers = ["openai", "voyage", "cohere"]
-secrets = ["dep:swe-secrets", "embedding-common/secrets"]
 
 [dev-dependencies]
 tokio = { version = "1.0", features = ["rt-multi-thread", "macros"] }
-swe-secrets = { path = "../../swe-secrets/swe-secrets" }

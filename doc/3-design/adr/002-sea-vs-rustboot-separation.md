@@ -189,9 +189,9 @@ Is it a domain-specific service?
 
 ## References
 
-- [Architecture Guide](/home/adentic/rustratify/doc/architecture.md)
+- [Architecture Guide](../architecture.md)
 - [ADR-001: Crate Organization Strategy](./001-crate-organization-strategy.md)
-- [Common/Utils Antipattern Research](/home/adentic/rustratify/doc/0-ideation/research/papers/common-utils-antipattern.md)
+- [Common/Utils Antipattern Research](../../0-ideation/research/papers/common-utils-antipattern.md)
 - User principle: "I like my clear naming convention" (swe-llm, swe-docscan communicate purpose immediately)
 
 ## Revision History

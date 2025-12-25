@@ -2,8 +2,7 @@
 //!
 //! # Architecture
 //!
-//! - **embedding-common**: Types and errors
-//! - **embedding-spi**: Provider trait
+//! - **embedding-spi**: Provider traits and shared types (models, errors)
 //! - **embedding-api**: Service trait
 //! - **embedding-core**: Provider implementations
 //! - **swe-embedding** (this): Facade
@@ -42,20 +41,24 @@
 //! }
 //! ```
 
-// Re-export common types
-pub use embedding_common::*;
+// Re-export consumer-facing types from API
+pub use embedding_api::{
+    ConfigError, Embedding, EmbeddingAppConfig, EmbeddingConfig, EmbeddingError, EmbeddingInput,
+    EmbeddingModel, EmbeddingProviderConfig, EmbeddingRequest, EmbeddingResponse, EmbeddingResult,
+    EmbeddingService, EmbeddingUsage, ProviderSpec, ProvidersConfig,
+};
 
 // Re-export keys module for API key constants
-pub use embedding_common::keys;
+pub use embedding_api::keys;
 
-// Re-export provider config types
-pub use embedding_common::provider_config::{self, provider_id, EmbeddingAppConfig};
-
-// Re-export API traits
-pub use embedding_api::EmbeddingService;
+// Re-export provider config identifiers
+pub use embedding_spi::config::provider_id;
 
 // Re-export SPI for implementors
-pub use embedding_spi::EmbeddingProvider;
+pub mod spi {
+    //! Service Provider Interface for implementing custom embedding providers
+    pub use embedding_spi::EmbeddingProvider;
+}
 
 // Re-export core
 pub use embedding_core::DefaultEmbeddingService;
@@ -106,7 +109,9 @@ pub fn create_service() -> EmbeddingResult<Box<dyn EmbeddingService>> {
 /// # Ok(())
 /// # }
 /// ```
-pub fn create_service_from_config(config: &EmbeddingAppConfig) -> EmbeddingResult<Box<dyn EmbeddingService>> {
+pub fn create_service_from_config(
+    config: &EmbeddingAppConfig,
+) -> EmbeddingResult<Box<dyn EmbeddingService>> {
     let provider_name = &config.embedding.provider;
 
     tracing::debug!("Creating embedding service with provider: {}", provider_name);
@@ -117,8 +122,8 @@ pub fn create_service_from_config(config: &EmbeddingAppConfig) -> EmbeddingResul
             if let Some(api_key) = config.resolve_api_key() {
                 let mut provider = OpenAiEmbeddingProvider::new(api_key);
                 if let Some(model) = config.resolve_default_model() {
-                    provider = OpenAiEmbeddingProvider::from_env_with_model(&model)
-                        .unwrap_or(provider);
+                    provider =
+                        OpenAiEmbeddingProvider::from_env_with_model(&model).unwrap_or(provider);
                 }
                 tracing::info!("Registered OpenAI embedding provider (config-driven)");
                 Ok(Box::new(DefaultEmbeddingService::new(provider)))
@@ -158,12 +163,10 @@ pub fn create_service_from_config(config: &EmbeddingAppConfig) -> EmbeddingResul
             }
         }
 
-        other => {
-            Err(EmbeddingError::Configuration(format!(
-                "Unknown provider '{}'. Supported: openai, voyage, cohere",
-                other
-            )))
-        }
+        other => Err(EmbeddingError::Configuration(format!(
+            "Unknown provider '{}'. Supported: openai, voyage, cohere",
+            other
+        ))),
     }
 }
 
@@ -173,7 +176,8 @@ pub fn create_service_from_config(config: &EmbeddingAppConfig) -> EmbeddingResul
 ///
 /// Prefer using `create_service()` with `EMBEDDING_PROVIDER=openai` for config-driven approach.
 #[cfg(feature = "openai")]
-pub fn create_openai_service() -> EmbeddingResult<DefaultEmbeddingService<OpenAiEmbeddingProvider>> {
+pub fn create_openai_service() -> EmbeddingResult<DefaultEmbeddingService<OpenAiEmbeddingProvider>>
+{
     let provider = OpenAiEmbeddingProvider::from_env()?;
     Ok(DefaultEmbeddingService::new(provider))
 }
@@ -182,7 +186,9 @@ pub fn create_openai_service() -> EmbeddingResult<DefaultEmbeddingService<OpenAi
 ///
 /// Prefer using `create_service()` with `EMBEDDING_DEFAULT_MODEL` for config-driven approach.
 #[cfg(feature = "openai")]
-pub fn create_openai_service_with_model(model: &str) -> EmbeddingResult<DefaultEmbeddingService<OpenAiEmbeddingProvider>> {
+pub fn create_openai_service_with_model(
+    model: &str,
+) -> EmbeddingResult<DefaultEmbeddingService<OpenAiEmbeddingProvider>> {
     let provider = OpenAiEmbeddingProvider::from_env_with_model(model)?;
     Ok(DefaultEmbeddingService::new(provider))
 }
@@ -191,7 +197,8 @@ pub fn create_openai_service_with_model(model: &str) -> EmbeddingResult<DefaultE
 ///
 /// Prefer using `create_service()` with `EMBEDDING_PROVIDER=voyage` for config-driven approach.
 #[cfg(feature = "voyage")]
-pub fn create_voyage_service() -> EmbeddingResult<DefaultEmbeddingService<VoyageEmbeddingProvider>> {
+pub fn create_voyage_service() -> EmbeddingResult<DefaultEmbeddingService<VoyageEmbeddingProvider>>
+{
     let provider = VoyageEmbeddingProvider::from_env()?;
     Ok(DefaultEmbeddingService::new(provider))
 }
@@ -200,7 +207,8 @@ pub fn create_voyage_service() -> EmbeddingResult<DefaultEmbeddingService<Voyage
 ///
 /// Prefer using `create_service()` with `EMBEDDING_PROVIDER=cohere` for config-driven approach.
 #[cfg(feature = "cohere")]
-pub fn create_cohere_service() -> EmbeddingResult<DefaultEmbeddingService<CohereEmbeddingProvider>> {
+pub fn create_cohere_service() -> EmbeddingResult<DefaultEmbeddingService<CohereEmbeddingProvider>>
+{
     let provider = CohereEmbeddingProvider::from_env()?;
     Ok(DefaultEmbeddingService::new(provider))
 }
@@ -226,120 +234,3 @@ pub fn euclidean_distance(a: &[f32], b: &[f32]) -> f32 {
         .sum::<f32>()
         .sqrt()
 }
-
-// =============================================================================
-// Secrets Integration (feature: secrets)
-// =============================================================================
-
-#[cfg(feature = "secrets")]
-mod secrets_integration {
-    use super::*;
-    use swe_secrets::SecretService;
-
-    /// Create embedding service using the secrets service for API key retrieval
-    ///
-    /// This is the recommended way to create a service when using swe-secrets
-    /// for centralized secret management.
-    ///
-    /// # Example
-    ///
-    /// ```rust,ignore
-    /// use swe_embedding::create_service_with_secrets;
-    /// use swe_secrets::from_env;
-    ///
-    /// #[tokio::main]
-    /// async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    ///     let secrets = from_env().await?;
-    ///     let service = create_service_with_secrets(&secrets).await?;
-    ///     Ok(())
-    /// }
-    /// ```
-    pub async fn create_service_with_secrets<S: SecretService>(
-        secrets: &S,
-    ) -> EmbeddingResult<Box<dyn EmbeddingService>> {
-        let config = EmbeddingAppConfig::from_env();
-        create_service_from_config_with_secrets(&config, secrets).await
-    }
-
-    /// Create embedding service from config using the secrets service
-    ///
-    /// Combines explicit configuration with secrets-based API key retrieval.
-    pub async fn create_service_from_config_with_secrets<S: SecretService>(
-        config: &EmbeddingAppConfig,
-        secrets: &S,
-    ) -> EmbeddingResult<Box<dyn EmbeddingService>> {
-        let provider_name = &config.embedding.provider;
-
-        tracing::debug!(
-            "Creating embedding service with provider: {} (using secrets)",
-            provider_name
-        );
-
-        // Resolve API key using secrets service
-        let api_key = config
-            .resolve_api_key_with_secrets(secrets)
-            .await
-            .map_err(|e| EmbeddingError::Configuration(format!("Secrets error: {}", e)))?;
-
-        match provider_name.as_str() {
-            #[cfg(feature = "openai")]
-            provider_id::OPENAI => {
-                if let Some(key) = api_key {
-                    let mut provider = OpenAiEmbeddingProvider::new(key);
-                    if let Some(model) = config.resolve_default_model() {
-                        provider = OpenAiEmbeddingProvider::from_env_with_model(&model)
-                            .unwrap_or(provider);
-                    }
-                    tracing::info!("Registered OpenAI embedding provider (secrets-driven)");
-                    Ok(Box::new(DefaultEmbeddingService::new(provider)))
-                } else {
-                    Err(EmbeddingError::Configuration(format!(
-                        "OpenAI API key not found. Set {} in your secrets",
-                        keys::OPENAI_API_KEY
-                    )))
-                }
-            }
-
-            #[cfg(feature = "voyage")]
-            provider_id::VOYAGE => {
-                if let Some(key) = api_key {
-                    let provider = VoyageEmbeddingProvider::new(key);
-                    tracing::info!("Registered Voyage embedding provider (secrets-driven)");
-                    Ok(Box::new(DefaultEmbeddingService::new(provider)))
-                } else {
-                    Err(EmbeddingError::Configuration(format!(
-                        "Voyage API key not found. Set {} in your secrets",
-                        keys::VOYAGE_API_KEY
-                    )))
-                }
-            }
-
-            #[cfg(feature = "cohere")]
-            provider_id::COHERE => {
-                if let Some(key) = api_key {
-                    let provider = CohereEmbeddingProvider::new(key);
-                    tracing::info!("Registered Cohere embedding provider (secrets-driven)");
-                    Ok(Box::new(DefaultEmbeddingService::new(provider)))
-                } else {
-                    Err(EmbeddingError::Configuration(format!(
-                        "Cohere API key not found. Set {} in your secrets",
-                        keys::COHERE_API_KEY
-                    )))
-                }
-            }
-
-            other => Err(EmbeddingError::Configuration(format!(
-                "Unknown provider '{}'. Supported: openai, voyage, cohere",
-                other
-            ))),
-        }
-    }
-}
-
-#[cfg(feature = "secrets")]
-pub use secrets_integration::{
-    create_service_from_config_with_secrets, create_service_with_secrets,
-};
-
-#[cfg(feature = "secrets")]
-pub use swe_secrets::{SecretService, SecretsError};

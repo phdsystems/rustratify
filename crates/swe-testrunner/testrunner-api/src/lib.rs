@@ -1,14 +1,21 @@
+//! Test Runner API (Application Programming Interface)
+//!
+//! This crate defines the consumer-facing API for test execution and detection
+//! following the SEA (Structured Extension Architecture) pattern.
+//!
+//! The API layer provides:
+//! - Service traits: High-level interfaces for test execution and detection
+//! - Re-exports from SPI: Makes common types accessible to API consumers
+
 use async_trait::async_trait;
 use rustratify::EventStream;
 use std::path::Path;
 
-// Re-export common types
-pub use testrunner_common::{
-    TestConfig, TestEvent, TestOutput, TestResult, TestRunStatus, TestRunnerError,
+// Re-export all SPI types for API consumers
+pub use testrunner_spi::{
+    DetectionResult, TestConfig, TestEvent, TestFile, TestOutput, TestResult, TestRunStatus,
+    TestRunnerError, TestRunnerProvider,
 };
-
-// Re-export common layer types for API consumers
-pub use testrunner_common::{DetectionResult, TestFile};
 
 /// Stream of test events produced during test execution (using rustratify::EventStream)
 pub type TestEventStream = EventStream<TestEvent>;

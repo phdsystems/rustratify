@@ -2,7 +2,7 @@
 //!
 //! These tests verify that the config-driven approach works correctly.
 
-use embedding_common::provider_config::{
+use embedding_spi::config::{
     provider_id, EmbeddingAppConfig, ProviderSpec, ProvidersConfig,
 };
 use std::collections::HashMap;
@@ -379,7 +379,7 @@ fn test_provider_id_constants() {
 
 #[test]
 fn test_keys_constants() {
-    use embedding_common::keys;
+    use embedding_spi::keys;
 
     assert_eq!(keys::OPENAI_API_KEY, "OPENAI_API_KEY");
     assert_eq!(keys::VOYAGE_API_KEY, "VOYAGE_API_KEY");
@@ -388,7 +388,7 @@ fn test_keys_constants() {
 
 #[test]
 fn test_all_keys_list() {
-    use embedding_common::keys;
+    use embedding_spi::keys;
 
     assert!(keys::ALL_KEYS.contains(&keys::OPENAI_API_KEY));
     assert!(keys::ALL_KEYS.contains(&keys::VOYAGE_API_KEY));

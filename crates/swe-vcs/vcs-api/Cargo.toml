@@ -2,7 +2,8 @@
 name = "vcs-api"
 version = "0.1.0"
 edition = "2021"
+description = "API layer - VcsService consumer contract"
 
 [dependencies]
-vcs-common = { path = "../vcs-common" }
+vcs-spi = { path = "../vcs-spi" }
 async-trait = "0.1"

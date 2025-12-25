@@ -2,7 +2,7 @@
 ///
 /// These tests verify the embedding service layer functionality.
 
-use embedding_common::{EmbeddingModel, EmbeddingConfig};
+use embedding_spi::{EmbeddingModel, EmbeddingConfig};
 use embedding_core::{DefaultEmbeddingService, OpenAiEmbeddingProvider};
 use embedding_api::EmbeddingService;
 

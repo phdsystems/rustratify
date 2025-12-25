@@ -4,7 +4,7 @@
 
 use llm_provider::{Message, MessageContent, Role};
 use llm_memory_api::MemoryService;
-use llm_memory_common::ConversationId;
+use llm_memory_spi::ConversationId;
 use llm_memory_core::{providers::InMemoryStorageProvider, DefaultMemoryService};
 
 // =============================================================================

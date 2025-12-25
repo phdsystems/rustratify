@@ -11,13 +11,13 @@
 //! let results = fql.query("path:src/*.ts AND content:useState").await?;
 //! ```
 
-// Re-export common types
-pub use fql_common::{
-    Token, TokenKind,
-    AstNode, BinaryOp, UnaryOp, FieldExpr, TextSearch,
+// Re-export core types from SPI
+pub use fql_spi::{
+    Token, TokenKind, Operator, Span,
+    AstNode, BinaryOp, BinaryOperator, UnaryOp, UnaryOperator, FieldExpr, FieldOperator, TextSearch,
     Value, StringValue, RegexValue, GlobValue, RangeValue,
-    QueryResult, FileMatch, LineMatch,
-    FqlError, ParseError, ExecutionError,
+    QueryResult, FileMatch, LineMatch, Highlight,
+    FqlError, ParseError, ExecutionError, Result,
 };
 
 // Re-export API traits
@@ -46,7 +46,7 @@ mod tests {
     fn test_ast_node_reexport() {
         let expr = FieldExpr::new(
             "path".to_string(),
-            fql_common::FieldOperator::Matches,
+            FieldOperator::Matches,
             "*.rs".to_string(),
         );
         let node = AstNode::FieldExpr(expr);
@@ -57,15 +57,15 @@ mod tests {
     fn test_binary_op_reexport() {
         let left = AstNode::TextSearch(TextSearch::new("foo".to_string(), false));
         let right = AstNode::TextSearch(TextSearch::new("bar".to_string(), false));
-        let op = BinaryOp::new(fql_common::BinaryOperator::And, left, right);
-        assert!(matches!(op.operator, fql_common::BinaryOperator::And));
+        let op = BinaryOp::new(BinaryOperator::And, left, right);
+        assert!(matches!(op.operator, BinaryOperator::And));
     }
 
     #[test]
     fn test_unary_op_reexport() {
         let operand = AstNode::TextSearch(TextSearch::new("test".to_string(), false));
-        let op = UnaryOp::new(fql_common::UnaryOperator::Not, operand);
-        assert!(matches!(op.operator, fql_common::UnaryOperator::Not));
+        let op = UnaryOp::new(UnaryOperator::Not, operand);
+        assert!(matches!(op.operator, UnaryOperator::Not));
     }
 
     #[test]
@@ -106,7 +106,7 @@ mod tests {
     fn test_error_types_reexport() {
         let parse_err = ParseError::new(
             "error".to_string(),
-            fql_common::Span::new(0, 5),
+            Span::new(0, 5),
         );
         assert_eq!(parse_err.message, "error");
 

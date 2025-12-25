@@ -1,6 +1,6 @@
 //! Streaming result interface
 
-use gql_common::{GqlError, Row};
+use gql_spi::{GqlError, Row};
 use std::pin::Pin;
 use tokio_stream::Stream;
 

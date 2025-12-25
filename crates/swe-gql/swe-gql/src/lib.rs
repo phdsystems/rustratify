@@ -58,8 +58,8 @@
 //! - `remotes` - Remote repositories
 //! - `stashes` - Stash entries
 
-// Re-export common types
-pub use gql_common::{
+// Re-export core types from gql-spi (via gql-api for convenience)
+pub use gql_api::{
     // AST types
     Statement, SelectStatement, InsertStatement, UpdateStatement, DeleteStatement,
     RebaseStatement, StashStatement, CherryPickStatement, MergeStatement, CheckoutStatement,

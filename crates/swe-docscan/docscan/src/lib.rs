@@ -16,28 +16,21 @@
 //! }
 //! ```
 
-// Re-export common types
-pub use docscan_common::{
-    DocumentationConfig, DocumentationReport, FileValidation, FolderViolation,
-    FolderViolationType, ModuleReport,
-};
-
-// Re-export SPI traits
-pub use docscan_spi::{
-    ContentValidator, DocumentationScanner, FileChecker, ModuleDetector, ModuleInfo,
-    ScanError, ScanResult,
-};
-
-// Re-export API traits
+// Re-export API traits and types (consumer-facing)
 pub use docscan_api::{
-    DocumentationService, NullProgressListener, ScanProgressListener, ServiceError,
-    ServiceResult,
+    BrokenLink, BrokenLinkReason, DocumentationConfig, DocumentationReport, DocumentationService,
+    FileValidation, FolderViolation, FolderViolationType, LinkType, ModuleReport,
+    NullProgressListener, ScanProgressListener, ServiceError, ServiceResult,
+};
+
+// Re-export SPI traits (for advanced users)
+pub use docscan_spi::{
+    ContentValidator, DocumentationScanner, FileChecker, ModuleDetector, ModuleInfo, ScanError,
+    ScanResult,
 };
 
 // Re-export core implementations
-pub use docscan_core::{
-    DocscanService, FileSystemScanner, MarkdownValidator, ScanCache,
-};
+pub use docscan_core::{DocscanService, FileSystemScanner, MarkdownValidator, ScanCache};
 
 /// Convenience function to scan a project with default settings
 pub async fn scan_project(project_path: &str) -> ServiceResult<DocumentationReport> {

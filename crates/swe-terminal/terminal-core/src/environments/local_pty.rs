@@ -3,17 +3,15 @@
 use async_trait::async_trait;
 use futures::stream::{BoxStream, StreamExt};
 use portable_pty::{native_pty_system, CommandBuilder, PtyPair, PtySize};
-use rustratify::Provider;
 use std::any::Any;
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use terminal_common::{
-    EnvironmentConfig, EnvironmentError, LocalPtyConfig, OutputEvent, SessionId, ShellConfig,
-    TerminalEvent, TerminalSize,
+use terminal_spi::{
+    EnvironmentConfig, EnvironmentError, ExecutionEnvironment, LocalPtyConfig, OutputEvent,
+    Provider, SessionHandle, SessionId, ShellConfig, TerminalEvent, TerminalSize,
 };
-use terminal_spi::{ExecutionEnvironment, SessionHandle};
 use tokio::sync::mpsc;
 use tokio_stream::wrappers::ReceiverStream;
 

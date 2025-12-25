@@ -2,9 +2,9 @@
 name = "embedding-api"
 version = "0.1.0"
 edition = "2021"
-description = "Public API for embedding service consumers"
+description = "API layer - EmbeddingService consumer contract"
 license = "Proprietary"
 
 [dependencies]
-embedding-common = { path = "../embedding-common" }
+embedding-spi = { path = "../embedding-spi" }
 async-trait = "0.1"

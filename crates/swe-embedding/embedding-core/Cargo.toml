@@ -6,7 +6,6 @@ description = "Core implementations for embedding providers"
 license = "Proprietary"
 
 [dependencies]
-embedding-common = { path = "../embedding-common" }
 embedding-spi = { path = "../embedding-spi" }
 embedding-api = { path = "../embedding-api" }
 

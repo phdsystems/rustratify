@@ -7,7 +7,7 @@ use futures::StreamExt;
 use std::sync::Arc;
 use std::time::Duration;
 use terminal_api::TerminalService;
-use terminal_common::{
+use terminal_spi::{
     EnvironmentConfig, LocalPtyConfig, SessionId, ShellConfig, TerminalConfig, TerminalEvent,
     TerminalSize,
 };

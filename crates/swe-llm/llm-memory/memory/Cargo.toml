@@ -6,7 +6,6 @@ description = "LLM conversation memory management with storage backends"
 license = "Proprietary"
 
 [dependencies]
-llm-memory-common = { path = "../common" }
 llm-memory-spi = { path = "../spi" }
 llm-memory-api = { path = "../api" }
 llm-memory-core = { path = "../core" }

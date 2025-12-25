@@ -5,11 +5,9 @@
 
 use async_trait::async_trait;
 use parking_lot::RwLock;
-use std::any::Any;
 use std::collections::HashMap;
 use std::sync::Arc;
-use taskman_common::*;
-use taskman_spi::TaskStorageProvider;
+use taskman_spi::*;
 
 /// In-memory storage implementation
 #[derive(Debug)]
@@ -35,16 +33,6 @@ impl InMemoryStorage {
 impl Default for InMemoryStorage {
     fn default() -> Self {
         Self::new()
-    }
-}
-
-impl rustratify::Provider for InMemoryStorage {
-    fn name(&self) -> &'static str {
-        "in-memory-storage"
-    }
-
-    fn as_any(&self) -> &dyn Any {
-        self
     }
 }
 

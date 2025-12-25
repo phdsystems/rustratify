@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 use testrunner_core::{PlaywrightProvider, ProviderRegistry, ProviderRegistryExt};
-use testrunner_common::TestRunnerError;
+use testrunner_spi::TestRunnerError;
 
 fn get_fixture_path(fixture_name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))

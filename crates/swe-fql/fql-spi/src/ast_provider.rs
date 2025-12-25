@@ -1,7 +1,7 @@
 //! AST-based provider interface for advanced code analysis
 
 use async_trait::async_trait;
-use fql_common::{FqlError, Result};
+use crate::errors::Result;
 use std::path::PathBuf;
 
 // Re-use ContentMatch from the content module since the structure is the same

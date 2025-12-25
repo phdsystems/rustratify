@@ -6,7 +6,7 @@
 use std::path::PathBuf;
 
 use docscan_api::DocumentationService;
-use docscan_common::DocumentationConfig;
+use docscan_spi::DocumentationConfig;
 use docscan_core::DocscanService;
 
 /// Get the path to test fixtures

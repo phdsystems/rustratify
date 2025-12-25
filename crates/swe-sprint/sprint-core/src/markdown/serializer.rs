@@ -1,6 +1,6 @@
 //! Markdown serialization for sprint boards and backlogs.
 
-use sprint_common::{Backlog, BacklogItem, Effort, Priority, SprintBoard, SprintError, TaskStatus};
+use sprint_spi::{Backlog, BacklogItem, Effort, Priority, SprintBoard, SprintError, TaskStatus};
 
 /// Serializes a sprint board to markdown format.
 ///
@@ -102,7 +102,7 @@ pub async fn serialize_sprint_board(board: &SprintBoard) -> Result<String, Sprin
 }
 
 /// Serializes a single task to markdown format.
-fn serialize_task(task: &sprint_common::Task, is_done: bool) -> String {
+fn serialize_task(task: &sprint_spi::Task, is_done: bool) -> String {
     let checkbox = if is_done { "[x]" } else { "[ ]" };
     let priority = format_priority(&task.priority);
     let effort = format_effort(&task.effort);
@@ -232,7 +232,7 @@ pub fn serialize_backlog_item(item: &BacklogItem) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sprint_common::{Epic, Task};
+    use sprint_spi::{Epic, Task};
 
     #[tokio::test]
     async fn test_serialize_sprint_board() {

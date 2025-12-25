@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use fql_common::{FqlError, QueryResult};
+use fql_spi::{FqlError, QueryResult};
 use std::path::PathBuf;
 
 /// Options for configuring query execution behavior

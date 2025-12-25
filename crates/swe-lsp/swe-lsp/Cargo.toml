@@ -5,7 +5,6 @@ edition = "2021"
 description = "Language Server Protocol client for SWE Studio"
 
 [dependencies]
-lsp-common = { path = "../lsp-common" }
 lsp-spi = { path = "../lsp-spi" }
 lsp-api = { path = "../lsp-api" }
 lsp-core = { path = "../lsp-core" }

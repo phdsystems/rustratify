@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    "lsp-common",
+    # "lsp-common",  # DEPRECATED: Eliminated following SEA pattern - content moved to lsp-spi
     "lsp-spi",
     "lsp-api",
     "lsp-core",

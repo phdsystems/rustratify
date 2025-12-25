@@ -11,8 +11,7 @@
 //! # Architecture
 //!
 //! This module follows the SEA (Stratified Encapsulation Architecture) pattern:
-//! - `lsp-common`: Shared types (Position, Range, Diagnostic, etc.)
-//! - `lsp-spi`: Provider trait for language server implementations
+//! - `lsp-spi`: Service Provider Interface containing models, errors, and provider traits
 //! - `lsp-api`: Public service interface
 //! - `lsp-core`: JSON-RPC client and built-in providers
 //!
@@ -48,14 +47,12 @@
 //! - C/C++ (clangd)
 //! - Go (gopls)
 
-// Re-export common types
-pub use lsp_common::{
+// Re-export SPI types (models, errors, traits)
+pub use lsp_spi::{
     CompletionItem, CompletionItemKind, Diagnostic, DiagnosticSeverity, DocumentSymbol, Hover,
-    Location, LspError, Position, Range, ServerCapabilities, ServerConfig, SymbolKind, TextEdit,
+    Location, LspError, LspProvider, LspProviderFactory, Position, Range, ServerCapabilities,
+    ServerConfig, SymbolKind, TextEdit,
 };
-
-// Re-export SPI traits
-pub use lsp_spi::{LspProvider, LspProviderFactory};
 
 // Re-export API traits
 pub use lsp_api::{LspRegistry, LspService, LspServiceBuilder};

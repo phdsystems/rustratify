@@ -3,7 +3,7 @@
 /// These tests verify provider functionality for memory storage.
 
 use llm_provider::{Message, MessageContent, Role};
-use llm_memory_common::{ConversationId, MemoryEntry, MemoryQuery};
+use llm_memory_spi::{ConversationId, MemoryEntry, MemoryQuery};
 use llm_memory_core::providers::InMemoryStorageProvider;
 use llm_memory_spi::MemoryStorageProvider;
 

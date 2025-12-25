@@ -1,6 +1,6 @@
 //! Lexer for FQL - converts input string into tokens
 
-use fql_common::{Token, TokenKind, Operator, Span, FqlError, ParseError};
+use fql_spi::{Token, TokenKind, Operator, Span, FqlError, ParseError};
 
 /// Lexer that tokenizes FQL input
 pub struct Lexer {

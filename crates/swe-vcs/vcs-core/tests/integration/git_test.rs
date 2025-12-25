@@ -6,7 +6,7 @@
 use std::fs;
 use std::path::Path;
 use tempfile::tempdir;
-use vcs_common::{FileStatus, VcsError};
+use vcs_spi::{FileStatus, VcsError};
 use vcs_core::Git2Provider;
 use vcs_spi::VcsProvider;
 

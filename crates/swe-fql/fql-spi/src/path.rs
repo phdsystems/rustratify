@@ -1,7 +1,7 @@
 //! Path matching provider interface
 
 use async_trait::async_trait;
-use fql_common::{FqlError, Result};
+use crate::errors::Result;
 use std::path::{Path, PathBuf};
 
 /// Provider trait for matching file paths using glob patterns

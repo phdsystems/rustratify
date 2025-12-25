@@ -1,8 +1,7 @@
 //! CLI-based backend for complex Git operations
 
 use async_trait::async_trait;
-use gql_common::{GqlError, Result, StashRow};
-use gql_spi::{BisectResult, GitCliBackend};
+use gql_spi::{BisectResult, GitCliBackend, GqlError, Result, StashRow};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 

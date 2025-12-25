@@ -1,9 +1,7 @@
 //! Synchronization implementation for keeping backlogs and sprint boards in sync.
 
 use async_trait::async_trait;
-use sprint_common::{Backlog, SprintBoard, SprintError, TaskStatus};
-use sprint_spi::sync::{StatusDrift, SyncStatus};
-use sprint_spi::SyncProvider;
+use sprint_spi::{Backlog, SprintBoard, SprintError, TaskStatus, StatusDrift, SyncStatus, SyncProvider};
 use std::collections::{HashMap, HashSet};
 
 /// Default implementation of the SyncProvider trait.
@@ -65,7 +63,7 @@ impl DefaultSyncProvider {
     }
 
     /// Builds a map of backlog items by ID for quick lookup.
-    fn build_backlog_map<'a>(&self, backlog: &'a Backlog) -> HashMap<String, &'a sprint_common::BacklogItem> {
+    fn build_backlog_map<'a>(&self, backlog: &'a Backlog) -> HashMap<String, &'a sprint_spi::BacklogItem> {
         backlog.iter().map(|item| (item.id.clone(), item)).collect()
     }
 
@@ -73,7 +71,7 @@ impl DefaultSyncProvider {
     fn build_sprint_task_map<'a>(
         &self,
         board: &'a SprintBoard,
-    ) -> HashMap<String, &'a sprint_common::Task> {
+    ) -> HashMap<String, &'a sprint_spi::Task> {
         board
             .epics
             .iter()
@@ -284,7 +282,7 @@ pub fn format_sync_status(status: &SyncStatus) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sprint_common::{BacklogItem, Epic, Priority, Effort, Task};
+    use sprint_spi::{BacklogItem, Epic, Priority, Effort, Task};
 
     #[tokio::test]
     async fn test_sync_status_in_sync() {

@@ -30,11 +30,10 @@
 //!     .build()?;
 //! ```
 
-use secrets_common::{
+use secrets_spi::{
     CrudOperation, Secret, SecretKey, SecretSource, SecretValue, SecretWriteResult, SecretsError,
-    SecretsResult,
+    SecretsResult, SecretProvider,
 };
-use secrets_spi::SecretProvider;
 use std::collections::HashMap;
 use std::sync::RwLock;
 use vaultrs::client::{VaultClient, VaultClientSettingsBuilder};

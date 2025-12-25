@@ -1,7 +1,7 @@
 //! Shell discovery and validation
 
 use std::path::{Path, PathBuf};
-use terminal_common::ShellConfig;
+use terminal_spi::ShellConfig;
 
 /// Shell discovery utilities
 pub struct ShellDiscovery;

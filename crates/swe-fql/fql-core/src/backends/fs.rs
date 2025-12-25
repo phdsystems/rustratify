@@ -3,7 +3,7 @@
 //! This module provides filesystem-based metadata operations for FQL queries.
 
 use async_trait::async_trait;
-use fql_common::{ExecutionError, FqlError, Result};
+use fql_spi::{ExecutionError, FqlError, Result};
 use fql_spi::metadata::{FileMetadata, MetadataProvider};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};

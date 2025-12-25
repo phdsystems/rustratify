@@ -3,7 +3,6 @@
 //! This module contains concrete implementations of the LanguageParser trait
 //! for various programming languages using tree-sitter.
 
-use swe_testgen_common::error::TestGenError;
 use swe_testgen_spi::*;
 
 // Parser modules - conditionally compiled based on features

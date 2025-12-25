@@ -7,7 +7,6 @@ edition = "2021"
 internal = true
 
 [dependencies]
-swe-testgen-common = { path = "../swe-testgen-common" }
 swe-testgen-spi = { path = "../swe-testgen-spi" }
 swe-testgen-api = { path = "../swe-testgen-api" }
 async-trait = "0.1"

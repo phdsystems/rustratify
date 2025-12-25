@@ -136,7 +136,7 @@ while let Some(event) = stream.next().await {
 
 For detailed information about the SEA pattern and Rustratify's implementation:
 
-📖 **[Architecture Guide](./architecture.md)** - Complete layer-by-layer breakdown
+📖 **[Architecture Guide](./3-design/architecture.md)** - Complete layer-by-layer breakdown
 
 Key topics covered:
 - Layer semantics (Common, SPI, API, Core, Facade)
@@ -236,4 +236,4 @@ The SEA pattern in Rustratify provides measurable improvements:
 
 ---
 
-**Ready to build modular Rust applications?** Start with the [examples](../examples) or dive into the [architecture guide](./architecture.md).
+**Ready to build modular Rust applications?** Start with the [examples](../examples) or dive into the [architecture guide](./3-design/architecture.md).

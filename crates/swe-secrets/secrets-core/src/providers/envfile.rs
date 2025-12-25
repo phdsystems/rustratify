@@ -313,7 +313,7 @@ impl EnvFile {
     /// Set a value (create or update)
     ///
     /// Returns the operation performed (Create or Update)
-    pub fn set(&mut self, key: &str, value: &str) -> secrets_common::CrudOperation {
+    pub fn set(&mut self, key: &str, value: &str) -> secrets_spi::CrudOperation {
         // Check if key exists
         for line in &mut self.lines {
             if let EnvLine::KeyValue {
@@ -329,7 +329,7 @@ impl EnvFile {
                     if value.contains('\n') || value.contains(' ') || value.contains('#') {
                         *quote = Some('"');
                     }
-                    return secrets_common::CrudOperation::Update;
+                    return secrets_spi::CrudOperation::Update;
                 }
             }
         }
@@ -344,7 +344,7 @@ impl EnvFile {
             inline_comment: None,
         });
 
-        secrets_common::CrudOperation::Create
+        secrets_spi::CrudOperation::Create
     }
 
     /// Delete a key
@@ -443,7 +443,7 @@ mod tests {
         let mut env = EnvFile::new();
         let op = env.set("NEW_KEY", "new_value");
 
-        assert_eq!(op, secrets_common::CrudOperation::Create);
+        assert_eq!(op, secrets_spi::CrudOperation::Create);
         assert_eq!(env.get("NEW_KEY"), Some("new_value"));
     }
 
@@ -453,7 +453,7 @@ mod tests {
         let mut env = EnvFile::parse(content);
         let op = env.set("KEY1", "updated");
 
-        assert_eq!(op, secrets_common::CrudOperation::Update);
+        assert_eq!(op, secrets_spi::CrudOperation::Update);
         assert_eq!(env.get("KEY1"), Some("updated"));
     }
 

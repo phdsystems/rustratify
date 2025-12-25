@@ -5,8 +5,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 
-use docscan_api::{DocumentationService, ServiceError, ServiceResult};
-use docscan_common::{DocumentationConfig, DocumentationReport};
+use docscan_api::{DocumentationConfig, DocumentationReport, DocumentationService, ServiceError, ServiceResult};
 use docscan_spi::DocumentationScanner;
 
 use crate::FileSystemScanner;

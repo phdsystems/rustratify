@@ -2,11 +2,10 @@
 
 use crate::client::JsonRpcClient;
 use async_trait::async_trait;
-use lsp_common::{
+use lsp_spi::{
     CompletionItem, CompletionItemKind, Diagnostic, DiagnosticSeverity, DocumentSymbol, Hover,
-    Location, LspError, Position, Range, ServerCapabilities, ServerConfig, TextEdit,
+    Location, LspError, LspProvider, Position, Range, ServerCapabilities, ServerConfig, TextEdit,
 };
-use lsp_spi::LspProvider;
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;

@@ -1,6 +1,6 @@
 //! Python parser implementation using tree-sitter.
 
-use swe_testgen_common::error::TestGenError;
+
 use swe_testgen_spi::*;
 use tree_sitter::Parser;
 

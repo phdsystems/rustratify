@@ -3,10 +3,10 @@
 use async_trait::async_trait;
 use pulldown_cmark::{Event, HeadingLevel, Parser, Tag};
 use regex::Regex;
-use sprint_common::{
+use sprint_spi::{
     Backlog, BacklogItem, Epic, Effort, Priority, SprintBoard, SprintError, Task, TaskStatus,
+    MarkdownParser,
 };
-use sprint_spi::MarkdownParser;
 use std::sync::OnceLock;
 
 /// Parser for sprint board markdown files.

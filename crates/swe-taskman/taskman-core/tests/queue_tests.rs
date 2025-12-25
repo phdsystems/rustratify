@@ -3,7 +3,7 @@
 //! Comprehensive tests for the DefaultQueueManager implementation.
 
 use taskman_api::QueueManager;
-use taskman_common::*;
+use taskman_spi::*;
 use taskman_core::DefaultQueueManager;
 
 /// Helper to create a test task

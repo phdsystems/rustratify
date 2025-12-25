@@ -1,6 +1,6 @@
 //! GQL Lexer - Tokenizes query strings
 
-use gql_common::{GqlError, Result, Span, Token, TokenKind};
+use gql_spi::{GqlError, Result, Span, Token, TokenKind};
 
 /// Lexer for GQL queries
 pub struct Lexer {

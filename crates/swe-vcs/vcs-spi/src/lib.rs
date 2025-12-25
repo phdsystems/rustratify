@@ -1,4 +1,14 @@
-pub mod provider;
+//! VCS SPI - Service Provider Interface for VCS implementations
+//!
+//! This layer defines:
+//! - Provider traits (VcsProvider)
+//! - Shared models (VcsStatus, Commit, FileDiff, etc.)
+//! - Error types (VcsError)
 
-pub use provider::VcsProvider;
-pub use vcs_common::*;
+pub mod errors;
+pub mod models;
+pub mod traits;
+
+pub use errors::*;
+pub use models::*;
+pub use traits::*;

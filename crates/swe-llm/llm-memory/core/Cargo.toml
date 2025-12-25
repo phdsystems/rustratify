@@ -6,7 +6,6 @@ description = "Core implementations for memory service"
 license = "Proprietary"
 
 [dependencies]
-llm-memory-common = { path = "../common" }
 llm-memory-spi = { path = "../spi" }
 llm-memory-api = { path = "../api" }
 llm-provider = { path = "../../llm-provider" }

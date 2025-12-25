@@ -7,7 +7,6 @@ authors.workspace = true
 license.workspace = true
 
 [dependencies]
-docscan-common.workspace = true
 docscan-spi.workspace = true
 docscan-api.workspace = true
 docscan-core.workspace = true

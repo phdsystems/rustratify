@@ -5,8 +5,7 @@
 //!
 //! # Architecture
 //!
-//! - `llm-eval-common`: Common types and error definitions
-//! - `llm-eval-spi`: Service Provider Interface for evaluators
+//! - `llm-eval-spi`: Service Provider Interface with models, errors, and traits
 //! - `llm-eval-api`: API traits for evaluation services
 //! - `llm-eval-core`: Core implementations of evaluators and services
 //! - `llm-eval`: Facade providing convenient access to all functionality
@@ -43,14 +42,11 @@
 //! }
 //! ```
 
-// Re-export common types
-pub use llm_eval_common::{
+// Re-export SPI types, errors, and traits
+pub use llm_eval_spi::{
     ComparisonResult, EvalError, EvalResult, EvaluationCriteria, EvaluationResult, EvaluatorType,
-    MetricScore, TestCase, Winner,
+    MetricScore, TestCase, Winner, EvaluatorProvider,
 };
-
-// Re-export SPI traits
-pub use llm_eval_spi::EvaluatorProvider;
 
 // Re-export API traits
 pub use llm_eval_api::EvaluationService;

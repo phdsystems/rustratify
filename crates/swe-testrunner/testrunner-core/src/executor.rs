@@ -8,9 +8,9 @@ use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::{Child, Command};
 use tokio::sync::{mpsc, RwLock};
 use tokio_stream::wrappers::ReceiverStream;
-use testrunner_api::{TestDetector, TestEventStream, TestExecutor};
-use testrunner_common::{
-    DetectionResult, TestConfig, TestEvent, TestFile, TestOutput, TestRunStatus, TestRunnerError,
+use testrunner_api::{
+    DetectionResult, TestConfig, TestDetector, TestEvent, TestEventStream, TestExecutor, TestFile,
+    TestOutput, TestRunStatus, TestRunnerError,
 };
 use crate::registry::{ProviderRegistry, ProviderRegistryExt};
 
@@ -301,33 +301,13 @@ impl TestExecutor for DefaultTestExecutor {
 #[async_trait]
 impl TestDetector for DefaultTestExecutor {
     async fn detect(&self, project_path: &Path) -> Result<DetectionResult, TestRunnerError> {
-        let result = self.registry.detect(project_path).await?;
-
-        // Convert SPI DetectionResult to Common DetectionResult
-        Ok(DetectionResult {
-            detected: result.is_configured,
-            config_path: result.config_path.map(|p| p.to_string_lossy().to_string()),
-            package_json_has_dep: result.is_configured,
-            version: result.version,
-        })
+        // SPI and API types are now the same via re-export
+        self.registry.detect(project_path).await
     }
 
     async fn list_tests(&self, project_path: &Path) -> Result<Vec<TestFile>, TestRunnerError> {
-        let spi_files = self.registry.list_tests(project_path).await?;
-
-        // Convert SPI TestFile to Common TestFile
-        Ok(spi_files
-            .into_iter()
-            .map(|f| TestFile {
-                path: f.path.to_string_lossy().to_string(),
-                name: f
-                    .relative_path
-                    .file_name()
-                    .and_then(|n| n.to_str())
-                    .unwrap_or("")
-                    .to_string(),
-            })
-            .collect())
+        // SPI and API types are now the same via re-export
+        self.registry.list_tests(project_path).await
     }
 }
 

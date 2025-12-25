@@ -1,8 +1,9 @@
+//! Default VCS service implementation
+
 use async_trait::async_trait;
 use tokio::task;
 use vcs_api::VcsService;
-use vcs_common::{Commit, FileDiff, VcsError, VcsStatus};
-use vcs_spi::VcsProvider;
+use vcs_spi::{Commit, FileDiff, VcsError, VcsProvider, VcsStatus};
 
 /// Default VCS service implementation
 ///

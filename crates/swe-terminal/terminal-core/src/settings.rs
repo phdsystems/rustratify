@@ -5,8 +5,7 @@
 use std::fs;
 use std::path::PathBuf;
 use std::sync::{Arc, RwLock};
-use terminal_common::{TerminalSettings, TerminalTheme};
-use terminal_spi::TerminalSettingsProvider;
+use terminal_spi::{TerminalSettings, TerminalSettingsProvider, TerminalTheme};
 
 /// File-based settings provider
 ///

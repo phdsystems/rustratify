@@ -1,6 +1,6 @@
 //! Integration tests for lexer and parser working together
 
-use fql_common::{AstNode, BinaryOperator, FieldOperator, UnaryOperator};
+use fql_spi::{AstNode, BinaryOperator, FieldOperator, UnaryOperator};
 use fql_core::{Lexer, Parser};
 
 /// Helper to parse a query string into an AST

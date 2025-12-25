@@ -2,8 +2,7 @@
 
 use async_trait::async_trait;
 use embedding_api::EmbeddingService;
-use embedding_common::{EmbeddingResponse, EmbeddingResult};
-use embedding_spi::EmbeddingProvider;
+use embedding_spi::{EmbeddingProvider, EmbeddingResponse, EmbeddingResult};
 
 /// Default implementation of EmbeddingService that wraps a single provider
 pub struct DefaultEmbeddingService<P: EmbeddingProvider> {

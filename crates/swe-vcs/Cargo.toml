@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    "vcs-common",
+    # "vcs-common",  # DEPRECATED: Eliminated following SEA pattern - content moved to vcs-spi
     "vcs-spi",
     "vcs-api",
     "vcs-core",

@@ -5,11 +5,9 @@
 
 use async_trait::async_trait;
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
-use std::any::Any;
 use std::path::Path;
 use std::sync::Arc;
-use taskman_common::*;
-use taskman_spi::TaskStorageProvider;
+use taskman_spi::*;
 use tokio::sync::Mutex;
 
 /// SQLite storage implementation
@@ -700,16 +698,6 @@ impl SqliteStorage {
         };
 
         format!("ORDER BY {} {}", field, direction)
-    }
-}
-
-impl rustratify::Provider for SqliteStorage {
-    fn name(&self) -> &'static str {
-        "sqlite-storage"
-    }
-
-    fn as_any(&self) -> &dyn Any {
-        self
     }
 }
 

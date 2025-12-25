@@ -76,25 +76,50 @@ rustratify/src/
 - `RustratifyError`, `ProviderError`, `RegistryError`
 - `Config`, `FileConfig`, `MergeableConfig` traits
 
-### L2: SPI (Service Provider Interface)  
-**Purpose**: Extension points for external implementations  
-**Contains**: Provider trait  
-**Dependencies**: L1 (common)  
-**Visibility**: `pub` via facade  
+### L2: SPI (Service Provider Interface)
+**Purpose**: Extension points for external implementations
+**Key Principle**: **Extensibility through SPI**
+**Contains**: Provider trait
+**Dependencies**: L1 (common)
+**Visibility**: `pub` via facade
 **Optional**: Not all modules need SPI
+
+**What is Extensibility through SPI?**
+SPI allows **multiple implementations** of the same interface, enabling:
+- Third parties to add new backends (EnvProvider, AwsProvider, VaultProvider)
+- Runtime swapping of implementations (Git vs Mercurial)
+- Plugin systems without modifying core code
+
+**Who implements**: System extenders, third parties
+**Who uses**: Core layer (L4)
 
 **Key Types**:
 - `Provider` trait - Allows external code to extend framework
 - `ProviderExt` - Extension methods for providers
 
+**Example**: `trait SecretProvider` with implementations for Env, AWS, Vault, etc.
+
 ### L3: API (Consumer Contracts)
-**Purpose**: Trait contracts that Core implements  
-**Contains**: ONLY trait definitions  
-**Dependencies**: L1 (common)  
-**Visibility**: `pub` via facade  
+**Purpose**: Trait contracts that Core implements
+**Key Principle**: **Abstraction through API**
+**Contains**: ONLY trait definitions
+**Dependencies**: L1 (common)
+**Visibility**: `pub` via facade
+
+**What is Abstraction through API?**
+API provides a **clean, stable interface** for consumers, enabling:
+- High-level operations that hide implementation complexity
+- Async wrappers over sync provider implementations
+- Convenience methods (get_many, validate, refresh)
+- Internal refactoring without breaking consumer code
+
+**Who implements**: Core developers (usually **one** implementation)
+**Who uses**: Application code, end users
 
 **Important**: This layer contains contracts, NOT implementations.
 Concrete types, structs, and functions belong in Core (L4).
+
+**Example**: `trait SecretService` providing async operations that delegate to multiple `SecretProvider` implementations
 
 **Example Pattern**:
 ```rust
@@ -144,13 +169,69 @@ All access is through the facade (lib.rs).
 **Enforcement**: Rust's module system enforces these rules.
 Core is `pub` but not included in facade's module tree directly.
 
+## SPI vs API: Key Differences
+
+Understanding the distinction between SPI and API is critical to SEA architecture:
+
+| Aspect | SPI (L2) | API (L3) |
+|--------|----------|----------|
+| **Purpose** | Extensibility | Abstraction |
+| **Implementations** | Many (Env, AWS, Vault) | One (Service impl) |
+| **Who implements** | System extenders, third parties | Core developers |
+| **Who uses** | Core layer (L4) | Application code |
+| **Goal** | Add new backends | Clean consumer interface |
+| **Pattern** | Many-to-one (many providers → one core) | One-to-many (one service → many consumers) |
+| **Typical style** | Synchronous, low-level | Asynchronous, high-level |
+| **Example** | `trait SecretProvider` | `trait SecretService` |
+
+### Example Flow
+
+```
+Application Code
+    ↓ uses
+API (SecretService)           ← Abstraction: Clean async interface
+    ↓ delegates to
+CORE (Business Logic)         ← Aggregation, priority, caching
+    ↓ uses
+SPI (SecretProvider)          ← Extensibility: Plugin points
+    ↓ implemented by
+Providers (Env, AWS, Vault)   ← Multiple implementations
+```
+
+### When to Use SPI
+
+✅ **Use SPI** when you need:
+- Multiple ways to do the same thing (Git vs Mercurial)
+- Users to add their own implementations
+- Runtime swapping of implementations
+- A plugin system
+
+❌ **Don't use SPI** when:
+- Only one implementation will ever exist
+- Simple utility functions (JSON parsing, file I/O)
+- No need for extensibility
+
+### When to Use API
+
+✅ **Use API** when you need:
+- Clean interface for consumers
+- High-level convenience operations
+- Async wrapper over sync implementations
+- Hiding implementation complexity
+
+❌ **Don't use API** when:
+- SPI alone is sufficient
+- No need for abstraction layer
+- Direct provider access is desired
+
 ## Benefits
 
 1. **Consumer Isolation**: Consumers only see facade
 2. **API Stability**: Internal refactoring doesn't break consumers
-3. **Extensibility**: SPI allows external providers
-4. **Clear Contracts**: API layer defines what Core must deliver
-5. **Compile-time Enforcement**: Dependencies verified by compiler
+3. **Extensibility through SPI**: Allows external providers and plugin systems
+4. **Abstraction through API**: Clean, high-level interface for consumers
+5. **Clear Contracts**: API layer defines what Core must deliver
+6. **Compile-time Enforcement**: Dependencies verified by compiler
 
 ## Usage Example
 

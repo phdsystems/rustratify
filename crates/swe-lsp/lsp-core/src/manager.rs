@@ -3,10 +3,10 @@
 use crate::registry::ProviderRegistry;
 use async_trait::async_trait;
 use lsp_api::{LspRegistry, LspService};
-use lsp_common::{
-    CompletionItem, Diagnostic, DocumentSymbol, Hover, Location, LspError, Position, TextEdit,
+use lsp_spi::{
+    CompletionItem, Diagnostic, DocumentSymbol, Hover, Location, LspError, LspProvider, Position,
+    TextEdit,
 };
-use lsp_spi::LspProvider;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -350,7 +350,7 @@ mod tests {
         let temp = TempDir::new().unwrap();
         let mut registry = ProviderRegistry::new();
         registry.register_config(
-            lsp_common::ServerConfig::new("custom", "cmd").with_extensions(vec!["custom"]),
+            lsp_spi::ServerConfig::new("custom", "cmd").with_extensions(vec!["custom"]),
         );
         let service = LspServiceImpl::with_registry(temp.path().to_path_buf(), registry);
         assert!(service.is_available(Path::new("file.custom")));

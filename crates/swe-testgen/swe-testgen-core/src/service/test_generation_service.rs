@@ -4,8 +4,6 @@
 //! It coordinates parsing, analysis, generation, and template rendering.
 
 use swe_testgen_api::*;
-use swe_testgen_common::{error::TestGenError, model::*};
-use swe_testgen_spi::*;
 use async_trait::async_trait;
 use std::path::Path;
 use std::sync::Arc;
@@ -394,7 +392,7 @@ impl TestGenerationService for TestGenerationServiceImpl {
     /// ```no_run
     /// use swe_testgen_api::TestGenerationService;
     /// use swe_testgen_core::TestGenerationServiceImpl;
-    /// use swe_testgen_common::model::{GenerateTestsRequest, TestType};
+    /// use swe_testgen_api::{GenerateTestsRequest, TestType};
     ///
     /// # async fn example() -> Result<(), Box<dyn std::error::Error>> {
     /// let service = TestGenerationServiceImpl::new();
@@ -595,7 +593,6 @@ impl TestGenerationService for TestGenerationServiceImpl {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use swe_testgen_common::model::TestType;
 
     #[test]
     fn test_service_creation() {

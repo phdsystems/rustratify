@@ -2,7 +2,7 @@
 
 use async_trait::async_trait;
 use futures::stream::{self, BoxStream};
-use crate::common::{
+use crate::spi::{
     CompletionRequest, CompletionResponse, FinishReason, LlmError, LlmResult, Message,
     MessageContent, ModelInfo, ProviderConfig, Role, TokenUsage, StreamChunk, StreamDelta,
 };

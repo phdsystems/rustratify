@@ -3,7 +3,7 @@
 //! This will be implemented with actual LSP integration later.
 
 use async_trait::async_trait;
-use fql_common::Result;
+use fql_spi::Result;
 use fql_spi::symbol::{SymbolLocation, SymbolSearcher};
 use std::path::PathBuf;
 

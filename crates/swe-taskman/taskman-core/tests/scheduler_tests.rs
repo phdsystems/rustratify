@@ -3,7 +3,7 @@
 //! Comprehensive tests for the DefaultScheduler implementation.
 
 use taskman_api::Scheduler;
-use taskman_common::*;
+use taskman_spi::*;
 use taskman_core::DefaultScheduler;
 
 /// Helper to create a one-time schedule

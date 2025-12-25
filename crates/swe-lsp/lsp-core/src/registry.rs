@@ -2,8 +2,7 @@
 
 use crate::providers::{default_configs, GenericProvider};
 use lsp_api::LspRegistry;
-use lsp_common::ServerConfig;
-use lsp_spi::{LspProvider, LspProviderFactory};
+use lsp_spi::{LspProvider, LspProviderFactory, ServerConfig};
 use std::path::Path;
 
 /// Factory for generic providers

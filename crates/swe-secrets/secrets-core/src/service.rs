@@ -2,10 +2,10 @@
 
 use async_trait::async_trait;
 use secrets_api::SecretService;
-use secrets_common::{
+use secrets_spi::{
     Secret, SecretKey, SecretValue, SecretWriteResult, SecretsConfig, SecretsError, SecretsResult,
+    SecretProvider,
 };
-use secrets_spi::SecretProvider;
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::RwLock;

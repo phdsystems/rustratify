@@ -14,7 +14,7 @@ fn test_common_types_accessible() {
     assert_eq!(token.value, "test");
 
     // Span
-    let span = fql_common::Span::new(0, 10);
+    let span = Span::new(0, 10);
     assert_eq!(span.start, 0);
     assert_eq!(span.end, 10);
 }
@@ -24,7 +24,7 @@ fn test_ast_types_accessible() {
     // FieldExpr
     let expr = FieldExpr::new(
         "path".to_string(),
-        fql_common::FieldOperator::Matches,
+        FieldOperator::Matches,
         "*.rs".to_string(),
     );
     assert_eq!(expr.field, "path");
@@ -35,18 +35,18 @@ fn test_ast_types_accessible() {
 
     // BinaryOp
     let binary = BinaryOp::new(
-        fql_common::BinaryOperator::And,
+        BinaryOperator::And,
         AstNode::TextSearch(TextSearch::new("a".to_string(), false)),
         AstNode::TextSearch(TextSearch::new("b".to_string(), false)),
     );
-    assert!(matches!(binary.operator, fql_common::BinaryOperator::And));
+    assert!(matches!(binary.operator, BinaryOperator::And));
 
     // UnaryOp
     let unary = UnaryOp::new(
-        fql_common::UnaryOperator::Not,
+        UnaryOperator::Not,
         AstNode::TextSearch(TextSearch::new("x".to_string(), false)),
     );
-    assert!(matches!(unary.operator, fql_common::UnaryOperator::Not));
+    assert!(matches!(unary.operator, UnaryOperator::Not));
 }
 
 #[test]
@@ -82,7 +82,7 @@ fn test_result_types_accessible() {
 #[test]
 fn test_error_types_accessible() {
     // ParseError
-    let parse_err = ParseError::new("error".to_string(), fql_common::Span::new(0, 1));
+    let parse_err = ParseError::new("error".to_string(), Span::new(0, 1));
     assert_eq!(parse_err.message, "error");
 
     // ExecutionError
@@ -137,7 +137,7 @@ fn test_fql_explain() {
     let fql = Fql::new();
     let ast = AstNode::FieldExpr(FieldExpr::new(
         "path".to_string(),
-        fql_common::FieldOperator::Matches,
+        FieldOperator::Matches,
         "*.rs".to_string(),
     ));
 
@@ -157,32 +157,32 @@ fn test_build_and_execute_complex_query() {
     // Build: (path:src/**/*.rs AND content:fn) OR (path:tests/**/*.rs AND content:test)
     let src_path = AstNode::FieldExpr(FieldExpr::new(
         "path".to_string(),
-        fql_common::FieldOperator::Matches,
+        FieldOperator::Matches,
         "src/**/*.rs".to_string(),
     ));
     let fn_content = AstNode::TextSearch(TextSearch::new("fn".to_string(), false));
 
     let tests_path = AstNode::FieldExpr(FieldExpr::new(
         "path".to_string(),
-        fql_common::FieldOperator::Matches,
+        FieldOperator::Matches,
         "tests/**/*.rs".to_string(),
     ));
     let test_content = AstNode::TextSearch(TextSearch::new("test".to_string(), false));
 
     let src_and_fn = AstNode::BinaryOp(Box::new(BinaryOp::new(
-        fql_common::BinaryOperator::And,
+        BinaryOperator::And,
         src_path,
         fn_content,
     )));
 
     let tests_and_test = AstNode::BinaryOp(Box::new(BinaryOp::new(
-        fql_common::BinaryOperator::And,
+        BinaryOperator::And,
         tests_path,
         test_content,
     )));
 
     let combined = AstNode::BinaryOp(Box::new(BinaryOp::new(
-        fql_common::BinaryOperator::Or,
+        BinaryOperator::Or,
         src_and_fn,
         tests_and_test,
     )));
@@ -198,7 +198,7 @@ fn test_build_and_execute_complex_query() {
 #[test]
 fn test_query_result_structure() {
     // Build a complete QueryResult manually to verify structure
-    let highlight = fql_common::Highlight::new(0, 5);
+    let highlight = Highlight::new(0, 5);
     let line_match = LineMatch::new(10, "fn test()".to_string(), vec![highlight]);
     let file_match = FileMatch::new("src/lib.rs".to_string(), vec![line_match]);
     let result = QueryResult::new(vec![file_match], 1, false);
@@ -217,7 +217,7 @@ fn test_error_handling() {
     // Test that errors can be created and formatted
     let parse_err = FqlError::Parse(ParseError::new(
         "unexpected token".to_string(),
-        fql_common::Span::new(5, 10),
+        Span::new(5, 10),
     ));
     let display = format!("{}", parse_err);
     assert!(display.contains("Parse error"));
@@ -252,7 +252,7 @@ fn test_spi_traits_accessible() {
 fn test_ast_serialization_roundtrip() {
     let original = AstNode::FieldExpr(FieldExpr::new(
         "path".to_string(),
-        fql_common::FieldOperator::Matches,
+        FieldOperator::Matches,
         "**/*.rs".to_string(),
     ));
 

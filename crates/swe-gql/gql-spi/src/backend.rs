@@ -1,12 +1,12 @@
 //! Git backend provider trait
 
 use async_trait::async_trait;
-use gql_common::{
-    BlameRow, BranchRow, CommitRow, DiffRow, FileRow, GqlError, RemoteRow, Result, StashRow,
-    StatusRow, TagRow,
-};
 use std::path::Path;
 
+use crate::{
+    BlameRow, BranchRow, CommitRow, DiffRow, FileRow, RemoteRow, Result, StashRow,
+    StatusRow, TagRow,
+};
 use crate::filter::*;
 
 /// Main Git backend provider trait for git2-based operations

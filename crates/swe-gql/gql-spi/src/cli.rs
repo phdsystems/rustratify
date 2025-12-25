@@ -1,7 +1,7 @@
 //! Git CLI backend trait for complex operations
 
 use async_trait::async_trait;
-use gql_common::{Result, StashRow};
+use crate::{Result, StashRow};
 
 /// CLI backend for operations not supported by git2
 #[async_trait]

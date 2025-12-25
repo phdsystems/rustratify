@@ -4,7 +4,7 @@
 //! provider management, and proper error handling.
 
 use lsp_api::LspService;
-use lsp_common::{Position, ServerConfig};
+use lsp_spi::{Position, ServerConfig};
 use lsp_core::{LspServiceImpl, ProviderRegistry};
 use std::fs;
 use std::path::Path;

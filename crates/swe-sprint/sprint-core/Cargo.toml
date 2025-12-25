@@ -9,7 +9,6 @@ license = "Proprietary"
 internal = true
 
 [dependencies]
-sprint-common = { path = "../sprint-common" }
 sprint-spi = { path = "../sprint-spi" }
 async-trait = "0.1"
 tokio = { version = "1.0", features = ["fs", "sync", "rt"] }

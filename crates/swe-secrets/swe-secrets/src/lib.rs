@@ -71,8 +71,8 @@
 
 use std::sync::Arc;
 
-// Re-export all public types from common
-pub use secrets_common::{
+// Re-export all public types from SPI
+pub use secrets_spi::{
     CrudOperation, Secret, SecretKey, SecretSource, SecretValue, SecretWriteResult, SecretsConfig,
     SecretsError, SecretsResult,
 };

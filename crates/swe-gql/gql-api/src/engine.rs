@@ -1,7 +1,7 @@
 //! Query engine trait
 
 use async_trait::async_trait;
-use gql_common::{ExecutionPlan, GqlError, QueryResult, Statement};
+use gql_spi::{ExecutionPlan, GqlError, QueryResult, Statement};
 
 /// Options for query execution
 #[derive(Debug, Clone, Default)]

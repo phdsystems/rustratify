@@ -7,8 +7,7 @@ use std::fs;
 use std::path::PathBuf;
 use tempfile::TempDir;
 
-use swe_testgen_api::TestGenerationService;
-use swe_testgen_common::model::{GenerateTestsRequest, TestType};
+use swe_testgen_api::{TestGenerationService, GenerateTestsRequest, TestType};
 use swe_testgen_core::TestGenerationServiceImpl;
 
 /// Get the path to test fixtures directory

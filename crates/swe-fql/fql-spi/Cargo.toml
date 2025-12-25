@@ -4,5 +4,8 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-fql-common = { path = "../fql-common" }
+serde = { version = "1.0", features = ["derive"] }
 async-trait = "0.1"
+
+[dev-dependencies]
+serde_json = "1.0"

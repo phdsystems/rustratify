@@ -1,4 +1,4 @@
-use fql_common::{FileMatch, FqlError};
+use fql_spi::{FileMatch, FqlError};
 use std::pin::Pin;
 use tokio_stream::Stream;
 

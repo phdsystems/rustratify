@@ -1,7 +1,6 @@
 [workspace]
 resolver = "2"
 members = [
-    "gql-common",
     "gql-spi",
     "gql-api",
     "gql-core",
@@ -17,7 +16,6 @@ repository = "https://github.com/phdsystems/swe-studio"
 
 [workspace.dependencies]
 # Internal dependencies
-gql-common = { path = "gql-common" }
 gql-spi = { path = "gql-spi" }
 gql-api = { path = "gql-api" }
 gql-core = { path = "gql-core" }

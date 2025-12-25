@@ -1,6 +1,6 @@
 //! SWE Terminal - Terminal management with pluggable execution environments
 //!
-//! This is Layer 5 (L5) - the public facade of the SEA pattern implementation.
+//! This is Layer 4 (L4) - the public facade of the SEA pattern implementation.
 //!
 //! # Overview
 //!
@@ -9,13 +9,12 @@
 //!
 //! # Architecture
 //!
-//! The crate follows the SEA (Separation of Extension from API) pattern:
+//! The crate follows the 4-layer SEA (Stratified Encapsulation Architecture) pattern:
 //!
-//! - **L1 (Common)**: Types, configuration, and errors
-//! - **L2 (SPI)**: `ExecutionEnvironment` trait for backend implementors
-//! - **L3 (API)**: `TerminalService` trait for consumers
-//! - **L4 (Core)**: Default implementations
-//! - **L5 (Facade)**: This crate - public API entry point
+//! - **L1 (SPI)**: Provider traits and shared types
+//! - **L2 (API)**: Consumer contracts and consumer-facing types
+//! - **L3 (Core)**: Default implementations
+//! - **L4 (Facade)**: This crate - public API entry point
 //!
 //! # Quick Start
 //!
@@ -45,9 +44,24 @@
 //! - `Container` - Docker/Podman execution
 //! - `Pipe` - Direct pipe without PTY
 
-// Re-export L1 (Common) types
-pub use terminal_common::{
-    // Config
+// Re-export consumer-facing types from API
+pub use terminal_api::{
+    // Consumer config (from API)
+    TerminalConfig,
+    // Errors (from API, wraps SPI errors)
+    TerminalError,
+    TerminalResult,
+    // Consumer models (from API)
+    TerminalInfo,
+    SessionBuilder,
+    // Service trait (from API)
+    TerminalEventStream,
+    TerminalService,
+};
+
+// Re-export shared types from SPI (via API re-exports)
+pub use terminal_spi::{
+    // Config types
     ContainerConfig,
     ContainerRuntime,
     EnvironmentConfig,
@@ -55,36 +69,37 @@ pub use terminal_common::{
     PipeConfig,
     ShellConfig,
     SshConfig,
-    TerminalConfig,
-    // Errors
-    EnvironmentError,
-    TerminalError,
-    TerminalResult,
     // Events
     ErrorEvent,
     ExitedEvent,
     OutputEvent,
     ResizedEvent,
     TerminalEvent,
-    // Types
+    // Models
     SessionId,
-    TerminalInfo,
     TerminalSize,
+    // Settings
+    TerminalSettings,
+    TerminalAppearance,
+    TerminalTheme,
+    TerminalBehavior,
+    CursorStyle,
+    BellStyle,
+    // Provider error
+    EnvironmentError,
 };
 
-// Re-export L2 (SPI) for implementors
+// Re-export SPI for implementors
 pub mod spi {
     //! Service Provider Interface for implementing custom execution environments
     pub use terminal_spi::{
-        ExecutionEnvironment, ExecutionEnvironmentExt, RustratifyProvider, SessionHandle,
+        ExecutionEnvironment, ExecutionEnvironmentExt, EnvironmentRegistry,
+        Provider, SessionHandle, TerminalSettingsProvider,
     };
 }
 
-// Re-export L3 (API) consumer traits
-pub use terminal_api::{SessionBuilder, TerminalEventStream, TerminalService};
-
-// Re-export L4 (Core) implementations for direct use
-pub use terminal_core::{DefaultTerminalService, LocalPtyEnvironment, ShellDiscovery};
+// Re-export Core implementations for direct use
+pub use terminal_core::{DefaultTerminalService, LocalPtyEnvironment, ShellDiscovery, FileSettingsProvider};
 
 /// Create a new terminal service with default configuration
 ///
@@ -121,10 +136,3 @@ pub fn create_service_with_registry(
 ) -> DefaultTerminalService {
     DefaultTerminalService::with_registry(registry)
 }
-
-// Legacy compatibility - re-export types under old names
-// TODO: Remove after migration is complete
-
-/// Legacy alias for TerminalInfo
-#[deprecated(since = "0.2.0", note = "Use TerminalInfo directly")]
-pub type TerminalInfoLegacy = TerminalInfo;

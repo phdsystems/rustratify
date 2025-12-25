@@ -4,7 +4,7 @@
 
 use futures::StreamExt;
 use std::time::Duration;
-use terminal_common::{
+use terminal_spi::{
     EnvironmentConfig, LocalPtyConfig, ShellConfig, TerminalEvent, TerminalSize,
 };
 use terminal_core::LocalPtyEnvironment;

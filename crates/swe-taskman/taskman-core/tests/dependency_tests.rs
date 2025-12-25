@@ -3,7 +3,7 @@
 //! Comprehensive tests for the DefaultDependencyManager implementation.
 
 use taskman_api::DependencyManager;
-use taskman_common::*;
+use taskman_spi::*;
 use taskman_core::DefaultDependencyManager;
 
 /// Helper to create a hard dependency

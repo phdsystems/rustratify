@@ -4,7 +4,7 @@
 //! library (grep-searcher and grep-regex) for high-performance text searching.
 
 use async_trait::async_trait;
-use fql_common::{ExecutionError, FqlError, Result};
+use fql_spi::{ExecutionError, FqlError, Result};
 use fql_spi::content::{ContentMatch, ContentSearcher, SearchOptions};
 use grep_matcher::Matcher;
 use grep_regex::RegexMatcherBuilder;

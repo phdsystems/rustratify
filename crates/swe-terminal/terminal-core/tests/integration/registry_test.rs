@@ -361,7 +361,7 @@ fn test_registry_stores_execution_environment() {
 
     // Should be able to use ExecutionEnvironment methods
     let config = retrieved.config();
-    use terminal_common::EnvironmentConfig;
+    use terminal_spi::EnvironmentConfig;
     match config {
         EnvironmentConfig::LocalPty(_) => {
             // Expected
