@@ -2,9 +2,11 @@
 
 | | |
 |------|------|
-| **WHAT** | Modular application framework built on [Rustboot](https://github.com/sweengineeringlabs/rustboot) |
+| **WHAT** | Architectural framework for modular Rust applications |
 | **WHY** | Enforce layered architecture with compile-time dependency rules |
-| **HOW** | SEA pattern (SPI/API/Core/Facade) + Rustboot infrastructure |
+| **HOW** | SEA pattern (SPI/API/Core/Facade), delegates infrastructure to [Rustboot](https://github.com/sweengineeringlabs/rustboot) |
+
+> **Note:** Rustratify defines *structure*, not infrastructure. All cross-cutting concerns (validation, caching, DI, resilience) are delegated to Rustboot.
 
 ## What is SEA?
 
