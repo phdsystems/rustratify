@@ -7,7 +7,12 @@ edition = "2021"
 secrets-spi = { path = "../secrets-spi" }
 secrets-api = { path = "../secrets-api" }
 async-trait = "0.1"
-tokio = { version = "1.0", features = ["sync", "rt", "rt-multi-thread"] }
+tokio = { version = "1.0", features = ["sync", "rt", "rt-multi-thread", "time"] }
+
+# Rustboot infrastructure
+rustboot-resilience = { package = "dev-engineeringlabs-rustboot-resilience", path = "../../../../rustboot/crates/rustboot-resilience" }
+rustboot-macros = { path = "../../../../rustboot/crates/rustboot-macros" }
+rustboot-error = { path = "../../../../rustboot/crates/rustboot-error" }
 tracing = "0.1"
 
 # OS keychain support - requires platform-specific features

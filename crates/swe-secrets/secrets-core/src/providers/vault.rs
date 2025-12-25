@@ -30,6 +30,8 @@
 //!     .build()?;
 //! ```
 
+use rustboot_macros::retry;
+use rustboot_resilience::RetryConfig;
 use secrets_spi::{
     CrudOperation, Secret, SecretKey, SecretSource, SecretValue, SecretWriteResult, SecretsError,
     SecretsResult, SecretProvider,
@@ -61,6 +63,8 @@ pub struct VaultProvider {
     path_prefix: String,
     /// Cache of known keys (for list_keys support)
     known_keys: RwLock<Vec<String>>,
+    /// Retry configuration for network operations
+    retry_config: RetryConfig,
 }
 
 impl std::fmt::Debug for VaultProvider {
@@ -74,13 +78,27 @@ impl std::fmt::Debug for VaultProvider {
 }
 
 /// Builder for VaultProvider
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct VaultProviderBuilder {
     address: Option<String>,
     token: Option<String>,
     mount: Option<String>,
     path_prefix: Option<String>,
     namespace: Option<String>,
+    retry_config: RetryConfig,
+}
+
+impl Default for VaultProviderBuilder {
+    fn default() -> Self {
+        Self {
+            address: None,
+            token: None,
+            mount: None,
+            path_prefix: None,
+            namespace: None,
+            retry_config: RetryConfig::default(),
+        }
+    }
 }
 
 impl VaultProviderBuilder {
@@ -119,6 +137,12 @@ impl VaultProviderBuilder {
         self
     }
 
+    /// Set the retry configuration for network operations
+    pub fn with_retry_config(mut self, config: RetryConfig) -> Self {
+        self.retry_config = config;
+        self
+    }
+
     /// Build the VaultProvider
     pub fn build(self) -> SecretsResult<VaultProvider> {
         let address = self.address.ok_or_else(|| {
@@ -149,6 +173,7 @@ impl VaultProviderBuilder {
             mount: self.mount.unwrap_or_else(|| DEFAULT_MOUNT.to_string()),
             path_prefix: self.path_prefix.unwrap_or_else(|| DEFAULT_PATH_PREFIX.to_string()),
             known_keys: RwLock::new(Vec::new()),
+            retry_config: self.retry_config,
         })
     }
 }
@@ -157,6 +182,11 @@ impl VaultProvider {
     /// Create a new builder
     pub fn builder() -> VaultProviderBuilder {
         VaultProviderBuilder::new()
+    }
+
+    /// Get reference to the retry configuration
+    pub fn retry_config(&self) -> &RetryConfig {
+        &self.retry_config
     }
 
     /// Create a VaultProvider from environment variables
@@ -213,9 +243,18 @@ impl VaultProvider {
 
     /// Check if the Vault server is accessible
     pub async fn health_check(&self) -> SecretsResult<bool> {
-        // Try to read from the sys/health endpoint
-        // This is a basic check - more comprehensive checks could be added
-        match vaultrs::sys::health(&self.client).await {
+        Self::health_check_with_retry(&self.client, &self.retry_config).await
+    }
+}
+
+// Async methods with retry support
+impl VaultProvider {
+    #[retry(config_param = "config", retryable = true, name = "vault.health")]
+    async fn health_check_with_retry(
+        client: &VaultClient,
+        config: &RetryConfig,
+    ) -> SecretsResult<bool> {
+        match vaultrs::sys::health(client).await {
             Ok(health) => {
                 tracing::debug!(
                     initialized = health.initialized,
@@ -226,12 +265,62 @@ impl VaultProvider {
             }
             Err(e) => {
                 tracing::warn!(error = %e, "Vault health check failed");
-                Err(SecretsError::ProviderError(format!(
+                Err(SecretsError::Network(format!(
                     "Vault health check failed: {}",
                     e
                 )))
             }
         }
+    }
+
+    #[retry(config_param = "config", retryable = true, name = "vault.read")]
+    async fn read_with_retry(
+        client: &VaultClient,
+        mount: &str,
+        path: &str,
+        config: &RetryConfig,
+    ) -> Result<HashMap<String, String>, SecretsError> {
+        kv2::read(client, mount, path)
+            .await
+            .map_err(|e| SecretsError::Network(format!("Vault read failed: {}", e)))
+    }
+
+    #[retry(config_param = "config", retryable = true, name = "vault.list")]
+    async fn list_with_retry(
+        client: &VaultClient,
+        mount: &str,
+        path: &str,
+        config: &RetryConfig,
+    ) -> Result<Vec<String>, SecretsError> {
+        kv2::list(client, mount, path)
+            .await
+            .map_err(|e| SecretsError::Network(format!("Vault list failed: {}", e)))
+    }
+
+    #[retry(config_param = "config", retryable = true, name = "vault.write")]
+    async fn write_with_retry(
+        client: &VaultClient,
+        mount: &str,
+        path: &str,
+        data: &HashMap<String, String>,
+        config: &RetryConfig,
+    ) -> SecretsResult<()> {
+        kv2::set(client, mount, path, data)
+            .await
+            .map(|_| ()) // Discard the metadata, we just need success/failure
+            .map_err(|e| SecretsError::Network(format!("Vault write failed: {}", e)))
+    }
+
+    #[retry(config_param = "config", retryable = true, name = "vault.delete")]
+    async fn delete_with_retry(
+        client: &VaultClient,
+        mount: &str,
+        path: &str,
+        config: &RetryConfig,
+    ) -> SecretsResult<()> {
+        kv2::delete_latest(client, mount, path)
+            .await
+            .map_err(|e| SecretsError::Network(format!("Vault delete failed: {}", e)))
     }
 }
 
@@ -246,15 +335,15 @@ impl SecretProvider for VaultProvider {
     }
 
     fn get(&self, key: &SecretKey) -> SecretsResult<Option<Secret>> {
-        // Use tokio runtime for async operation
         let path = self.secret_path(key);
         let mount = self.mount.clone();
         let client = &self.client;
+        let config = &self.retry_config;
 
-        // Block on the async operation
-        let result: Result<HashMap<String, String>, _> = tokio::task::block_in_place(|| {
+        // Block on the async operation with retry
+        let result = tokio::task::block_in_place(|| {
             tokio::runtime::Handle::current().block_on(async {
-                kv2::read(client, &mount, &path).await
+                Self::read_with_retry(client, &mount, &path, config).await
             })
         });
 
@@ -282,10 +371,7 @@ impl SecretProvider for VaultProvider {
                     Ok(None)
                 } else {
                     tracing::warn!(provider = "vault", key = %key, error = %e, "Failed to get secret");
-                    Err(SecretsError::ProviderError(format!(
-                        "Vault read failed: {}",
-                        e
-                    )))
+                    Err(e)
                 }
             }
         }
@@ -296,14 +382,15 @@ impl SecretProvider for VaultProvider {
     }
 
     fn list_keys(&self) -> SecretsResult<Vec<SecretKey>> {
-        // Try to list keys from Vault
         let mount = self.mount.clone();
         let path_prefix = self.path_prefix.clone();
         let client = &self.client;
+        let config = &self.retry_config;
 
-        let result: Result<Vec<String>, _> = tokio::task::block_in_place(|| {
+        // Block on the async operation with retry
+        let result = tokio::task::block_in_place(|| {
             tokio::runtime::Handle::current().block_on(async {
-                kv2::list(client, &mount, &path_prefix).await
+                Self::list_with_retry(client, &mount, &path_prefix, config).await
             })
         });
 
@@ -363,15 +450,17 @@ impl SecretProvider for VaultProvider {
         let path = self.secret_path(key);
         let mount = self.mount.clone();
         let client = &self.client;
+        let config = &self.retry_config;
         let existed = self.has(key);
 
         // Create the secret data with "value" as the key
         let mut data = HashMap::new();
         data.insert("value".to_string(), value.expose().to_string());
 
+        // Block on the async operation with retry
         let result = tokio::task::block_in_place(|| {
             tokio::runtime::Handle::current().block_on(async {
-                kv2::set(client, &mount, &path, &data).await
+                Self::write_with_retry(client, &mount, &path, &data, config).await
             })
         });
 
@@ -392,10 +481,7 @@ impl SecretProvider for VaultProvider {
             }
             Err(e) => {
                 tracing::error!(provider = "vault", key = %key, error = %e, "Failed to set secret");
-                Err(SecretsError::ProviderError(format!(
-                    "Vault write failed: {}",
-                    e
-                )))
+                Err(e)
             }
         }
     }
@@ -404,15 +490,17 @@ impl SecretProvider for VaultProvider {
         let path = self.secret_path(key);
         let mount = self.mount.clone();
         let client = &self.client;
+        let config = &self.retry_config;
 
         // First check if it exists
         if !self.has(key) {
             return Err(SecretsError::NotFound(key.name().to_string()));
         }
 
+        // Block on the async operation with retry
         let result = tokio::task::block_in_place(|| {
             tokio::runtime::Handle::current().block_on(async {
-                kv2::delete_latest(client, &mount, &path).await
+                Self::delete_with_retry(client, &mount, &path, config).await
             })
         });
 
@@ -429,10 +517,7 @@ impl SecretProvider for VaultProvider {
             }
             Err(e) => {
                 tracing::error!(provider = "vault", key = %key, error = %e, "Failed to delete secret");
-                Err(SecretsError::ProviderError(format!(
-                    "Vault delete failed: {}",
-                    e
-                )))
+                Err(e)
             }
         }
     }
