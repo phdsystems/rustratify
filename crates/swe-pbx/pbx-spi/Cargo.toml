@@ -1,0 +1,13 @@
+[package]
+name = "pbx-spi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "SPI layer for swe-pbx: types, config, errors, and provider traits"
+
+[dependencies]
+async-trait.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+tokio = { workspace = true, features = ["sync"] }
+humantime = "2"

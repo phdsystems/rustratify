@@ -1,0 +1,22 @@
+[package]
+name = "swe-pbx"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "PBX/Telephony integration framework - IVR, DTMF, multi-provider support"
+
+[package.metadata]
+public = true
+
+[dependencies]
+pbx-spi.workspace = true
+pbx-api.workspace = true
+pbx-core.workspace = true
+tokio = { workspace = true, features = ["sync"] }
+tracing.workspace = true
+
+[features]
+default = []
+asterisk = ["pbx-core/asterisk"]
+twilio = ["pbx-core/twilio"]
+all-providers = ["pbx-core/all-providers"]
