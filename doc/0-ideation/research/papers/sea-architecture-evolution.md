@@ -67,7 +67,50 @@ While conceptually intended as a "foundation layer," the Common layer exhibits c
 5. **Discoverability issues**: Developers must search through grab-bag modules to find functionality
 6. **Testing complexity**: Mixed concerns make focused unit testing difficult
 
-### 1.3 Scope of This Paper
+### 1.3 The Hidden Antipattern: Utils Within Layers
+
+The antipattern doesn't only manifest as standalone crates or top-level layers. It often **hides within legitimate layers** as subdirectories or modules:
+
+```
+swe-terminal/
+├── terminal-spi/           ← Legitimate layer
+│   └── src/
+│       ├── traits.rs       ← Good: purpose-named
+│       ├── models.rs       ← Good: purpose-named
+│       └── utils/          ← ANTIPATTERN hiding inside SPI
+│           ├── formatting.rs
+│           └── validation.rs
+│
+├── terminal-core/          ← Legitimate layer
+│   └── src/
+│       ├── service.rs      ← Good: purpose-named
+│       ├── helpers.rs      ← ANTIPATTERN as a file
+│       └── common/         ← ANTIPATTERN as subdirectory
+│           └── shared_stuff.rs
+```
+
+**Why this is worse than a standalone layer:**
+- Harder to detect during code review
+- Grows silently within an otherwise well-structured module
+- Creates false sense of organization ("it's in the right layer")
+- Same cohesion problems, just nested deeper
+
+**The fix is the same:** Distribute contents to purpose-named files within the layer:
+
+```
+terminal-spi/src/
+├── traits.rs
+├── models.rs
+├── formatting.rs    ← Was utils/formatting.rs
+└── validation.rs    ← Was utils/validation.rs
+
+terminal-core/src/
+├── service.rs
+├── session_helpers.rs  ← Renamed from helpers.rs (purpose-specific)
+└── state.rs            ← Was common/shared_stuff.rs
+```
+
+### 1.4 Scope of This Paper
 
 This paper proposes:
 1. **Eliminating L1 Common entirely**
@@ -567,24 +610,44 @@ events.rs  → Event types (if needed)
 ### Antipattern Module Names to Avoid
 
 ```
-NEVER CREATE THESE:
-├── common/          ← Mixed types dumping ground
-├── utils/           ← Homeless functions
-├── utilities/       ← Same as utils
-├── helpers/         ← Vague convenience code
-├── shared/          ← "Used by multiple things"
-├── misc/            ← "I'll organize later"
-├── base/            ← Overly abstract foundation
-├── support/         ← Supporting what exactly?
-├── toolkit/         ← Bag of tools
-├── lib/             ← Generic library stuff
-└── internal/        ← Internal dumping ground
+NEVER CREATE THESE (as crates OR as modules within layers):
+
+As standalone crates:        As hidden modules:
+├── *-common                 ├── src/common/
+├── *-utils                  ├── src/utils/
+├── *-shared                 ├── src/helpers/
+├── *-base                   ├── src/shared/
+└── *-support                ├── src/misc/
+                             ├── src/helpers.rs
+                             └── src/utils.rs
 ```
 
 **Instead, name modules by their PURPOSE:**
 - `formatting.rs` not `utils/format.rs`
 - `validation.rs` not `helpers/validate.rs`
 - `retry.rs` not `common/retry.rs`
+- `session_management.rs` not `helpers.rs`
+
+### Detecting Hidden Antipatterns
+
+Run these checks on your codebase:
+
+```bash
+# Find antipattern directories within layers
+find . -type d -name "utils" -o -name "helpers" -o -name "common" -o -name "shared"
+
+# Find antipattern files
+find . -name "utils.rs" -o -name "helpers.rs" -o -name "common.rs" -o -name "misc.rs"
+
+# Grep for antipattern module declarations
+grep -r "mod utils\|mod helpers\|mod common\|mod shared" --include="*.rs"
+```
+
+**Code review checklist:**
+- [ ] No `utils/` or `helpers/` directories in any layer
+- [ ] No `utils.rs` or `helpers.rs` files
+- [ ] No `mod common` or `mod shared` declarations
+- [ ] All modules named by domain purpose, not by "shared-ness"
 
 ---
 
