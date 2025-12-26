@@ -35,7 +35,7 @@ pub mod traits;
 // Re-exports for convenience
 pub use config::{
     AsteriskAmiConfig, AsteriskAriConfig, AsteriskConfig, ConfigError, CustomSipConfig, IvrConfig,
-    ProviderConfig, SipTransport, TwilioConfig, Validatable,
+    ProviderConfig, SecurityWarning, SipTransport, TwilioConfig, Validatable,
 };
 pub use errors::{ProviderError, ProviderResult};
 pub use events::{EventMetadata, PbxEvent, TimestampedEvent};
