@@ -101,14 +101,53 @@ Does the crate have tests?
 
 ## 3. Infrastructure (Rustboot) Integration
 
+### ⚠️ The Infrastructure Rule
+
+**Domain crates MUST NOT reintroduce infrastructure that exists in Rustboot.**
+
+This is a core architectural principle. Infrastructure belongs in Rustboot; domain logic belongs in Rustratify modules.
+
+| Concern | Use From Rustboot | DO NOT Reimplement |
+|---------|-------------------|-------------------|
+| Error utilities | `rustboot-error` | Custom `From` impls, context helpers |
+| Retry/Backoff | `rustboot-resilience` | Custom retry loops |
+| Circuit breakers | `rustboot-resilience` | Custom circuit breaker |
+| Caching | `rustboot-cache` | Custom cache implementations |
+| Validation | `rustboot-validation` | Custom validation logic |
+| Health checks | `rustboot-health` | Custom health traits |
+| Metrics | `rustboot-observability` | Custom metrics collection |
+| Logging setup | `rustboot-observability` | Custom logging infrastructure |
+| HTTP clients | `rustboot-http` | Custom HTTP wrappers |
+| Config loading | `rustboot-config` | Custom config parsers |
+| Secrets | `swe-secrets` | Custom secret loading |
+
 ### Checklist
 
 | Item | Status | Notes |
 |------|--------|-------|
+| **No infrastructure duplication** | ⬜ | See table above |
 | `rustboot-error::RetryableError` implemented | ⬜ | See decision tree below |
 | `swe-secrets` integration (if has credentials) | ⬜ | See decision tree below |
 | `test-utils` macros used in tests | ⬜ | See Macros section |
 | Retry infrastructure used where appropriate | ⬜ | See decision tree below |
+
+### Decision Tree: Infrastructure Duplication Check
+
+```
+Is there code that handles a cross-cutting concern?
+├─ NO → Continue
+└─ YES → Does Rustboot have a crate for this?
+    ├─ YES → VIOLATION: Remove and use Rustboot crate
+    │   └─ Common violations:
+    │      ├─ Custom retry loops → use rustboot-resilience
+    │      ├─ Custom error mapping → use rustboot-error
+    │      ├─ Custom cache structs → use rustboot-cache
+    │      ├─ Custom validation → use rustboot-validation
+    │      └─ Custom health checks → use rustboot-health
+    └─ NO → Is it truly domain-specific?
+        ├─ YES → Keep in domain crate
+        └─ NO → Consider contributing to Rustboot
+```
 
 ### Decision Tree: RetryableError Implementation
 
