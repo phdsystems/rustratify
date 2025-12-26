@@ -2,7 +2,7 @@
 //!
 //! Wraps provider errors with additional context for API consumers.
 
-use pbx_spi::ProviderError;
+use pbx_spi::{ProviderError, RetryableError};
 use thiserror::Error;
 
 /// Errors returned by PBX service operations.

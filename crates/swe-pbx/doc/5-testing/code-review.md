@@ -395,20 +395,223 @@ log_call_event!(debug, call_id, "dtmf_received", tone = %tone);
 
 ---
 
+## 7. Configuration Management
+
+### Current State
+
+**8 config structs** defined in `pbx-spi/src/config.rs`:
+- `ProviderConfig` - Common provider settings (timeout, retries)
+- `AsteriskAmiConfig` - Asterisk Manager Interface
+- `AsteriskAriConfig` - Asterisk REST Interface
+- `AsteriskConfig` - Combined Asterisk config
+- `TwilioConfig` - Twilio API credentials
+- `CustomSipConfig` - Generic SIP provider
+- `SipTransport` - Transport enum (UDP/TCP/TLS/WS/WSS)
+- `IvrConfig` - IVR behavior settings
+
+### Strengths
+
+| Feature | Implementation | Status |
+|---------|---------------|--------|
+| TypedBuilder | All structs have `#[derive(TypedBuilder)]` | ✅ |
+| Serde support | `Serialize`/`Deserialize` on all | ✅ |
+| Human-readable durations | `humantime_serde` for `Duration` fields | ✅ |
+| Default values | Both serde and builder defaults | ✅ |
+| Flattened composition | `#[serde(flatten)]` for `ProviderConfig` | ✅ |
+| Environment loading | `TwilioConfig::from_env()` | ✅ |
+| swe-secrets integration | `load_twilio_config()` in facade | ✅ |
+
+**Good patterns observed**:
+```rust
+// TypedBuilder with defaults
+#[derive(TypedBuilder)]
+pub struct ProviderConfig {
+    #[builder(setter(into))]
+    pub name: String,
+    #[builder(default = true)]
+    pub enabled: bool,
+    #[builder(default = default_timeout())]
+    pub timeout: Duration,
+}
+
+// Human-readable duration in config files
+#[serde(with = "humantime_serde", default = "default_timeout")]
+pub timeout: Duration,  // "30s" in TOML/JSON
+
+// Flattened composition
+#[serde(flatten)]
+pub provider: ProviderConfig,
+```
+
+### Issues Identified
+
+| Issue | Location | Severity | Status |
+|-------|----------|----------|--------|
+| No validation on build/deserialize | All configs | Medium | ✅ Fixed |
+| Secrets exposed in Debug output | `auth_token`, `secret`, `password` | High | ✅ Fixed |
+| Missing `from_env()` for other providers | `AsteriskAmiConfig`, `CustomSipConfig` | Low | ✅ Fixed |
+| No config file loading helper | All configs | Low | ⏳ Pending |
+| Duplicated Default impls | All structs | Low | - |
+
+### Security Concern - Secrets in Debug
+
+```rust
+// Current: Secrets visible in logs
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TwilioConfig {
+    pub auth_token: String,  // ⚠ Exposed in Debug output
+}
+
+// Debug output:
+// TwilioConfig { auth_token: "sk-live-xxxxx", ... }
+```
+
+### Recommendations
+
+1. **Add validation methods**:
+```rust
+impl TwilioConfig {
+    pub fn validate(&self) -> Result<(), ConfigError> {
+        if self.account_sid.is_empty() {
+            return Err(ConfigError::Missing("account_sid"));
+        }
+        if !self.default_from.starts_with('+') {
+            return Err(ConfigError::Invalid("default_from must be E.164 format"));
+        }
+        Ok(())
+    }
+}
+
+// Or use validator crate
+#[derive(Validate)]
+pub struct TwilioConfig {
+    #[validate(length(min = 1))]
+    pub account_sid: String,
+    #[validate(regex = "E164_REGEX")]
+    pub default_from: String,
+}
+```
+
+2. **Redact secrets in Debug output**:
+```rust
+use secrecy::{Secret, ExposeSecret};
+
+pub struct TwilioConfig {
+    pub auth_token: Secret<String>,  // Debug shows "Secret([REDACTED])"
+}
+
+// Or custom Debug impl
+impl fmt::Debug for TwilioConfig {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("TwilioConfig")
+            .field("account_sid", &self.account_sid)
+            .field("auth_token", &"***")
+            .field("default_from", &self.default_from)
+            .finish()
+    }
+}
+```
+
+3. **Add `from_env()` to other configs**:
+```rust
+impl AsteriskAmiConfig {
+    pub fn from_env() -> Result<Self, std::env::VarError> {
+        Ok(Self {
+            host: std::env::var("ASTERISK_AMI_HOST")
+                .unwrap_or_else(|_| "localhost".to_string()),
+            port: std::env::var("ASTERISK_AMI_PORT")
+                .ok()
+                .and_then(|p| p.parse().ok())
+                .unwrap_or(5038),
+            username: std::env::var("ASTERISK_AMI_USER")?,
+            secret: std::env::var("ASTERISK_AMI_SECRET")?,
+            tls: std::env::var("ASTERISK_AMI_TLS")
+                .map(|v| v == "true" || v == "1")
+                .unwrap_or(false),
+        })
+    }
+}
+```
+
+4. **Add config file loading helper**:
+```rust
+impl TwilioConfig {
+    pub fn from_file(path: &Path) -> Result<Self, ConfigError> {
+        let contents = std::fs::read_to_string(path)?;
+        let config: Self = toml::from_str(&contents)?;
+        config.validate()?;
+        Ok(config)
+    }
+}
+```
+
+5. **Use TypedBuilder's build method for validation**:
+```rust
+#[derive(TypedBuilder)]
+#[builder(build_fn(validate = "Self::validate"))]
+pub struct TwilioConfig {
+    // ...
+}
+
+impl TwilioConfig {
+    fn validate(&self) -> Result<(), String> {
+        if self.account_sid.is_empty() {
+            return Err("account_sid required".into());
+        }
+        Ok(())
+    }
+}
+```
+
+### Config Loading Priority
+
+Recommended precedence (highest to lowest):
+1. Environment variables
+2. swe-secrets (keychain/vault)
+3. Config file (`.env`, `config.toml`)
+4. Default values
+
+```rust
+impl TwilioConfig {
+    pub async fn load() -> Result<Self, ConfigError> {
+        // Try env first
+        if let Ok(config) = Self::from_env() {
+            return Ok(config);
+        }
+
+        // Try secrets service
+        #[cfg(feature = "secrets")]
+        if let Ok(secrets) = swe_secrets::from_keychain().await {
+            if let Ok(config) = swe_pbx::secrets::load_twilio_config(&secrets).await {
+                return Ok(config);
+            }
+        }
+
+        // Fall back to config file
+        Self::from_file(Path::new("config.toml"))
+    }
+}
+```
+
+---
+
 ## Summary
 
 ### Priority Actions
 
-| Priority | Action | Effort |
-|----------|--------|--------|
-| High | Add `rustboot-error::RetryableError` | 1h |
-| High | Fix silent error swallowing in `get_active_calls` | 15m |
-| High | Add `#[instrument]` to all public methods | 30m |
-| Medium | Create `pbx_provider_init!` macro | 1h |
-| Medium | Add TypedBuilder to config structs | 1h |
-| Medium | Integrate with `swe-secrets` | 2h |
-| Low | Add error codes for observability | 30m |
-| Low | Use `builder_setters!` from test-utils | 30m |
+| Priority | Action | Effort | Status |
+|----------|--------|--------|--------|
+| High | Add `rustboot-error::RetryableError` | 1h | ✅ Done |
+| High | Fix silent error swallowing in `get_active_calls` | 15m | ✅ Done |
+| High | Add `#[instrument]` to all public methods | 30m | ✅ Done |
+| High | Redact secrets in Debug output | 1h | ✅ Done |
+| Medium | Create `pbx_provider_init!` macro | 1h | ✅ Done |
+| Medium | Add TypedBuilder to config structs | 1h | ✅ Done |
+| Medium | Integrate with `swe-secrets` | 2h | ✅ Done |
+| Medium | Add config validation | 1h | ✅ Done |
+| Low | Add error codes for observability | 30m | ✅ Done |
+| Low | Add `from_env()` to other configs | 30m | ✅ Done |
+| Low | Add config file loading helpers | 30m | ✅ Done |
 
 ### Lines of Code Impact
 

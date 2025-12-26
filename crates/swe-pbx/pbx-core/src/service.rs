@@ -41,8 +41,10 @@ impl DefaultPbxService {
     }
 
     /// Register a provider.
+    #[instrument(skip(self, provider), fields(provider_name))]
     pub async fn register_provider(&self, provider: Arc<dyn PbxProvider>) {
         let name = provider.name().to_string();
+        tracing::Span::current().record("provider_name", &name);
         info!(provider = %name, "Registering PBX provider");
 
         let mut providers = self.providers.write().await;
@@ -56,6 +58,7 @@ impl DefaultPbxService {
     }
 
     /// Set the default provider.
+    #[instrument(skip(self))]
     pub async fn set_default_provider(&self, name: &str) -> PbxResult<()> {
         let providers = self.providers.read().await;
         if providers.iter().any(|p| p.name() == name) {
@@ -112,6 +115,7 @@ impl DefaultPbxService {
     }
 
     /// Connect all registered providers.
+    #[instrument(skip(self))]
     pub async fn connect_all(&self) -> PbxResult<()> {
         let providers = self.providers.read().await;
         for provider in providers.iter() {
@@ -125,6 +129,7 @@ impl DefaultPbxService {
     }
 
     /// Disconnect all providers.
+    #[instrument(skip(self))]
     pub async fn disconnect_all(&self) -> PbxResult<()> {
         let providers = self.providers.read().await;
         for provider in providers.iter() {
@@ -161,12 +166,14 @@ impl PbxService for DefaultPbxService {
         })
     }
 
+    #[instrument(skip(self), fields(call_id = %call_id))]
     async fn answer_call(&self, call_id: &CallId) -> PbxResult<()> {
         let provider = self.get_call_provider(call_id).await?;
         provider.answer(call_id).await?;
         Ok(())
     }
 
+    #[instrument(skip(self), fields(call_id = %call_id))]
     async fn hangup(&self, call_id: &CallId) -> PbxResult<()> {
         let provider = self.get_call_provider(call_id).await?;
         provider.hangup(call_id).await?;
@@ -174,38 +181,51 @@ impl PbxService for DefaultPbxService {
         Ok(())
     }
 
+    #[instrument(skip(self), fields(call_id = %call_id))]
     async fn hold(&self, call_id: &CallId) -> PbxResult<()> {
         let provider = self.get_call_provider(call_id).await?;
         provider.hold(call_id).await?;
         Ok(())
     }
 
+    #[instrument(skip(self), fields(call_id = %call_id))]
     async fn resume(&self, call_id: &CallId) -> PbxResult<()> {
         let provider = self.get_call_provider(call_id).await?;
         provider.unhold(call_id).await?;
         Ok(())
     }
 
+    #[instrument(skip(self), fields(call_id = %call_id))]
     async fn transfer(&self, call_id: &CallId, to: &str) -> PbxResult<()> {
         let provider = self.get_call_provider(call_id).await?;
         provider.transfer(call_id, to).await?;
         Ok(())
     }
 
+    #[instrument(skip(self), fields(call_id = %call_id))]
     async fn get_call(&self, call_id: &CallId) -> PbxResult<CallInfo> {
         let provider = self.get_call_provider(call_id).await?;
         let info = provider.get_call_info(call_id).await?;
         Ok(info)
     }
 
+    #[instrument(skip(self))]
     async fn get_active_calls(&self) -> PbxResult<Vec<CallInfo>> {
         let providers = self.providers.read().await;
         let mut all_calls = Vec::new();
 
         for provider in providers.iter() {
             if provider.is_connected() {
-                if let Ok(calls) = provider.get_active_calls().await {
-                    all_calls.extend(calls);
+                match provider.get_active_calls().await {
+                    Ok(calls) => all_calls.extend(calls),
+                    Err(e) => {
+                        warn!(
+                            provider = %provider.name(),
+                            error = %e,
+                            error_code = %e.code(),
+                            "Failed to get active calls from provider"
+                        );
+                    }
                 }
             }
         }
@@ -213,6 +233,7 @@ impl PbxService for DefaultPbxService {
         Ok(all_calls)
     }
 
+    #[instrument(skip(self))]
     async fn get_call_summary(&self) -> PbxResult<CallSummary> {
         let calls = self.get_active_calls().await?;
         let mut summary = CallSummary {
@@ -236,24 +257,28 @@ impl PbxService for DefaultPbxService {
         Ok(summary)
     }
 
+    #[instrument(skip(self, audio), fields(call_id = %call_id))]
     async fn play(&self, call_id: &CallId, audio: AudioSource) -> PbxResult<String> {
         let provider = self.get_call_provider(call_id).await?;
         let playback_id = provider.play_audio(call_id, &audio).await?;
         Ok(playback_id)
     }
 
+    #[instrument(skip(self), fields(call_id = %call_id))]
     async fn stop_playback(&self, call_id: &CallId, playback_id: &str) -> PbxResult<()> {
         let provider = self.get_call_provider(call_id).await?;
         provider.stop_playback(call_id, playback_id).await?;
         Ok(())
     }
 
+    #[instrument(skip(self), fields(call_id = %call_id))]
     async fn send_dtmf(&self, call_id: &CallId, digits: &str) -> PbxResult<()> {
         let provider = self.get_call_provider(call_id).await?;
         provider.send_dtmf(call_id, digits).await?;
         Ok(())
     }
 
+    #[instrument(skip(self, config), fields(call_id = %call_id))]
     async fn collect_digits(&self, call_id: &CallId, config: InputConfig) -> PbxResult<String> {
         let provider = self.get_call_provider(call_id).await?;
         let dtmf_config = pbx_spi::DtmfInputConfig {
@@ -266,12 +291,14 @@ impl PbxService for DefaultPbxService {
         Ok(digits)
     }
 
+    #[instrument(skip(self), fields(call_id = %call_id))]
     async fn start_recording(&self, call_id: &CallId) -> PbxResult<String> {
         let provider = self.get_call_provider(call_id).await?;
         let recording_id = provider.start_recording(call_id).await?;
         Ok(recording_id)
     }
 
+    #[instrument(skip(self), fields(call_id = %call_id))]
     async fn stop_recording(&self, call_id: &CallId, recording_id: &str) -> PbxResult<()> {
         let provider = self.get_call_provider(call_id).await?;
         provider.stop_recording(call_id, recording_id).await?;
@@ -282,6 +309,7 @@ impl PbxService for DefaultPbxService {
         self.event_tx.subscribe()
     }
 
+    #[instrument(skip(self, flow), fields(call_id = %call_id))]
     async fn run_ivr(&self, call_id: &CallId, flow: IvrFlow) -> PbxResult<IvrFlowResult> {
         let result = self.ivr_service.run_flow(call_id, &flow).await?;
         Ok(result)

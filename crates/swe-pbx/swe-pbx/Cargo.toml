@@ -15,8 +15,13 @@ pbx-core.workspace = true
 tokio = { workspace = true, features = ["sync"] }
 tracing.workspace = true
 
+# Optional
+swe-secrets = { workspace = true, optional = true }
+thiserror = { workspace = true, optional = true }
+
 [features]
 default = []
 asterisk = ["pbx-core/asterisk"]
 twilio = ["pbx-core/twilio"]
 all-providers = ["pbx-core/all-providers"]
+secrets = ["dep:swe-secrets", "dep:thiserror"]

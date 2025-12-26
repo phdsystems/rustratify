@@ -9,5 +9,11 @@ description = "SPI layer for swe-pbx: types, config, errors, and provider traits
 async-trait.workspace = true
 thiserror.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 tokio = { workspace = true, features = ["sync"] }
-humantime = "2"
+humantime.workspace = true
+typed-builder.workspace = true
+rustboot-error.workspace = true
+
+[dev-dependencies]
+tracing.workspace = true

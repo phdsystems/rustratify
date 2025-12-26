@@ -13,6 +13,7 @@
 //! - **config**: Provider configuration structures
 //! - **events**: Real-time PBX event types
 //! - **traits**: `PbxProvider` trait for backend implementations
+//! - **macros**: Helper macros for provider implementations
 //!
 //! ## Usage
 //!
@@ -26,13 +27,15 @@
 pub mod config;
 pub mod errors;
 pub mod events;
+#[macro_use]
+pub mod macros;
 pub mod models;
 pub mod traits;
 
 // Re-exports for convenience
 pub use config::{
-    AsteriskAmiConfig, AsteriskAriConfig, AsteriskConfig, CustomSipConfig, IvrConfig,
-    ProviderConfig, SipTransport, TwilioConfig,
+    AsteriskAmiConfig, AsteriskAriConfig, AsteriskConfig, ConfigError, CustomSipConfig, IvrConfig,
+    ProviderConfig, SipTransport, TwilioConfig, Validatable,
 };
 pub use errors::{ProviderError, ProviderResult};
 pub use events::{EventMetadata, PbxEvent, TimestampedEvent};
@@ -41,3 +44,6 @@ pub use models::{
     DtmfSequence, DtmfTone, ExtensionId, HangupReason,
 };
 pub use traits::{HealthStatus, PbxProvider, PbxProviderExt, ProviderHealth};
+
+// Re-export RetryableError trait from rustboot-error
+pub use rustboot_error::RetryableError;

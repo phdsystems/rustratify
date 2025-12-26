@@ -238,10 +238,12 @@ impl IvrService for IvrEngine {
         }
     }
 
+    #[instrument(skip(self, audio), fields(call_id = %call_id))]
     async fn play_message(&self, call_id: &CallId, audio: &AudioSource) -> IvrResult<()> {
         self.play_and_wait(call_id, audio).await
     }
 
+    #[instrument(skip(self, audio), fields(call_id = %call_id))]
     async fn play_with_barge_in(
         &self,
         call_id: &CallId,
@@ -272,6 +274,7 @@ impl IvrService for IvrEngine {
         }
     }
 
+    #[instrument(skip(self, prompt), fields(call_id = %call_id))]
     async fn confirm(&self, call_id: &CallId, prompt: &AudioPrompt) -> IvrResult<bool> {
         self.play_and_wait(call_id, &prompt.source).await?;
 

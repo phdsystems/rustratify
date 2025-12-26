@@ -166,3 +166,114 @@ pub mod prelude {
         PbxEvent, PbxProvider, PbxResult, PbxService,
     };
 }
+
+/// Integration with swe-secrets for secure credential loading.
+#[cfg(feature = "secrets")]
+pub mod secrets {
+    use crate::{ProviderConfig, TwilioConfig};
+    use swe_secrets::{SecretService, SecretsError};
+
+    /// Secret key constants for PBX providers.
+    pub mod keys {
+        /// Twilio Account SID
+        pub const TWILIO_ACCOUNT_SID: &str = "TWILIO_ACCOUNT_SID";
+        /// Twilio Auth Token
+        pub const TWILIO_AUTH_TOKEN: &str = "TWILIO_AUTH_TOKEN";
+        /// Twilio default from number
+        pub const TWILIO_FROM_NUMBER: &str = "TWILIO_FROM_NUMBER";
+        /// Twilio webhook URL (optional)
+        pub const TWILIO_WEBHOOK_URL: &str = "TWILIO_WEBHOOK_URL";
+        /// Twilio API base URL (optional)
+        pub const TWILIO_API_URL: &str = "TWILIO_API_URL";
+    }
+
+    /// Error type for secrets integration.
+    #[derive(Debug, thiserror::Error)]
+    pub enum PbxSecretsError {
+        /// Secret not found.
+        #[error("Required secret not found: {0}")]
+        SecretNotFound(String),
+        /// Secrets service error.
+        #[error("Secrets error: {0}")]
+        SecretsError(#[from] SecretsError),
+    }
+
+    /// Load TwilioConfig from a secrets service.
+    ///
+    /// # Required Secrets
+    ///
+    /// - `TWILIO_ACCOUNT_SID`: Twilio Account SID
+    /// - `TWILIO_AUTH_TOKEN`: Twilio Auth Token
+    /// - `TWILIO_FROM_NUMBER`: Default from phone number (E.164)
+    ///
+    /// # Optional Secrets
+    ///
+    /// - `TWILIO_WEBHOOK_URL`: Webhook base URL for TwiML callbacks
+    /// - `TWILIO_API_URL`: Custom API base URL (for testing/proxy)
+    ///
+    /// # Example
+    ///
+    /// ```ignore
+    /// use swe_pbx::secrets::load_twilio_config;
+    /// use swe_secrets::from_env;
+    ///
+    /// let secrets = from_env().await?;
+    /// let config = load_twilio_config(&secrets).await?;
+    /// ```
+    pub async fn load_twilio_config<S: SecretService>(
+        secrets: &S,
+    ) -> Result<TwilioConfig, PbxSecretsError> {
+        // Required secrets
+        let account_sid = secrets
+            .get(keys::TWILIO_ACCOUNT_SID)
+            .await
+            .map_err(PbxSecretsError::SecretsError)?
+            .value
+            .expose()
+            .to_string();
+
+        let auth_token = secrets
+            .get(keys::TWILIO_AUTH_TOKEN)
+            .await
+            .map_err(PbxSecretsError::SecretsError)?
+            .value
+            .expose()
+            .to_string();
+
+        let default_from = secrets
+            .get(keys::TWILIO_FROM_NUMBER)
+            .await
+            .map_err(PbxSecretsError::SecretsError)?
+            .value
+            .expose()
+            .to_string();
+
+        // Optional secrets
+        let webhook_base_url = secrets
+            .get_opt(keys::TWILIO_WEBHOOK_URL)
+            .await
+            .ok()
+            .flatten()
+            .map(|s| s.value.expose().to_string());
+
+        let api_base_url = secrets
+            .get_opt(keys::TWILIO_API_URL)
+            .await
+            .ok()
+            .flatten()
+            .map(|s| s.value.expose().to_string())
+            .unwrap_or_else(|| "https://api.twilio.com".to_string());
+
+        Ok(TwilioConfig {
+            provider: ProviderConfig {
+                name: "twilio".to_string(),
+                ..Default::default()
+            },
+            account_sid,
+            auth_token,
+            default_from,
+            webhook_base_url,
+            api_base_url,
+        })
+    }
+}
