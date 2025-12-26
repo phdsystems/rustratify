@@ -3,18 +3,19 @@
 **Author**: Engineering Research
 **Date**: 2025-12-25
 **Status**: Proposed
-**Tags**: architecture, sea-pattern, layered-architecture, antipatterns
+**Tags**: architecture, sea-pattern, layered-architecture, antipatterns, utils-antipattern, helpers-antipattern, common-antipattern
 
 ---
 
 ## Abstract
 
-The Stratified Encapsulation Architecture (SEA) pattern was originally proposed as a 5-layer architecture (Common/SPI/API/Core/Facade) to enforce modular boundaries through compile-time dependency rules. This paper argues that the L1 "Common" layer represents an **architectural antipattern** that should be eliminated, resulting in an improved 4-layer pattern (SPI/API/Core/Facade).
+The Stratified Encapsulation Architecture (SEA) pattern was originally proposed as a 5-layer architecture (Common/SPI/API/Core/Facade) to enforce modular boundaries through compile-time dependency rules. This paper argues that the L1 "Common" layer—and its variants (`utils/`, `helpers/`, `shared/`, `utilities/`, `misc/`, `base/`, `support/`, `toolkit/`)—represents an **architectural antipattern** that should be eliminated, resulting in an improved 4-layer pattern (SPI/API/Core/Facade).
 
 We present evidence that:
-1. The Common layer violates cohesion principles established by Parnas (1972) and Constantine & Yourdon (1979)
+1. The Common/Utils layer violates cohesion principles established by Parnas (1972) and Constantine & Yourdon (1979)
 2. It functions as a "decision-avoidance layer" that defers rather than enforces architectural thinking
-3. Practical refactoring of 14 modules demonstrates that all Common layer contents have natural semantic homes in SPI or API
+3. These modules become unbounded dumping grounds for unrelated code
+4. Practical refactoring of 14 modules demonstrates that all Common layer contents have natural semantic homes in SPI or API
 
 The proposed 4-layer SEA pattern maintains all benefits of the original (consumer isolation, API stability, extensibility) while eliminating the antipattern.
 
@@ -40,14 +41,31 @@ L2: SPI       - Extension points (provider traits)
 L1: Common    - Foundation (DTOs, models, errors)
 ```
 
-### 1.2 The Problem with L1 Common
+### 1.2 The Problem with L1 Common (and Its Variants)
 
-While conceptually intended as a "foundation layer," the Common layer exhibits characteristics of the well-documented **common/utils antipattern** (Zhao 2024, Thibaud 2024). Specifically:
+While conceptually intended as a "foundation layer," the Common layer exhibits characteristics of the well-documented **common/utils antipattern** (Zhao 2024, Thibaud 2024). This antipattern manifests under many names:
 
-1. **Low cohesion**: Contains unrelated types (errors, configs, DTOs, value types)
-2. **Decision avoidance**: "I don't know where this goes" → put it in common
-3. **Unbounded growth**: No clear criteria for what belongs
-4. **Violates DDD**: "Common" is not a domain concept
+| Antipattern Name | Typical Contents | Why It's Created |
+|------------------|------------------|------------------|
+| `common/` | Mixed types, errors, configs | "Shared by multiple modules" |
+| `utils/` `utilities/` | Helper functions, formatters | "Doesn't fit anywhere else" |
+| `helpers/` | Convenience functions, wrappers | "Just small helper code" |
+| `shared/` | Cross-cutting types | "Used everywhere" |
+| `misc/` | Uncategorized code | "I'll organize later" |
+| `base/` | Base classes, foundational types | "Everything builds on this" |
+| `support/` | Supporting utilities | "Supports the real code" |
+| `lib/` | Library utilities | "Generic library stuff" |
+| `toolkit/` | Tool functions | "Handy tools" |
+| `internal/` | Internal utilities | "Not for external use" |
+
+**All of these share the same fundamental problems:**
+
+1. **Low cohesion**: Contains unrelated types (errors, configs, DTOs, value types, helper functions)
+2. **Decision avoidance**: "I don't know where this goes" → put it in common/utils/helpers
+3. **Unbounded growth**: No clear criteria for what belongs; becomes a dumping ground
+4. **Violates DDD**: These names are not domain concepts - they describe *location* not *purpose*
+5. **Discoverability issues**: Developers must search through grab-bag modules to find functionality
+6. **Testing complexity**: Mixed concerns make focused unit testing difficult
 
 ### 1.3 Scope of This Paper
 
@@ -371,16 +389,42 @@ All three are part of the provider interface contract.
 2. Create `*-api` with consumer-facing equivalents
 3. Create `*-core` with implementation
 4. Create facade with re-exports
-5. **Do not create `*-common`**
+5. **Do not create any of these antipattern modules:**
+   - `*-common`, `*-shared`, `*-base`
+   - `utils/`, `utilities/`, `helpers/`
+   - `misc/`, `support/`, `toolkit/`
+   - `lib/` (as a grab-bag), `internal/` (as a dumping ground)
 
 ### 8.2 For Existing Modules
 
-**Migration path**:
-1. Categorize each type in common (model/error/config/trait)
+**Migration path for `*-common`, `*-shared`, `*-base` crates**:
+1. Categorize each type (model/error/config/trait)
 2. Determine ownership (provider/consumer/both)
 3. Move to appropriate layer and file
 4. Update re-exports
-5. Delete common crate
+5. Delete the antipattern crate
+
+**Migration path for `utils/`, `helpers/`, `utilities/` modules**:
+1. For each function, ask: "What domain concept does this serve?"
+2. Move to the module that owns that domain concept
+3. If it's a generic algorithm (sorting, formatting), consider:
+   - Is it provider-specific? → `spi/` in that module
+   - Is it consumer-facing? → `api/` in that module
+   - Is it internal? → `core/` in that module
+   - Is it truly cross-cutting? → Create a purpose-named module (e.g., `formatting.rs`, `validation.rs`)
+4. Delete the utils/helpers module
+
+**Where "helper" functions actually belong**:
+
+| Helper Type | Semantic Home | Example |
+|-------------|---------------|---------|
+| String formatting | `formatting.rs` or inline where used | `format_duration()` |
+| Validation logic | `validation.rs` or on the type itself | `validate_email()` |
+| Conversion helpers | `impl From<T>` on the target type | `to_json()` |
+| Builder helpers | Builder struct methods | `with_timeout()` |
+| Test helpers | `#[cfg(test)]` module or `test-utils` crate | `create_test_fixture()` |
+| Error helpers | Error type impl or `errors.rs` | `wrap_io_error()` |
+| Async utilities | `async_support.rs` or inline | `retry_with_backoff()` |
 
 ### 8.3 For Documentation
 
@@ -392,17 +436,18 @@ All three are part of the provider interface contract.
 
 ## 9. Conclusion
 
-The L1 Common layer in the original 5-layer SEA pattern represents an unintentional antipattern. While conceptually intended as a "foundation," it functions as a decision-avoidance layer that violates established software engineering principles (cohesion, SRP, DDD).
+The L1 Common layer in the original 5-layer SEA pattern—along with its variants (`utils/`, `helpers/`, `shared/`, `utilities/`, `misc/`, `base/`, `support/`, `toolkit/`)—represents an unintentional antipattern. While conceptually intended as a "foundation" or "convenience," these modules function as decision-avoidance layers that violate established software engineering principles (cohesion, SRP, DDD).
 
 The proposed 4-layer SEA pattern:
-- **Eliminates the antipattern** by removing the Common escape hatch
+- **Eliminates the antipattern** by removing the Common/Utils escape hatch
 - **Preserves all benefits** of the original pattern
 - **Enforces architectural thinking** through the decision framework
 - **Reduces complexity** (fewer crates, clearer organization)
+- **Improves discoverability** by placing code where developers expect to find it
 
 The migration of 14 existing modules demonstrates this is practical and low-risk.
 
-**Recommendation**: Adopt the 4-layer SEA pattern as the standard architecture for Rustratify and related projects.
+**Recommendation**: Adopt the 4-layer SEA pattern as the standard architecture for Rustratify and related projects. Avoid creating any modules named `common`, `utils`, `helpers`, `shared`, `utilities`, `misc`, `base`, `support`, or `toolkit`.
 
 ---
 
@@ -518,6 +563,28 @@ config.rs  → Configuration types
 traits.rs  → Trait definitions
 events.rs  → Event types (if needed)
 ```
+
+### Antipattern Module Names to Avoid
+
+```
+NEVER CREATE THESE:
+├── common/          ← Mixed types dumping ground
+├── utils/           ← Homeless functions
+├── utilities/       ← Same as utils
+├── helpers/         ← Vague convenience code
+├── shared/          ← "Used by multiple things"
+├── misc/            ← "I'll organize later"
+├── base/            ← Overly abstract foundation
+├── support/         ← Supporting what exactly?
+├── toolkit/         ← Bag of tools
+├── lib/             ← Generic library stuff
+└── internal/        ← Internal dumping ground
+```
+
+**Instead, name modules by their PURPOSE:**
+- `formatting.rs` not `utils/format.rs`
+- `validation.rs` not `helpers/validate.rs`
+- `retry.rs` not `common/retry.rs`
 
 ---
 
