@@ -178,6 +178,16 @@ Key topics covered:
 - When to use SEA vs. simpler patterns
 - Example patterns for each layer
 
+## Code Review
+
+📋 **[Code Review Checklist](./3-design/code-review-checklist.md)** - Comprehensive review template
+
+16 sections covering:
+- Builder Pattern, Macros, Infrastructure, Error Handling
+- Error Propagation, Logging, Configuration, Testing
+- Documentation, Security, Performance
+- Health Checks, Resilience, Metrics, SEA Compliance, Feature Flags
+
 ## API Reference
 
 Full API documentation is available at **[docs.rs/rustratify](https://docs.rs/rustratify)**
