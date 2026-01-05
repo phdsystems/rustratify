@@ -114,5 +114,16 @@ pub use spi::{
     ProviderExt,
 };
 
+// Macros for reducing boilerplate
+pub use rustratify_macros::{session_id, AgentService, Provider as DeriveProvider};
+
+// Session management (optional, requires "session" feature)
+#[cfg(feature = "session")]
+pub use dev_engineeringlabs_rustboot_session::{
+    SessionId, SessionManager, SessionStore, SessionData, SessionConfig,
+    MemorySessionStore, SessionError, SessionResult, SessionContext,
+    SessionMiddleware, SameSite,
+};
+
 /// Prelude module for convenient imports.
 pub mod prelude;

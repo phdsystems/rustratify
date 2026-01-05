@@ -16,6 +16,10 @@ authors = ["EngineeringLab Team"]
 dev-engineeringlabs-rustboot-streams = { path = "../rustboot/crates/rustboot-streams" }
 dev-engineeringlabs-rustboot-config = { path = "../rustboot/crates/rustboot-config", optional = true }
 dev-engineeringlabs-rustboot-validation = { path = "../rustboot/crates/rustboot-validation", optional = true }
+dev-engineeringlabs-rustboot-session = { path = "../rustboot/crates/rustboot-session", optional = true }
+
+# Macros
+rustratify-macros = { path = "crates/rustratify-macros" }
 
 # Async primitives
 async-trait = "0.1"
@@ -48,10 +52,13 @@ csv = "1.3"
 default = ["config", "validation"]
 config = ["dep:dev-engineeringlabs-rustboot-config"]
 validation = ["dep:dev-engineeringlabs-rustboot-validation"]
-full = ["config", "validation"]
+session = ["dep:dev-engineeringlabs-rustboot-session"]
+full = ["config", "validation", "session"]
 
 [workspace]
 members = [
     "crates/test-utils",
+    "crates/rustratify-macros",
+    "crates/rustratify-cli",
 ]
 resolver = "2"
